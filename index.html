@@ -4445,6 +4445,8 @@ css();try{inject()}catch(e){}
 </script>
 <script type="module">
 /* Mirvo v21: cloud sync (profile + posts + likes/comments/reactions + follow) */
+/* v23 fix: DB is a top-level let (not on window), so every window.DB check was undefined and cloud sync never ran */
+try{Object.defineProperty(window,"DB",{configurable:true,get:()=>DB,set:v=>{DB=v}})}catch(e){console.warn(e)}
 const B="https://www.gstatic.com/firebasejs/10.14.1/";
 const{getApp}=await import(B+"firebase-app.js"),{getAuth,onAuthStateChanged}=await import(B+"firebase-auth.js");
 const{getFirestore,doc,getDoc,setDoc,updateDoc,deleteDoc,collection,onSnapshot,arrayUnion,arrayRemove,deleteField,query,where}=await import(B+"firebase-firestore.js");
