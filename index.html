@@ -1506,9 +1506,9 @@ newPost=function(m){window.PF=null;window.PFU="";window.PV="all";window.PS=0;win
 doPost=async function(){const t=($("pt")||{value:""}).value.trim();let f=window.PF;if(!t&&!f)return toast("কিছু লিখুন বা ফাইল দিন");
  const b=$("pshare");b&&(b.disabled=true);let m="",v=0;
  try{if(f){if(f.type.startsWith("video")){if(f.size>40e6){b&&(b.disabled=false);return toast("ভিডিও ৪০MB এর ছোট দিন")}
-   try{m=await mPut(f)}catch(e){if(f.size>1.5e6){b&&(b.disabled=false);return toast("Storage error, use a smaller video")}m=await asData(f)}v=1}
+   m=await asData(f);if(!m)throw 0;if(m.length>650000){if(!window.__fit){b&&(b.disabled=false);return toast("ভিডিও ছোট করা যায়নি")}toast("⏳ ভিডিও ছোট করা হচ্ছে, অপেক্ষা করুন…");const r=await window.__fit(m);if(!r){b&&(b.disabled=false);return toast("ভিডিও খুব বড়/লম্বা, ছোট বা কম সময়ের দিন")}m=r}v=1}
   else{const s=await shrinkB(f);if(!s&&!/^image\/(jpeg|png|webp|gif)$/.test(f.type)){b&&(b.disabled=false);return toast("এই ছবির ফরম্যাট সাপোর্ট করে না, JPG/PNG দিন")}
-   try{m=await mPut(s||f)}catch(e){m=await asData(s||f)}}}
+   m=await asData(s||f);if(!m)throw 0}}
  }catch(e){b&&(b.disabled=false);return toast("ফাইল সেভ হয়নি, আবার চেষ্টা করুন")}
  DB.posts.unshift({id:Date.now(),u:"me",t,m,v,l:[],c:[],ts:Date.now(),vis:window.PV||"all",fs:window.PS||0,ar:window.PAR,fr:window.PFR,fx:window.PFX,bd:window.PBD});
  act(2);save();closeSheet();rFeed();chime();window.PF=null;window.PFU="";toast("পোস্ট হয়েছে ✨")};
