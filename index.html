@@ -4452,6 +4452,38 @@ const{getApp}=await import(B+"firebase-app.js"),{getAuth,onAuthStateChanged}=awa
 const{getFirestore,doc,getDoc,setDoc,updateDoc,deleteDoc,collection,onSnapshot,arrayUnion,arrayRemove,deleteField,query,where}=await import(B+"firebase-firestore.js");
 const app=getApp(),auth=getAuth(app),db=getFirestore(app),MAXB=700000;
 let uid=null,unsubs=[],pulling=0,timer=null,sent={},mine={},lastProf="",warned=0;
+/* ---- v23: auto-fit big photo/video so it fits Firestore (no Storage needed) ---- */
+const FIT=650000,fitting={},failedFit={};
+const loadImg=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
+async function fitImg(u,lim){const i=await loadImg(u);if(!i)return null;const mx=Math.max(i.width,i.height);let pk=0;
+ for(const side of [2560,2048,1600,1280,1024,800,640,480]){const k=Math.min(1,side/mx);if(k===1&&pk===1)continue;pk=k;
+  const c=document.createElement("canvas");c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);
+  for(const q of [.92,.85,.78,.7,.62]){const r=c.toDataURL("image/jpeg",q);if(r.length<=lim)return r}}
+ return null}
+const mkV=b=>{const v=document.createElement("video");v.playsInline=true;v.preload="auto";v.src=URL.createObjectURL(b);return v};
+function recVid(b,vb,aud){return new Promise(async res=>{try{const v=mkV(b);
+ await new Promise((r,j)=>{v.onloadedmetadata=r;v.onerror=j});
+ const sw=v.videoWidth,sh=v.videoHeight;if(!sw||!sh)return res(null);
+ const side=vb>1.4e6?1080:vb>8e5?854:vb>4e5?640:480,k=Math.min(1,side/Math.max(sw,sh));
+ const c=document.createElement("canvas");c.width=Math.max(2,Math.round(sw*k)&~1);c.height=Math.max(2,Math.round(sh*k)&~1);const g=c.getContext("2d"),cs=c.captureStream(24);
+ let ac=null;try{ac=new(window.AudioContext||window.webkitAudioContext)();const src=ac.createMediaElementSource(v),ds=ac.createMediaStreamDestination();src.connect(ds);ds.stream.getAudioTracks().forEach(t=>cs.addTrack(t));if(ac.state==="suspended")await ac.resume()}catch(e){ac=null}
+ const mt=["video/mp4;codecs=avc1","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported(t))||"";
+ const rec=new MediaRecorder(cs,Object.assign(mt?{mimeType:mt}:{},{videoBitsPerSecond:Math.round(vb),audioBitsPerSecond:aud})),ch=[];
+ rec.ondataavailable=e=>{e.data&&e.data.size&&ch.push(e.data)};
+ let raf=0,stop=0;const draw=()=>{if(stop)return;g.drawImage(v,0,0,c.width,c.height);raf=requestAnimationFrame(draw)};
+ rec.onstop=()=>{stop=1;cancelAnimationFrame(raf);try{ac&&ac.close()}catch(e){}const bl=new Blob(ch,{type:rec.mimeType||"video/webm"}),fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>res(null);fr.readAsDataURL(bl)};
+ v.onended=()=>{try{rec.stop()}catch(e){res(null)}};
+ rec.start(500);draw();await v.play()}catch(e){res(null)}})}
+async function fitVid(u,lim){if(!window.MediaRecorder)return null;let b;try{b=await(await fetch(u)).blob()}catch(e){return null}
+ const v=mkV(b);if(!await new Promise(r=>{v.onloadedmetadata=()=>r(1);v.onerror=()=>r(0)}))return null;
+ let d=v.duration;if(!isFinite(d)){v.currentTime=1e9;await new Promise(r=>{v.ontimeupdate=()=>r();setTimeout(r,2000)});d=v.duration}
+ if(!isFinite(d)||d<=0)return null;
+ const aud=40000;let vb=Math.min(2.5e6,lim*0.75*0.88*8/d-aud);
+ for(let t=0;t<3&&vb>=9e4;t++,vb*=.72){const r=await recVid(b,vb,aud);if(r&&r.length<=lim)return r}
+ return null}
+window.__fit=async(u,lim)=>{lim=lim||FIT;if(typeof u!=="string"||u.length<=lim)return u;
+ if(u.startsWith("data:image"))return fitImg(u,lim);if(u.startsWith("data:video"))return fitVid(u,lim);return null};
+
 const key=u=>u===uid?"me":u,toU=u=>u==="me"?uid:u,big=v=>typeof v==="string"&&v.length>MAXB;
 const sig=c=>(c.t||"")+"|"+(c.s||0)+"|"+(c.ts||0),clean=o=>JSON.parse(JSON.stringify(o));
 let okShown=0,errShown={};const warn=e=>{console.warn("[sync]",e);const c=(e&&e.code)||String(e);window.__lastErr=c+" @ "+new Date().toLocaleTimeString();if(!errShown[c]){errShown[c]=1;setTimeout(()=>{delete errShown[c]},8000);try{toast("☁️ সিঙ্ক সমস্যা: "+c)}catch(x){}}};
@@ -4477,6 +4509,7 @@ function applyMsgs(){
    const keep=(DB.chats[k]||[]).filter(m=>m.f==="me"&&!m.cid);
    const arr=docs.map(x=>{const m={...x};delete m.mem;delete m.to;delete m.from;delete m.hid;
     m.f=x.from===uid?"me":"them";m.cid=x.cid;const hd=(x.hid||[]).includes(uid);if(hd)m.h=1;
+     const old=(DB.chats[k]||[]).find(z=>z.cid===x.cid);if(old&&old.vw&&m.f==="them"){m.vw=1;delete m.m}
     msent[x.cid]={x:x.x?1:0,h:hd?1:0,vw:x.vw?1:0};tsCid[k+":"+x.ts]=x.cid;return m});
    DB.chats[k]=arr.concat(keep);chatCids[k]=new Set(arr.map(m=>m.cid));touched.push(k)});
   save()});
@@ -4494,7 +4527,10 @@ function pushChats(){
    if(!m.cid){
     if(m.x)continue;
     const body=clean({...m});delete body.h;delete body.f;delete body.cid;
-    if(JSON.stringify(body).length>MAXB){if(!warned++)try{toast("বড় ফাইল ক্লাউডে যায়নি (Storage দরকার)")}catch(e){}m.h=1;continue}
+    if(JSON.stringify(body).length>MAXB){const fk=k+":"+(m.ts||0);if(typeof m.m==="string"&&!fitting[fk]&&!failedFit[fk]){fitting[fk]=1;try{toast("⏳ বড় ফাইল ছোট করা হচ্ছে…")}catch(e){}
+      (async()=>{try{const r=await window.__fit(m.m),cur=(DB.chats[k]||[]).find(z=>z.ts===m.ts&&z.f==="me"&&!z.cid)||m;if(r){quiet(()=>{cur.m=r;save()})}else{failedFit[fk]=1;try{toast("ফাইলটা খুব বড়/লম্বা, ছোট বা কম সময়ের দিন")}catch(e){}}}catch(e){failedFit[fk]=1;warn(e)}finally{delete fitting[fk];window.__sync()}})()}
+     else if(failedFit[fk]&&!warned++)try{toast("বড় ফাইল ক্লাউডে যায়নি")}catch(e){}
+     continue}
     const id=uid+"_"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);m.cid=id;
     if(!m.ts)m.ts=Date.now();tsCid[k+":"+m.ts]=id;msent[id]={x:0,h:m.h?1:0,vw:0};
     setDoc(doc(db,"messages",id),{...body,cid:id,from:uid,to:k,mem:[uid,k],ts:m.ts,hid:m.h?[uid]:[]}).catch(e=>{delete msent[id];delete m.cid;warn(e)});
@@ -4519,7 +4555,8 @@ async function push(){
   const own=p.u==="me";if(own&&!p.pk)p.pk=uid+"_"+p.id;
   const pk=p.pk;if(!pk)continue;cur[pk]=1;const ref=doc(db,"posts",pk);
   if(own&&!sent[pk]){
-   if(big(p.m)){if(!warned++)try{toast("ভিডিও/বড় ফাইল ক্লাউডে যায়নি (Storage দরকার)")}catch(e){}continue}
+   if(big(p.m)){if(fitting[pk]||failedFit[pk])continue;fitting[pk]=1;try{toast("⏳ "+(String(p.m).startsWith("data:video")?"ভিডিও ছোট করা হচ্ছে, অপেক্ষা করুন…":"ছবি ছোট করা হচ্ছে…"))}catch(e){}
+     (async()=>{try{const r=await window.__fit(p.m);if(r){quiet(()=>{p.m=r;save()})}else{failedFit[pk]=1;try{toast("ফাইলটা খুব বড়/লম্বা, ছোট বা কম সময়ের দিন")}catch(e){}}}catch(e){failedFit[pk]=1;warn(e)}finally{delete fitting[pk];window.__sync()}})();continue}
    const myc=(p.c||[]).filter(c=>c.u==="me");myc.forEach(c=>{if(!c.ts)c.ts=Date.now()});
    const d=clean({...p,uid,pk,u:null,l:(p.l||[]).map(toU),c:(p.c||[]).map(c=>({...c,u:toU(c.u)})),rx:Object.fromEntries(Object.entries(p.rx||{}).map(([k,v])=>[toU(k),v]))});
    delete d.u;sent[pk]=1;
@@ -4631,8 +4668,9 @@ function listenStories(){
 function syncStories(){const cur=new Set();
  for(const s of DB.stories){if(s.u!=="me")continue;const id=uid+"_"+s.ts;cur.add(id);if(sentS.has(id))continue;sentS.add(id);
   let o=JSON.parse(JSON.stringify(s));delete o.u;delete o.cl;o.uid=uid;
-  if(JSON.stringify(o).length>MAXB){delete o.img;delete o.med;delete o.vid;o.big=1}
-  setDoc(doc(db,"stories",id),o).catch(e=>{sentS.delete(id);warn(e)})}
+  (async()=>{try{for(const f of["img","med","vid"])if(typeof o[f]==="string"&&o[f].length>650000&&window.__fit){const r=await window.__fit(o[f]);if(r)o[f]=r;else delete o[f]}}catch(e){warn(e)}
+   if(JSON.stringify(o).length>MAXB){delete o.img;delete o.med;delete o.vid;o.big=1}
+   setDoc(doc(db,"stories",id),o).catch(e=>{sentS.delete(id);warn(e)})})()}
  sentS.forEach(id=>{if(!cur.has(id)){sentS.delete(id);deleteDoc(doc(db,"stories",id)).catch(warn)}})}
 
 /* ---------- reports ---------- */
