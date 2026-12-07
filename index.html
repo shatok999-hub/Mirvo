@@ -4452,7 +4452,7 @@ const app=getApp(),auth=getAuth(app),db=getFirestore(app),MAXB=700000;
 let uid=null,unsubs=[],pulling=0,timer=null,sent={},mine={},lastProf="",warned=0;
 const key=u=>u===uid?"me":u,toU=u=>u==="me"?uid:u,big=v=>typeof v==="string"&&v.length>MAXB;
 const sig=c=>(c.t||"")+"|"+(c.s||0)+"|"+(c.ts||0),clean=o=>JSON.parse(JSON.stringify(o));
-let okShown=0,errShown={};const warn=e=>{console.warn("[sync]",e);const c=(e&&e.code)||String(e);if(!errShown[c]){errShown[c]=1;try{toast("☁️ সিঙ্ক সমস্যা: "+c)}catch(x){}}};
+let okShown=0,errShown={};const warn=e=>{console.warn("[sync]",e);const c=(e&&e.code)||String(e);window.__lastErr=c+" @ "+new Date().toLocaleTimeString();if(!errShown[c]){errShown[c]=1;setTimeout(()=>{delete errShown[c]},8000);try{toast("☁️ সিঙ্ক সমস্যা: "+c)}catch(x){}}};
 const redraw=()=>{try{typeof refresh==="function"?refresh():rFeed()}catch(e){}try{if(PG==="inbox"&&typeof fillI==="function")fillI()}catch(e){}};
 const quiet=f=>{pulling=1;try{f()}finally{pulling=0}};window.__redraw=redraw;
 let lastPosts=null;const rawC={},seenC={},ck=c=>c.u+"|"+sig(c);
@@ -4506,7 +4506,11 @@ function pushChats(){
 async function push(){
  if(!uid||pulling||!window.DB)return;
  const me=DB.users&&DB.users.me;
- if(me){try{if(!me.id)me.id=genId()}catch(e){}const prof=clean({...me,fol:DB.fol||[],blk:DB.blk||[],note:DB.mynote||""}),s=JSON.stringify(prof);
+ if(me){try{if(!me.id)me.id=genId()}catch(e){}let prof=clean({...me,fol:DB.fol||[],blk:DB.blk||[],note:DB.mynote||""}),s=JSON.stringify(prof);
+  if(s.length>=MAXB){const sh=(u,m,q)=>new Promise(r=>{const i=new Image();i.onload=()=>{const k=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));c.getContext("2d").drawImage(i,0,0,c.width,c.height);r(c.toDataURL("image/jpeg",q))};i.onerror=()=>r(null);i.src=u});
+   for(const f of ["ph","cv"]){if(s.length>=MAXB&&typeof prof[f]==="string"&&prof[f].startsWith("data:image")){const r=await sh(prof[f],f==="ph"?256:640,.6);if(r){prof[f]=r;s=JSON.stringify(prof)}}}
+   if(s.length>=MAXB&&prof.cv){delete prof.cv;s=JSON.stringify(prof)}
+   if(s.length>=MAXB){try{toast("প্রোফাইল ডাটা খুব বড়, ছোট ছবি দিন")}catch(x){}}}
   if(s!==lastProf&&s.length<MAXB){lastProf=s;setDoc(doc(db,"users",uid),{prof},{merge:true}).then(()=>{if(!okShown){okShown=1;try{toast("☁️ প্রোফাইল ক্লাউডে সেভ হয়েছে")}catch(x){}}}).catch(e=>{lastProf="";warn(e)})}}
  const cur={};
  for(const p of DB.posts){
@@ -4529,9 +4533,9 @@ async function push(){
    if(!m.c.has(g)){m.c.add(g);updateDoc(ref,{c:arrayUnion(clean({...c,u:uid}))}).catch(warn)}}
  }
  for(const pk of Object.keys(sent))if(!cur[pk]){delete sent[pk];deleteDoc(doc(db,"posts",pk)).catch(warn)}
- try{pushChats()}catch(e){warn(e)}
 }
-window.__sync=()=>{if(pulling)return;clearTimeout(timer);timer=setTimeout(push,700)};
+async function pushAll(){try{await push()}catch(e){warn(e)}try{pushChats()}catch(e){warn(e)}}
+window.__sync=()=>{if(pulling)return;clearTimeout(timer);timer=setTimeout(pushAll,700)};
 onAuthStateChanged(auth,async u=>{
  unsubs.forEach(f=>f());unsubs=[];sent={};mine={};lastProf="";cuids.clear();msgDocs={};Object.keys(chatCids).forEach(k=>delete chatCids[k]);uid=u?u.uid:null;if(!u)return;
  try{const s=await getDoc(doc(db,"users",uid)),pr=s.exists()&&s.data().prof;
@@ -4561,7 +4565,7 @@ const{getAuth,onAuthStateChanged}=A,{getFirestore,doc,setDoc,updateDoc,deleteDoc
 const app=getApp(),auth=getAuth(app),db=getFirestore(app);
 const rtdb=R.getDatabase(app,"https://mrivo-96891-default-rtdb.asia-southeast1.firebasedatabase.app");
 const T=(a,b)=>{try{return S.lang==="bn"?a:b}catch(e){return a}},$$=id=>document.getElementById(id);
-const MAXB=700000,warn=e=>console.warn("[v22]",e);
+const MAXB=700000;let _we={};const warn=e=>{console.warn("[v22]",e);const c=(e&&e.code)||String(e);window.__lastErr=c+" @ "+new Date().toLocaleTimeString();if(!_we[c]){_we[c]=1;setTimeout(()=>{delete _we[c]},8000);try{toast("☁️ সমস্যা: "+c)}catch(x){}}};
 let uid=null,stops=[],sig0="",typAt={},typV={},inReq=[],sentS=new Set(),repN=0,tt=0,tlast=0;
 window.__on={};window.__ls={};
 const MQ={g:{w:1280,q:.8},m:{w:800,q:.7},s:{w:600,q:.55}};
@@ -4588,7 +4592,7 @@ function listenPresence(){
    if(DB.users[k]&&k!==uid){DB.users[k].on=window.__on[k];DB.users[k].ls=window.__ls[k]}});
   window.__redraw&&window.__redraw();paintHdr()},warn));
  stops.push(R.onValue(R.ref(rtdb,"typing"),s=>{const v=s.val()||{};Object.keys(v).forEach(k=>{const x=v[k];if(x&&x.to===uid&&typV[k]!==x.t){typV[k]=x.t;typAt[k]=Date.now()}});
-  Object.keys(typV).forEach(k=>{if(!v[k])delete typV[k]});paintHdr()},warn))}
+  Object.keys(typV).forEach(k=>{if(!v[k]){delete typV[k];delete typAt[k]}});paintHdr()},warn))}
 document.addEventListener("visibilitychange",()=>{if(uid)setOn(!document.hidden)});
 
 /* ---------- toggles + privacy rows ---------- */
@@ -4684,14 +4688,29 @@ window.rSet=function(){const r=_rs.apply(this,arguments);try{const b=$$("setBox"
   +sw(p.online,"mvT('online')",T("অনলাইন স্ট্যাটাস দেখান","Show online status"))+prow()
   +`<div class="srow"><div><b>${T("ছবি/ভিডিও সাইজ","Photo/video size")}</b><small class="v16note">${T("ক্লাউডের সীমা ৭০০KB, ভিডিও অটো ছোট হবে","Cloud limit 700KB; video is shrunk automatically")}</small></div></div>
   <div style="display:flex;gap:6px;margin:4px 0 8px">${[["g",T("ভালো","High")],["m",T("মাঝারি","Medium")],["s",T("ছোট","Small")]].map(x=>`<button class="btn ${k===x[0]?"":"alt"} sm" onclick="mvMq('${x[0]}')">${x[1]}</button>`).join("")}</div>`
-  +`<div class="srow" onclick="mvMfa()"><div><b>🔐 ${T("২-ধাপ যাচাই (2FA)","2-step verification (2FA)")}</b></div><span>›</span></div>`
+  +`<div class="srow" onclick="mvDiag()"><div><b>🩺 ${T("সিঙ্ক পরীক্ষা","Sync check")}</b></div><span>›</span></div>`+`<div class="srow" onclick="mvMfa()"><div><b>🔐 ${T("২-ধাপ যাচাই (2FA)","2-step verification (2FA)")}</b></div><span>›</span></div>`
   +(u&&u.isAnonymous?`<div class="srow" onclick="mvUpM()"><div><b>👤 ${T("গেস্ট থেকে আসল অ্যাকাউন্ট","Upgrade guest account")}</b></div><span>›</span></div>`:"");
  b.appendChild(d)}catch(e){warn(e)}return r};
 
+
+/* ---------- diagnostics ---------- */
+window.mvDiag=async()=>{const o=[];const ok=(b,t)=>o.push((b?"✅ ":"❌ ")+t);
+ try{const u=auth.currentUser;ok(!!u,"লগইন: "+(u?u.uid.slice(0,6)+"… "+(u.isAnonymous?"গেস্ট":"আসল"):"নেই"));if(!u)throw 0;
+  const me=await F.getDoc(doc(db,"users",uid));const pr=me.exists()&&me.data().prof;ok(!!pr,"আমার প্রোফাইল ক্লাউডে "+(pr?("আছে ("+Math.round(JSON.stringify(pr).length/1024)+"KB, ছবি: "+(pr.ph?"আছে":"নেই")+")"):"নেই"));
+  const all=await F.getDocs(collection(db,"users"));ok(all.size>1,"ক্লাউডে মোট ইউজার: "+all.size);
+  const oth=Object.keys(DB.users).filter(k=>k!=="me"&&k.length>15)[0];
+  if(!oth)ok(false,"অন্য কোনো ইউজার খুঁজে পাওয়া যায়নি");
+  else{const od=await F.getDoc(doc(db,"users",oth));ok(od.exists(),"অন্য ইউজারের ডকুমেন্ট "+(od.exists()?"আছে":"নেই"));
+   try{const id=uid+"_diag"+Date.now().toString(36);await setDoc(doc(db,"messages",id),{cid:id,from:uid,to:oth,mem:[uid,oth],ts:Date.now(),x:1,hid:[uid,oth]});ok(true,"মেসেজ লেখা: সফল")}catch(e){ok(false,"মেসেজ লেখা ব্যর্থ: "+(e.code||e))}
+   try{const q=await F.getDocs(query(collection(db,"messages"),where("mem","array-contains",uid)));ok(true,"মেসেজ পড়া: সফল ("+q.size+"টি)")}catch(e){ok(false,"মেসেজ পড়া ব্যর্থ: "+(e.code||e))}}
+  try{await R.set(R.ref(rtdb,"status/"+uid+"/ping"),Date.now());ok(true,"Realtime DB: সফল")}catch(e){ok(false,"Realtime DB: "+(e.code||e))}
+ }catch(e){if(e)ok(false,"ত্রুটি: "+(e.code||e))}
+ o.push("শেষ সমস্যা: "+(window.__lastErr||"নেই"));
+ sheet("<h3>🩺 সিঙ্ক পরীক্ষা</h3>"+o.map(x=>"<div style='margin:6px 0'>"+esc(x)+"</div>").join("")+"<small>স্ক্রিনশট নিয়ে পাঠান</small>")};
 /* ---------- start ---------- */
 onAuthStateChanged(auth,u=>{stops.forEach(f=>{try{f()}catch(e){}});stops=[];sentS=new Set();repN=0;uid=u?u.uid:null;if(!u)return;
  setOn();listenPresence();listenReq();listenStories()});
-setInterval(()=>{if(!uid||!window.DB)return;try{const p=P();if(p.online+"|"+p.ls!==sig0)setOn();syncStories();syncReports();paintHdr()}catch(e){warn(e)}},2500);
+setInterval(()=>{if(!uid||!window.DB)return;try{const mi=document.getElementById("mi");if(tlast&&mi&&!mi.value){tlast=0;clrT()}const p=P();if(p.online+"|"+p.ls!==sig0)setOn();syncStories();syncReports();paintHdr()}catch(e){warn(e)}},2500);
 </script>
 
 </body>
