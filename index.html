@@ -2171,13 +2171,13 @@ window.cmS=(id,i)=>{const t=g("ce").value.trim();if(!t)return;PP(id).c[i].t=t;PP
 /* 7 stories: my dp first with +, hold to pause, owner viewers panel */
 const _rF=window.rFeed;window.rFeed=function(){_rF.apply(this,arguments);const f=document.querySelector("#feedBox .stories .st");if(f){f.onclick=null;f.innerHTML=`<div class="sr me">${avH("me")}<b class="plus" onclick="event.stopPropagation();addStory()">+</b></div><small>আপনার স্টোরি</small>`;f.addEventListener("click",()=>{const k=DB.stories.findIndex(s=>s.u=="me"&&Date.now()-s.ts<864e5);k>=0?viewStory(k):addStory()})}};
 document.addEventListener("pointerdown",e=>{const v=g("sv8");if(!v||!v.contains(e.target)||e.target.closest("button,input,.sve,.svx,#svx,#svl,.vwb"))return;window.__sh=0;clearTimeout(window.__st);window.__st=setTimeout(()=>{window.__sh=1;clearTimeout(SV.t);v.classList.add("pz")},280);window.__y=e.clientY},true);
-const rel=e=>{clearTimeout(window.__st);const v=g("sv8");if(!v)return;if(window.__sh){v.classList.remove("pz");setTimeout(()=>window.__sh=0,60);drawSt()}else if(window.__y!=null&&window.__y-e.clientY>70)vwP()};
+const rel=e=>{clearTimeout(window.__st);const v=g("sv8");if(!v)return;if(window.__sh){v.classList.remove("pz");setTimeout(()=>window.__sh=0,60);drawSt()}};
 document.addEventListener("pointerup",e=>{rel(e);window.__y=null},true);
 document.addEventListener("click",e=>{if(window.__sh&&g("sv8")&&g("sv8").contains(e.target)){e.stopPropagation();e.preventDefault()}},true);
-const _dS=window.drawSt;const dS2=function(){_dS.apply(this,arguments);const s=DB.stories[SV.list[SV.k]],v=g("sv8");if(!s||!v||s.u!="me"||v.querySelector(".vwb"))return;const b=document.createElement("div");b.className="vwb";b.innerHTML=`<span onclick="vwP()">👁 ${(s.v||[]).length} · ❤ ${(s.l||[]).length} · 💬 ${(s.c||[]).length} ⌃</span>`;v.appendChild(b)};
+const _dS=window.drawSt;const dS2=function(){_dS.apply(this,arguments);const s=DB.stories[SV.list[SV.k]],v=g("sv8");if(!s||!v||s.u!="me"||v.querySelector(".vwb"))return;const b=document.createElement("div");b.className="vwb";b.innerHTML=`<span onclick="vwP()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><b>${(s.v||[]).length}</b></span>`;v.appendChild(b)};
 window.drawSt=dS2;
-window.vwP=function(){const s=DB.stories[SV.list[SV.k]];if(!s||s.u!="me")return;clearTimeout(SV.t);const v=s.v||[],l=s.l||[],c=s.c||[];const row=(u,x)=>U(u)?`<div class="r">${avH(u)}<b>${esc(U(u).n)}</b>${x||""}${u!="me"&&!(DB.fol||[]).includes(u)?`<button class="btn sm" onclick="tf('${u}')">Follow</button>`:""}</div>`:"";
-let d=g("v10v");d&&d.remove();d=document.createElement("div");d.id="v10v";d.innerHTML=`<div style="text-align:center;opacity:.5">━━</div><b>👁 ${v.length} জন দেখেছেন</b><div style="margin:6px 0"><small>এটা শুধু আপনি দেখতে পারেন</small></div><b>Reactions</b>${l.filter(x=>x!="me").map(u=>row(u,"❤️")).join("")||"<div><small>এখনো নেই</small></div>"}<br><b>Views</b>${v.map(u=>row(u)).join("")||"<div><small>এখনো কেউ দেখেনি</small></div>"}<br><b>💬 Comments (${c.filter(x=>!x.hid).length})</b><div><button class="btn alt" style="margin:6px 0" onclick="g10();mvCP('s')">কমেন্ট দেখুন ও পরিচালনা করুন</button></div><button class="btn alt" style="margin-top:8px" onclick="g10()">বন্ধ</button>`;document.body.appendChild(d)};
+window.vwP=function(){const s=DB.stories[SV.list[SV.k]];if(!s||s.u!="me")return;clearTimeout(SV.t);const v=s.v||[],l=s.l||[],c=(s.c||[]).filter(x=>!(x.u=="me"&&/^[\p{Extended_Pictographic}\u200d\ufe0f\s]+$/u.test(x.t||"")));const row=(u,x)=>U(u)?`<div class="r">${avH(u)}<b>${esc(U(u).n)}</b>${x||""}${u!="me"&&!(DB.fol||[]).includes(u)?`<button class="btn sm" onclick="tf('${u}')">Follow</button>`:""}</div>`:"";
+let d=g("v10v");d&&d.remove();d=document.createElement("div");d.id="v10v";d.innerHTML=`<div style="text-align:center;opacity:.5">━━</div><b>👁 ${v.length} জন দেখেছেন</b><div style="margin:6px 0"><small>এটা শুধু আপনি দেখতে পারেন</small></div><b>Reactions</b>${l.filter(x=>x!="me").map(u=>row(u,"❤️")).join("")||"<div><small>এখনো নেই</small></div>"}<br><b>Views</b>${v.map(u=>row(u)).join("")||"<div><small>এখনো কেউ দেখেনি</small></div>"}<br><b>💬 Comments (${c.filter(x=>!x.hid).length})</b><button class="btn alt" style="margin-top:8px" onclick="g10()">বন্ধ</button>`;document.body.appendChild(d)};
 window.g10=()=>{const d=g("v10v");d&&d.remove();drawSt()};
 window.scA=()=>{const t=g("sci").value.trim(),s=DB.stories[SV.list[SV.k]];if(!t)return;(s.c=s.c||[]).unshift({u:"me",t});save();vwP()};
 window.scD=i=>{const s=DB.stories[SV.list[SV.k]];s.c.splice(i,1);save();vwP()};
@@ -3013,7 +3013,7 @@ window.hidOpen=openHid;window.showHidden=openHid;
 /* ---------- comments ---------- */
 let CP=null;const RX=["❤️","😂","😮","😢","😡","👍"];
 const obj=()=>CP&&(CP.kind=="p"?DB.posts.find(x=>x.id==CP.ref):DB.stories[CP.ref]);
-const vis=(o,c)=>!c.hid||o.u=="me"||c.u=="me";
+const vis=(o,c)=>(!c.hid||o.u=="me"||c.u=="me")&&!(o.id==null&&o.u=="me"&&c.u=="me"&&/^[\p{Extended_Pictographic}\u200d\ufe0f\s]+$/u.test(c.t||""));
 const norm=c=>{if(c.l&&c.l.length){c.rx=c.rx||{};c.l.forEach(u=>{if(!c.rx[u])c.rx[u]="❤️"});c.l=[]}c.rx=c.rx||{};return c};
 const cnt=o=>(o.c||[]).filter(c=>vis(o,c)).length;
 const body=c=>c.s==2?`<img class="cstk2" src="${SK(c.t)}">`:c.s?`<div class="cstk">${E(c.t)}</div>`:E(c.t);
@@ -3575,6 +3575,8 @@ const ago_=ts=>typeof ago==="function"?ago(ts):"";
 function items(){const L=[],me="me";(DB.posts||[]).filter(p=>p.u===me).forEach(p=>{
   (p.l||[]).filter(u=>u!==me).forEach(u=>L.push({k:"L:"+p.id+":"+u,t:p.ts||0,u,txt:TT("আপনার পোস্টে লাইক দিয়েছে","liked your post"),a:`closeSheet();cmt(${p.id})`}));
   (p.c||[]).forEach((c,i)=>{if(c.u!==me)L.push({k:"C:"+p.id+":"+i+":"+(c.t||"").length,t:c.ts||p.ts||0,u:c.u,txt:TT("কমেন্ট করেছে: ","commented: ")+String(c.t||"").slice(0,40),a:`closeSheet();cmt(${p.id})`})})});
+ (DB.stories||[]).filter(s=>s.u===me).forEach(s=>{(s.l||[]).filter(u=>u!==me).forEach(u=>L.push({k:"SL:"+s.ts+":"+u,t:s.ts||0,u,txt:TT("আপনার স্টোরিতে লাইক দিয়েছে","liked your status"),a:"closeSheet()"}));
+  (s.c||[]).forEach(c=>{if(c.u===me)return;const em=c.s==2||/^[\p{Extended_Pictographic}\u200d\ufe0f\s]+$/u.test(c.t||"");L.push({k:"SC:"+s.ts+":"+c.u+":"+(c.ts||0)+":"+(c.t||"").length,t:c.ts||s.ts||0,u:c.u,txt:em?TT("আপনার স্টোরিতে রিঅ্যাক্ট করেছে ","reacted to your status ")+(c.s==2?"":String(c.t||"").slice(0,8)):TT("আপনার স্টোরিতে কমেন্ট করেছে: ","commented on your status: ")+String(c.t||"").slice(0,40),a:"closeSheet()"})})});
  try{(FR(me)||[]).forEach(u=>L.push({k:"F:"+u,t:0,u,txt:TT("আপনাকে ফলো করেছে","started following you"),a:`closeSheet();pf('${u}')`}))}catch(e){}
  ((DB.vis&&DB.vis.me)||[]).forEach(x=>L.push({k:"V:"+x.u+":"+x.ts,t:x.ts,u:x.u,txt:TT("আপনার প্রোফাইল দেখেছে","viewed your profile"),a:`closeSheet();pf('${x.u}')`}));
  return L.filter(n=>U(n.u)).sort((a,b)=>b.t-a.t)}
@@ -4672,14 +4674,53 @@ function listenReq(){
   if(x.st==="ok"){if(!DB.fol.includes(x.to))DB.fol.push(x.to);save();deleteDoc(d.ref).catch(warn);toast("💞 "+T("রিকোয়েস্ট গ্রহণ করা হয়েছে","Request accepted"));try{refresh()}catch(e){}}
   else if(x.st==="no"){deleteDoc(d.ref).catch(warn);toast(T("রিকোয়েস্ট বাতিল হয়েছে","Request declined"))}})},warn))}
 
-/* ---------- stories sync ---------- */
-function listenStories(){
- stops.push(onSnapshot(query(collection(db,"stories"),where("ts",">",Date.now()-864e5)),s=>{const arr=[];
-  s.forEach(d=>{const x=d.data();if(x.uid===uid||!DB.users[x.uid])return;const o={...x,u:x.uid,cl:1};delete o.uid;arr.push(o)});
-  DB.stories=[...DB.stories.filter(z=>!z.cl),...arr];try{rFeed&&PG==="feed"&&rFeed()}catch(e){}},warn))}
-function syncStories(){const cur=new Set();
- for(const s of DB.stories){if(s.u!=="me")continue;const id=uid+"_"+s.ts;cur.add(id);if(sentS.has(id))continue;sentS.add(id);
-  let o=JSON.parse(JSON.stringify(s));delete o.u;delete o.cl;o.uid=uid;
+/* ---------- stories sync (v33: + likes / reactions / comments / replies / views reach the owner) ---------- */
+let stReady=0,stM={},cloudOwn=new Set();
+const kk=u=>u===uid?"me":u,tu=u=>u==="me"?uid:u,sgS=c=>(c.t||"")+"|"+(c.s||0)+"|"+(c.ts||0),ckS=c=>c.u+"|"+sgS(c),jc=o=>JSON.parse(JSON.stringify(o));
+const{arrayUnion:aU,arrayRemove:aR}=F;
+function pushX(){const touched=new Set();if(!uid||!stReady)return touched;
+ try{const cs=window.SV&&DB.stories[SV.list[SV.k]];if(cs&&cs.u!=="me"&&!cs.vs&&document.getElementById("sv8"))cs.vs=1}catch(e){}
+ for(const s of DB.stories){const own=s.u==="me",id=own?uid+"_"+s.ts:s.pk;if(!id)continue;if(own&&!cloudOwn.has(id))continue;const m=stM[id];if(!m)continue;const ref=doc(db,"stories",id);
+  const L=(s.l||[]).includes("me");
+  if(L!==m.l){m.l=L;touched.add(id);updateDoc(ref,{l:L?aU(uid):aR(uid)}).catch(e=>{m.l=!L;warn(e)})}
+  if(!own&&s.vs&&!m.v){m.v=1;touched.add(id);updateDoc(ref,{v:aU(uid)}).catch(e=>{m.v=0;warn(e)})}
+  const have=new Set();
+  for(const c of s.c||[]){if(c.u!=="me")continue;if(!c.ts)c.ts=Date.now();const g=sgS(c);have.add(g);
+   if(!m.c.has(g)){m.c.add(g);touched.add(id);const r=jc({...c,u:uid});m.raw.set(g,r);updateDoc(ref,{c:aU(r)}).catch(e=>{m.c.delete(g);m.raw.delete(g);warn(e)})}}
+  for(const g of [...m.c])if(!have.has(g)){const r=m.raw.get(g);m.c.delete(g);m.raw.delete(g);if(r){touched.add(id);updateDoc(ref,{c:aR(r)}).catch(warn)}}
+  if(own){const hv=new Set((s.c||[]).map(ckS));for(const [k,r] of [...m.oc]){if(!hv.has(k)){m.oc.delete(k);touched.add(id);updateDoc(ref,{c:aR(r)}).catch(warn)}}}}
+ return touched}
+function listenStories(){stReady=0;stM={};cloudOwn=new Set();setTimeout(()=>{stReady=1},6000);
+ stops.push(onSnapshot(query(collection(db,"stories"),where("ts",">",Date.now()-864e5)),s=>{
+  let touched=new Set();try{touched=pushX()}catch(e){warn(e)}
+  const have={},mineBy={};DB.stories.forEach(z=>{if(z.cl&&z.pk)have[z.pk]=z;else if(z.u==="me")mineBy[uid+"_"+z.ts]=z});
+  const cls=[],ids=new Set();let ch=0;
+  s.forEach(d=>{const x=d.data(),id=d.id,own=x.uid===uid;ids.add(id);if(own)cloudOwn.add(id);
+   let o=own?mineBy[id]:have[id];
+   if(own){if(!o)return;sentS.add(id)}else{if(!DB.users[x.uid])return;const{l:_l,c:_c,v:_v,uid:_u,...rest}=x;if(o)Object.assign(o,rest);else o=Object.assign({u:x.uid,cl:1,pk:id},rest);cls.push(o)}
+   const first=!stM[id],m=stM[id]=stM[id]||{l:0,v:0,c:new Set(),raw:new Map(),oc:new Map()};
+   if(touched.has(id))return;
+   const nm=c=>own&&c.u==="me"?{...c,u:uid}:c,cc=(x.c||[]).map(nm),cl=(x.l||[]).map(u=>own&&u==="me"?uid:u),cv=(x.v||[]).map(u=>own&&u==="me"?uid:u);
+   const before=JSON.stringify([o.l,(o.c||[]).length,(o.v||[]).length]);
+   const cMe=cl.includes(uid),oldMe=(o.l||[]).includes("me");
+   m.l=cMe;m.v=cv.includes(uid)?1:0;
+   const mc=cc.filter(c=>c.u===uid);m.c=new Set(mc.map(sgS));m.raw=new Map(mc.map(c=>[sgS(c),c]));
+   m.oc=new Map(own?cc.filter(c=>c.u!==uid).map(c=>[ckS(c),c]):[]);
+   const loc=new Map((o.c||[]).map(c=>[ckS(c),c]));
+   const oth=cc.filter(c=>c.u!==uid).map(c=>{const k=ckS({...c,u:kk(c.u)}),lc=loc.get(k);return lc?{...c,...lc}:{...c,u:kk(c.u)}});
+   const mine=mc.map(c=>({...c,u:"me"})),mSig=new Set(mc.map(sgS));
+   (o.c||[]).forEach(c=>{if(c.u==="me"&&!mSig.has(sgS(c))&&(first||(c.ts||0)>Date.now()-6e4))mine.push(c)});
+   o.l=[...cl.filter(u=>u!==uid).map(kk),...((cMe||(first&&oldMe))?["me"]:[])];
+   o.c=[...oth,...mine].sort((a,b)=>(a.ts||0)-(b.ts||0));
+   o.v=cv.filter(u=>u!==uid).map(kk);
+   if(before!==JSON.stringify([o.l,o.c.length,o.v.length]))ch=1});
+  DB.stories=[...DB.stories.filter(z=>!z.cl),...cls];
+  stReady=1;
+  try{if(ch)save.now();rFeed&&PG==="feed"&&rFeed();if(ch&&typeof updBadge==="function")updBadge()}catch(e){}},warn))}
+function syncStories(){if(!stReady)return;const cur=new Set();
+ for(const s of DB.stories){if(s.u!=="me")continue;const id=uid+"_"+s.ts;cur.add(id);if(sentS.has(id)||cloudOwn.has(id))continue;sentS.add(id);
+  let o=JSON.parse(JSON.stringify(s));delete o.u;delete o.cl;delete o.pk;delete o.vs;o.uid=uid;
+  o.l=(o.l||[]).map(tu);o.c=(o.c||[]).map(c=>({...c,u:tu(c.u)}));o.v=(o.v||[]).map(tu);
   (async()=>{try{for(const f of["img","med","vid"])if(typeof o[f]==="string"&&o[f].length>650000&&window.__fit){const r=await window.__fit(o[f]);if(r)o[f]=r;else delete o[f]}}catch(e){warn(e)}
    if(JSON.stringify(o).length>MAXB){delete o.img;delete o.med;delete o.vid;o.big=1}
    setDoc(doc(db,"stories",id),o).catch(e=>{sentS.delete(id);warn(e)})})()}
@@ -4762,7 +4803,7 @@ window.mvDiag=async()=>{const o=[];const ok=(b,t)=>o.push((b?"✅ ":"❌ ")+t);
 /* ---------- start ---------- */
 onAuthStateChanged(auth,u=>{stops.forEach(f=>{try{f()}catch(e){}});stops=[];sentS=new Set();repN=0;uid=u?u.uid:null;if(!u)return;
  setOn();listenPresence();listenReq();listenStories()});
-setInterval(()=>{if(!uid||!window.DB)return;try{const mi=document.getElementById("mi");if(tlast&&mi&&!mi.value){tlast=0;clrT()}const p=P();if(p.online+"|"+p.ls!==sig0)setOn();syncStories();syncReports();paintHdr()}catch(e){warn(e)}},2500);
+setInterval(()=>{if(!uid||!window.DB)return;try{const mi=document.getElementById("mi");if(tlast&&mi&&!mi.value){tlast=0;clrT()}const p=P();if(p.online+"|"+p.ls!==sig0)setOn();syncStories();try{pushX()}catch(e){warn(e)}syncReports();paintHdr()}catch(e){warn(e)}},2500);
 </script>
 
 <style id="v24css">
@@ -5553,6 +5594,39 @@ const _m=window.mvSvc;
 if(_m)window.mvSvc=function(){const r=_m.apply(this,arguments);try{
  const b=g("svcm"),{s}=cur();if(b&&s&&s.u=="me"){const row=b.querySelector(".mvlc");if(row&&!row.querySelector(".mvEye")){const e=document.createElement("button");e.className="mvEye";e.setAttribute("aria-label","Views");e.innerHTML=EYE;e.onclick=ev=>{ev.stopPropagation();open("v")};row.appendChild(e)}}}catch(e){}return r};
 addEventListener("popstate",e=>{if(g("mvEyeW")){e.stopImmediatePropagation();shut(1);try{history.pushState({mvb:1},"")}catch(x){}}},true);
+})();
+</script>
+<script>
+/* Mirvo v33: Status gestures - swipe up (middle area) opens viewers/comment panel; swipe left/right switches user */
+(function(){
+const gE=id=>document.getElementById(id);
+const st=document.createElement("style");
+st.textContent="#sv8{touch-action:none}#sv8 .svcm{touch-action:pan-y}@keyframes mvSvL{from{transform:translateX(44px);opacity:.25}to{transform:none;opacity:1}}@keyframes mvSvR{from{transform:translateX(-44px);opacity:.25}to{transform:none;opacity:1}}#sv8.mvL{animation:mvSvL .22s ease-out}#sv8.mvR{animation:mvSvR .22s ease-out}@keyframes mvUp{from{transform:translateY(100%)}to{transform:none}}#v10v{animation:mvUp .3s cubic-bezier(.2,.8,.2,1)}";
+document.head.appendChild(st);
+const order=()=>{const seen={},now=Date.now();DB.stories.forEach((s,i)=>{if(now-s.ts>=864e5||(DB.blk||[]).includes(s.u)||!DB.users[s.u]||(s.u!=="me"&&(DB.hst||[]).includes(s.u)))return;const o=seen[s.u]||(seen[s.u]={u:s.u,ts:0,i:i});o.ts=Math.max(o.ts,s.ts)});return Object.values(seen).sort((a,b)=>a.u==="me"?-1:b.u==="me"?1:b.ts-a.ts)};
+function go(d){const v=gE("sv8");if(!v||!window.SV)return;const cur=DB.stories[SV.list[SV.k]];if(!cur)return;const a=order(),j=a.findIndex(o=>o.u===cur.u),n=a[j+d];if(!n)return;
+ window.__sh=0;window.viewStory(n.i);const w=gE("sv8");if(w){w.classList.remove("mvL","mvR");void w.offsetWidth;w.classList.add(d>0?"mvL":"mvR");setTimeout(()=>w.classList.remove("mvL","mvR"),260)}}
+function openPanel(){const v=gE("sv8");if(!v||gE("v10v")||gE("mvcpw"))return;const s=DB.stories[SV.list[SV.k]];if(!s)return;clearTimeout(SV.t);
+ if(s.u==="me")window.vwP();else if(typeof window.mvCP==="function")window.mvCP("s",SV.list[SV.k])}
+let t0=null,done=0,swAt=0,swp=0;
+document.addEventListener("touchstart",e=>{const v=gE("sv8");if(!v||!v.contains(e.target)||e.touches.length!==1||gE("v10v")||gE("mvcpw")){t0=null;return}
+ if(e.target.closest("button,input,textarea,.sve,#svx,#svl,#svs,.vwb,.svcm,#v11dot")){t0=null;return}
+ const t=e.touches[0];t0={x:t.clientX,y:t.clientY,t:Date.now(),h:v.clientHeight||innerHeight};done=0},{passive:true,capture:true});
+document.addEventListener("touchmove",e=>{if(!t0||done)return;const t=e.touches[0],dx=t.clientX-t0.x,dy=t.clientY-t0.y,ax=Math.abs(dx),ay=Math.abs(dy);
+ if(ay>=45&&ay>ax*1.3&&dy<0&&t0.y>t0.h*.15&&t0.y<t0.h*.82){done=1;swp=1;swAt=Date.now();clearTimeout(window.__st);window.__sh=0;e.cancelable&&e.preventDefault();openPanel();return}
+ if(ax>=55&&ax>ay*1.3){done=1;swp=1;swAt=Date.now();clearTimeout(window.__st);window.__sh=0;e.cancelable&&e.preventDefault();const w=gE("sv8");w&&w.classList.remove("pz");go(dx<0?1:-1)}},{passive:false,capture:true});
+document.addEventListener("touchend",()=>{t0=null;setTimeout(()=>{swp=0},450)},true);document.addEventListener("touchcancel",()=>{t0=null},true);
+document.addEventListener("click",e=>{if(Date.now()-swAt<350&&gE("sv8")&&gE("sv8").contains(e.target)){e.stopPropagation();e.preventDefault()}},true);
+
+/* swipe must never count as a tap (tap = next/prev segment or close) */
+["pointerup","pointerdown"].forEach(n=>document.addEventListener(n,e=>{if(swp&&gE("sv8")&&gE("sv8").contains(e.target)){e.stopImmediatePropagation()}},true));
+/* viewers panel: tap outside or swipe down closes it */
+document.addEventListener("pointerdown",e=>{const p=gE("v10v");if(p&&!p.contains(e.target)&&Date.now()-swAt>400){e.stopPropagation();e.preventDefault();window.g10&&window.g10()}},true);
+let py=null;document.addEventListener("touchstart",e=>{const p=gE("v10v");py=p&&p.contains(e.target)?e.touches[0].clientY:null},{passive:true,capture:true});
+document.addEventListener("touchmove",e=>{const p=gE("v10v");if(py==null||!p)return;if(e.touches[0].clientY-py>60&&p.scrollTop<=0){py=null;window.g10&&window.g10()}},{passive:true,capture:true});
+/* eye + viewer count: right side, above comments, bold black */
+const st2=document.createElement("style");st2.textContent="#sv8 .vwb{left:auto!important;right:12px!important;text-align:right;bottom:calc(172px + env(safe-area-inset-bottom,0px))!important;text-shadow:none!important}#sv8 .vwb span{display:inline-flex;align-items:center;gap:6px;background:#fff!important;color:#000!important;padding:6px 12px!important;border-radius:20px;box-shadow:0 2px 10px #0006}#sv8 .vwb span b{font-weight:900;font-size:18px;color:#000}#sv8 .vwb svg{width:20px;height:20px;color:#000}.mvlc .mvEye{display:none!important}";document.head.appendChild(st2);
+setInterval(()=>{try{const b=document.querySelector("#sv8 .vwb b"),s=window.SV&&DB.stories[SV.list[SV.k]];if(b&&s&&b.textContent!=String((s.v||[]).length))b.textContent=(s.v||[]).length}catch(e){}},1500);
 })();
 </script>
 </body>
