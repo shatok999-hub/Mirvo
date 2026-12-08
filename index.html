@@ -873,19 +873,18 @@ $("bFlip").onclick=async()=>{
 /* ===== SOCIAL (demo: data saved on this device) ===== */
 const LS="lc_db2",day=864e5;let LST=null,PG="home",PID="me",CHAT="",AV="😊",ME_CB=null;
 let DB=null;try{DB=JSON.parse(localStorage.getItem(LS)||"null")}catch(e){}
-if(!DB){const n=Date.now();DB={me:0,users:{
-u1:{n:"মিম",a:"👩",b:"গান আর কফি ☕",on:1,j:n-2*day,fg:["u2","u3","me"]},
-u2:{n:"রাফি",a:"👨",b:"ভ্রমণ প্রেমী 🌍",on:0,j:n-90*day,fg:["u1","u3"]},
-u3:{n:"নুসরাত",a:"🧕",b:"বই পড়া আমার নেশা 📚",on:1,j:n-30*day,fg:["u1","u2","u4"]},
-u4:{n:"সাকিব",a:"🧑",b:"নতুন বন্ধু খুঁজছি 💫",on:1,j:n-day/2,fg:["u1","u3","me"]},
-u5:{n:"তানভীর",a:"🧔",b:"ক্রিকেট ও মিউজিক 🎸",on:1,j:n-3*day,fg:["u1","u4"]},
-u6:{n:"আনিকা",a:"👧",b:"ছবি আঁকি 🎨",on:0,j:n-12*day,fg:["u3"]}},
-posts:[{id:1,u:"u1",t:"আজকের সন্ধ্যাটা কী সুন্দর! 🌇",m:"",l:[],c:[],ts:n-36e5},{id:2,u:"u3",t:"নতুন একটা বই শুরু করলাম 📖",m:"",l:[],c:[],ts:n-5*36e5}],
-fol:[],blk:[],chats:{},rep:[],stories:[{u:"u1",t:"হ্যালো সবাই 💕",bg:"#ff5fa2,#9b5cff",ts:n},{u:"u4",t:"আমি নতুন এখানে 🙋",bg:"#5cc8ff,#9b5cff",ts:n}]}}
+if(!DB){DB={me:0,users:{},posts:[],fol:[],blk:[],chats:{},rep:[],stories:[]}}
+/* demo/fake accounts removed: purge any old demo data from saved storage */
+(function(){const D=["u1","u2","u3","u4","u5","u6"],isD=k=>D.indexOf(k)>-1;try{D.forEach(k=>{if(DB.users&&DB.users[k])delete DB.users[k]});
+if(DB.posts)DB.posts=DB.posts.filter(p=>!isD(p.u)).map(p=>{if(p.l)p.l=p.l.filter(x=>!isD(x));if(p.c)p.c=p.c.filter(c=>!isD(c.u));return p});
+if(DB.stories)DB.stories=DB.stories.filter(s=>!isD(s.u));if(DB.fol)DB.fol=DB.fol.filter(x=>!isD(x));if(DB.blk)DB.blk=DB.blk.filter(x=>!isD(x));
+if(DB.chats)Object.keys(DB.chats).forEach(k=>{if(isD(k))delete DB.chats[k]});
+if(DB.vis)Object.keys(DB.vis).forEach(k=>{DB.vis[k]=(DB.vis[k]||[]).filter(v=>!isD(v.u))});
+Object.keys(DB.users||{}).forEach(k=>{const u=DB.users[k];if(u&&u.fg)u.fg=u.fg.filter(x=>!isD(x))})}catch(e){}})();
 DB.posts.forEach(p=>{if(p.m&&p.m.startsWith("blob:"))p.m=""});
 const save=()=>{clearTimeout(save.t);save.t=setTimeout(save.now,350);try{window.__sync&&window.__sync()}catch(e){}};save.now=()=>{clearTimeout(save.t);try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){toast("জায়গা শেষ, ছোট ছবি দিন")}};addEventListener("pagehide",save.now);document.addEventListener("visibilitychange",()=>{if(document.hidden)save.now()});
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const U=i=>DB.users[i],_u=0;if(!DB.vis){DB.vis={me:[{u:"u1",ts:Date.now()-18e5},{u:"u4",ts:Date.now()-18e6},{u:"u3",ts:Date.now()-day}]};save()}
+const U=i=>DB.users[i],_u=0;if(!DB.vis){DB.vis={me:[]};save()}
 const ago=t=>{const m=(Date.now()-t)/6e4;return m<1?"এইমাত্র":m<60?Math.floor(m)+" মিনিট আগে":m<1440?Math.floor(m/60)+" ঘণ্টা আগে":Math.floor(m/1440)+" দিন আগে"};
 const FR=id=>Object.keys(DB.users).filter(k=>k!=id&&(k=="me"?DB.fol.includes(id):(U(k).fg||[]).includes(id)));
 const FG=id=>id=="me"?DB.fol:(U(id).fg||[]);
@@ -893,7 +892,7 @@ const FG=id=>id=="me"?DB.fol:(U(id).fg||[]);
 function idOk(s){return /^[a-z0-9_]{4,20}$/.test(s)}
 function idFree(s,self){return !Object.keys(DB.users).some(k=>k!=self&&(U(k).id||"").toLowerCase()==s.toLowerCase())}
 function genId(){let s;do{s="user"+Math.floor(10000+Math.random()*90000)}while(!idFree(s,"me"));return s}
-const DEMO={u1:["mim_love",35],u2:["rafi_90",200],u3:["nusrat_21",12],u4:["sakib_07",4],u5:["tanvir_x",22],u6:["anika_art",8]};
+const DEMO={};
 Object.keys(DB.users).forEach(k=>{const u=DB.users[k];if(!u.id)u.id=DEMO[k]?DEMO[k][0]:genId();if(u.act==null)u.act=DEMO[k]?DEMO[k][1]:0});save();
 function act(n){if(DB.me&&DB.users.me){DB.users.me.act=(DB.users.me.act||0)+n;save()}}
 /* ---- badges: নীল (ভিআইপি) > গোল্ড > বেগুনি > সবুজ ; নতুন = NEW ---- */
@@ -5130,6 +5129,336 @@ function crop(f,cb){const url=URL.createObjectURL(f),im=new Image();im.onload=()
  im.onerror=()=>{URL.revokeObjectURL(url);toast(X("ছবিটি পড়া যায়নি","Couldn't read the image"))};im.src=url}
 window.mvCrop=crop;
 window.spPick=function(){pickFile("image/*",f=>crop(f,d=>{window.__SP=d;try{spAv()}catch(e){}}))};try{spPick=window.spPick}catch(e){}
+})();
+</script>
+<style id="v30css">
+/* ===== v30: profile page, gallery, followers, visitors ===== */
+html body .v30i{display:inline-block;vertical-align:middle;flex:none}
+
+/* ---- stats row (Photos / Videos / Followers / Following) ---- */
+html body #profBox .v30st{display:flex!important;align-items:stretch;margin:10px 0 6px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+html body #profBox .v30sc{all:unset;box-sizing:border-box;flex:1 1 0;min-width:0;display:flex!important;flex-direction:column;align-items:center;gap:1px;padding:8px 2px 7px;cursor:pointer;color:var(--tx,#111827);border-bottom:2px solid transparent;position:relative;-webkit-tap-highlight-color:transparent}
+html body #profBox .v30sc+.v30sc::before{content:"";position:absolute;left:0;top:24%;bottom:24%;width:1px;background:var(--bd,#dfe3ea)}
+html body #profBox .v30sc svg{color:var(--t2,#566074);margin-bottom:1px}
+html body #profBox .v30sc b{display:block!important;font-size:16px!important;font-weight:800;line-height:1.2;color:inherit!important}
+html body #profBox .v30sc small{display:block!important;font-size:11px!important;font-weight:600;color:var(--t2,#566074)!important;text-shadow:none!important}
+html body #profBox .v30sc.on{border-bottom-color:var(--ac,#1453b8);color:var(--ac,#1453b8)}
+html body #profBox .v30sc.on svg,html body #profBox .v30sc.on small{color:var(--ac,#1453b8)!important}
+
+/* ---- own-profile action buttons ---- */
+html body #profBox .v30act{margin:6px 0 4px}
+html body #profBox .v30vw{all:unset;box-sizing:border-box;display:flex!important;align-items:center;gap:10px;width:100%;padding:10px 14px;border-radius:14px;cursor:pointer;color:#fff;background:linear-gradient(120deg,#2f7bff 0%,#6a5cff 55%,#a855f7 100%);box-shadow:0 6px 16px rgba(90,90,255,.28);-webkit-tap-highlight-color:transparent}
+html body #profBox .v30vw>span{flex:1;min-width:0;display:flex;flex-direction:column;text-align:left;line-height:1.2}
+html body #profBox .v30vw b{font-size:14.5px!important;font-weight:800;color:#fff!important;display:block}
+html body #profBox .v30vw small{font-size:11.5px!important;font-weight:600;color:rgba(255,255,255,.88)!important;text-shadow:none!important;display:block}
+html body #profBox .v30tri{display:flex;gap:7px;margin-top:8px}
+html body #profBox .v30b{all:unset;box-sizing:border-box;flex:1 1 0;min-width:0;display:flex!important;align-items:center;justify-content:center;gap:4px;height:34px;padding:0 5px;border-radius:11px;color:#fff;font-weight:700;font-size:clamp(10px,2.9vw,11.5px);white-space:nowrap;cursor:pointer;box-shadow:0 3px 9px rgba(0,0,0,.14);-webkit-tap-highlight-color:transparent}
+html body #profBox .v30b span{overflow:hidden;text-overflow:ellipsis;color:#fff}
+html body #profBox .v30b.b1{background:linear-gradient(135deg,#6366f1,#8b5cf6)}
+html body #profBox .v30b.b2{background:linear-gradient(135deg,#0ea5e9,#14b8a6)}
+html body #profBox .v30b.b3{background:linear-gradient(135deg,#f97316,#ec4899)}
+html body #profBox .v30b:active,html body #profBox .v30vw:active{transform:scale(.97)}
+html body #profBox .bio .v30i{vertical-align:-2px;margin-left:3px;opacity:.65}
+
+/* About button (other people's profiles) */
+html body #profBox .v30ab{all:unset;box-sizing:border-box;display:flex!important;align-items:center;justify-content:center;gap:7px;width:100%;height:36px;margin:6px 0 4px!important;border-radius:12px;color:var(--ac,#1453b8);background:var(--in,#f1f3f7);border:1px solid var(--bd,#dfe3ea);font-weight:700;font-size:13.5px;cursor:pointer}
+
+/* ---- plain gallery ---- */
+html body #profBox #myposts.v30gal{margin:8px -14px 0!important;scroll-margin-top:64px}
+.v30gh{display:flex;align-items:center;gap:8px;padding:2px 14px 8px;font-size:13px;color:var(--t2,#566074)}
+.v30gh button{all:unset;display:inline-flex;align-items:center;gap:3px;color:var(--ac,#1453b8);font-weight:700;cursor:pointer}
+.v30gh b{margin-left:auto;color:var(--tx,#111827);font-weight:800}
+.v30g{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.v30gi{all:unset;position:relative;display:block;aspect-ratio:1;overflow:hidden;background:var(--in,#f1f3f7);cursor:pointer}
+.v30gi img,.v30gi video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.v30gi .pl{position:absolute;right:6px;top:6px;color:#fff;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.v30em{display:flex;flex-direction:column;align-items:center;gap:8px;padding:40px 10px;color:var(--t2,#566074);font-size:14px}
+
+/* ---- photo / video viewer ---- */
+#v30lb{position:fixed;inset:0;z-index:9800;background:#000;display:flex;align-items:center;justify-content:center;touch-action:pan-y}
+#v30lb img,#v30lb video{max-width:100%;max-height:100%;object-fit:contain}
+#v30lb .c{all:unset;position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:8px;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;cursor:pointer}
+#v30lb .n{position:absolute;top:calc(18px + env(safe-area-inset-top,0px));left:14px;color:#fff;font-weight:700;font-size:14px;opacity:.9}
+#v30lb .a{all:unset;position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;cursor:pointer}
+#v30lb .a.l{left:8px}#v30lb .a.r{right:8px}
+
+/* ---- full-screen panels (followers, visitors) ---- */
+#v30fp,#v30vp{position:fixed;inset:0;z-index:9600;display:none;flex-direction:column;background:var(--bg,#fff);color:var(--tx,#111827)}
+#v30fp.on,#v30vp.on{display:flex}
+.v30hd{display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;border-bottom:1px solid var(--bd,#dfe3ea)}
+.v30hd .x{all:unset;flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;cursor:pointer;color:var(--tx,#111827)}
+.v30hd .x:active{background:var(--in,#f1f3f7)}
+.v30hd .tt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.v30hd h3{margin:0;font-size:17px;font-weight:800;color:var(--tx,#111827);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v30hd .tt small{font-size:12px;color:var(--t2,#566074)!important;text-shadow:none!important}
+.v30tb{display:flex;border-bottom:1px solid var(--bd,#dfe3ea)}
+.v30tb button{all:unset;box-sizing:border-box;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 2px 8px;text-align:center;line-height:1.15;cursor:pointer;color:var(--t2,#566074);border-bottom:2.5px solid transparent}
+.v30tb button b{font-size:16px;font-weight:800;color:inherit}
+.v30tb button span{font-size:11.5px;font-weight:700}
+.v30tb button:nth-child(1){--tc:#2f7bff}.v30tb button:nth-child(2){--tc:#8b5cf6}.v30tb button:nth-child(3){--tc:#10b981}
+.v30tb button.on{color:var(--tc);border-bottom-color:var(--tc)}
+.v30bd{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 14px calc(18px + env(safe-area-inset-bottom,0px))}
+.v30sh{display:flex;align-items:center;gap:8px;margin:16px 0 2px}
+.v30sh i{width:9px;height:9px;border-radius:50%;background:var(--dc,#999);flex:none}
+.v30sh b{font-size:14px;font-weight:800;color:var(--tx,#111827)}
+.v30sh em{margin-left:auto;font-style:normal;font-size:12px;font-weight:800;padding:1px 9px;border-radius:10px;background:var(--in,#f1f3f7);color:var(--tx,#111827)}
+.v30sd{font-size:12px;color:var(--t2,#566074);margin:0 0 2px 17px}
+.v30no{padding:14px 0 6px 17px;font-size:13px;color:var(--t2,#566074)}
+.v30fr{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd,#dfe3ea);cursor:pointer}
+.v30fr .nn{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.v30fr .t{display:flex;align-items:center;gap:4px;min-width:0}
+.v30fr .t b{font-size:14.5px;font-weight:800;color:var(--tx,#111827);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v30fr .uid{font-size:12.5px;color:var(--t2,#566074)!important}
+.v30fb{all:unset;box-sizing:border-box;flex:none;height:30px;padding:0 12px;display:inline-flex;align-items:center;border-radius:10px;font-size:12.5px;font-weight:800;cursor:pointer}
+.v30fb.pri{background:linear-gradient(135deg,#2f7bff,#6a5cff);color:#fff}
+.v30fb.out{border:1.5px solid var(--bd,#dfe3ea);color:var(--tx,#111827)}
+.v30rm{all:unset;flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;color:var(--t2,#566074);border:1.5px solid var(--bd,#dfe3ea);cursor:pointer}
+.v30st0{display:flex;flex-direction:column;align-items:center;gap:8px;padding:56px 14px;text-align:center;color:var(--t2,#566074);font-size:14px}
+.v30st0 b{color:var(--tx,#111827);font-size:15px}
+
+/* ---- visitors: profile-style cards ---- */
+.v30vc{margin:12px 0;border-radius:18px;overflow:hidden;background:var(--cd,#fff);border:1px solid var(--bd,#dfe3ea);box-shadow:0 4px 14px rgba(40,40,100,.08);cursor:pointer}
+.v30vc .vcv{height:78px;background-size:cover;background-position:center}
+.v30vc .vdp{width:68px;height:68px;margin:-34px 0 0 14px;border-radius:50%;border:3px solid var(--cd,#fff);background:var(--in,#f1f3f7);overflow:hidden;display:grid;place-items:center;font-size:32px;position:relative}
+.v30vc .vdp img{width:100%;height:100%;object-fit:cover;display:block}
+.v30vc .vbd{padding:6px 14px 13px}
+.v30vc .vnm{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.v30vc .vnm h4{margin:0;font-size:17px;font-weight:800;color:var(--tx,#111827)}
+.v30vc .vur{font-size:13px;color:var(--t2,#566074);display:flex;align-items:center;gap:8px}
+.v30vc .vur .on{color:var(--on,#15803d);font-weight:700}
+.v30vc .vbi{margin:6px 0 0;font-size:13.5px;color:var(--tx,#111827);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.v30vc .vms{display:flex;gap:16px;margin-top:8px;font-size:12.5px;color:var(--t2,#566074)}
+.v30vc .vms b{color:var(--tx,#111827);font-weight:800;margin-right:3px}
+.v30vc .vvt{display:flex;align-items:center;gap:6px;margin-top:9px;font-size:12.5px;font-weight:700;color:var(--ac,#1453b8)}
+.v30vc .vac{display:flex;gap:8px;margin-top:10px}
+.v30vc .vac .v30fb{flex:1;justify-content:center;height:34px}
+.v30vc .vlk{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;color:var(--t2,#566074)}
+
+/* ---- privacy sheet icons ---- */
+#sh .srow b .v30i{margin-right:7px;vertical-align:-4px;opacity:.85}
+</style>
+<script id="v30">
+/* v30: Profile page redesign - buttons, photo/video gallery, followers (3 tabs), profile visitors */
+(function(){
+const $=id=>document.getElementById(id);
+const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const say=m=>{try{toast(m)}catch(e){}};
+
+/* ---------- outline icons (same style as the rest of the app) ---------- */
+const P={
+ lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+ lockk:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2"/>',
+ eye:'<path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+ pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
+ image:'<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-9 9"/>',
+ video:'<path d="M3 7a1 1 0 0 1 1-1h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a1 1 0 0 1-1-1zM17 10.5 21 8v8l-4-2.5"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M17 6a3 3 0 0 1 0 6M19 14c2 .8 3 2.7 3 6"/>',
+ userplus:'<circle cx="10" cy="8" r="4"/><path d="M3 21c0-4.5 3-7 7-7s7 2.5 7 7M19 8v6M16 11h6"/>',
+ swap:'<path d="M7 7h12l-3-3M17 17H5l3 3"/>',
+ chev:'<path d="M9 5l7 7-7 7"/>',
+ back:'<path d="M15 5l-7 7 7 7"/>',
+ x:'<path d="M6 6l12 12M18 6L6 18"/>',
+ eyeoff:'<path d="M3 3l18 18"/><path d="M10.6 6.1A9 9 0 0 1 12 6c6 0 9.5 6 9.5 6a15 15 0 0 1-3 3.6M6.2 7.5A15 15 0 0 0 2.5 12S6 18 12 18a9 9 0 0 0 3.3-.6"/>',
+ play:'<path d="M8 5l11 7-11 7z"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+ badge:'<circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5 7 21l5-3 5 3-1.5-7.5"/>',
+ ban:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
+ help:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M20 20c0 1.5-2 2-5 2"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'
+};
+const I=(p,s)=>'<svg class="v30i" viewBox="0 0 24 24" width="'+(s||18)+'" height="'+(s||18)+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+
+
+/* ---------- data helpers (existing app data only) ---------- */
+const rmf=()=>{const m=U("me");return (m&&m.rmf)||[]};
+const followers=id=>(FR(id)||[]).filter(k=>U(k)&&(id!=="me"||!rmf().includes(k)));
+const following=id=>(FG(id)||[]).filter(k=>U(k)&&k!==id);
+const locked=id=>id!=="me"&&!!(((U(id)||{}).p16)||{}).lock;
+const mUrl=p=>{let m=p.m;if(m&&String(m).indexOf("idb:")==0){try{m=MC[m]||""}catch(e){m=""}}return m||""};
+const ownPosts=id=>(DB.posts||[]).filter(p=>p.u==id&&(id==="me"||typeof vp!=="function"||vp(p)));
+const photos=id=>ownPosts(id).filter(p=>p.m&&!p.v);
+const videos=id=>ownPosts(id).filter(p=>p.m&&p.v);
+const agoE=t=>{const m=(Date.now()-t)/6e4;if(m<1)return"Just now";if(m<60)return Math.floor(m)+" min ago";if(m<1440){const h=Math.floor(m/60);return h+(h>1?" hours":" hour")+" ago"}const d=Math.floor(m/1440);if(d<30)return d+(d>1?" days":" day")+" ago";const mo=Math.floor(d/30);return mo<12?mo+(mo>1?" months":" month")+" ago":"Over a year ago"};
+
+/* visitors: only entries the app actually recorded (DB.vis.me, written by pf() when a profile is opened) */
+const visitors=()=>{const a=(DB.vis&&DB.vis.me)||[],seen=new Set(),o=[];
+ a.slice().sort((x,y)=>(y.ts||0)-(x.ts||0)).forEach(x=>{if(!x||!x.u||x.u==="me"||seen.has(x.u)||!U(x.u))return;if((DB.blk||[]).includes(x.u))return;seen.add(x.u);o.push(x)});return o};
+const viewsOn=()=>{try{return !!priv().views}catch(e){return true}};
+
+/* ---------- panels shell ---------- */
+const mk=id=>{let p=$(id);if(!p){p=document.createElement("div");p.id=id;document.body.appendChild(p)}return p};
+window.v30Close=function(){["v30fp","v30vp"].forEach(i=>{const e=$(i);if(e){e.classList.remove("on");e.innerHTML=""}})};
+addEventListener("popstate",e=>{if(($("v30fp")&&$("v30fp").classList.contains("on"))||($("v30vp")&&$("v30vp").classList.contains("on"))){e.stopImmediatePropagation();v30Close();try{history.pushState({mvb:1},"")}catch(x){}}},true);
+const lockH=()=>'<div class="v30st0">'+I(P.lock,38)+'<b>This profile is locked</b></div>';
+
+/* ---------- 1. profile page ---------- */
+const V={pid:null,tab:"posts",list:[]};
+function prof(id){
+ const box=$("profBox");if(!box||!U(id))return;
+ const isMe=id==="me",lk=locked(id);
+ const stats=box.querySelector(".stats,.v30st");if(!stats)return;
+ if(V.pid!==id){V.pid=id;V.tab="posts"}
+ if(lk)V.tab="posts";
+ const ph=photos(id).length,vd=videos(id).length,f=followers(id).length,g=following(id).length;
+ const cell=(k,ic,n,l,fn)=>'<button type="button" class="v30sc'+(V.tab===k?" on":"")+'" onclick="'+fn+'">'+I(ic,20)+'<b>'+n+'</b><small>'+l+'</small></button>';
+ stats.className="v30st";
+ stats.innerHTML=cell("photos",P.image,ph,"Photos","v30Tab('photos')")+cell("videos",P.video,vd,"Videos","v30Tab('videos')")+cell("fol",P.users,f,"Followers","v30Fol('"+id+"',0)")+cell("fg",P.userplus,g,"Following","v30Fol('"+id+"',1)");
+
+ /* About: hidden on own profile, kept (restyled) on other people's */
+ const ab=box.querySelector(".mvab");
+ if(ab){ if(isMe)ab.remove(); else if(!ab.dataset.v30){ab.dataset.v30=1;const t=ab.textContent.replace(/^[^A-Za-z\u0980-\u09FF]+/,"").trim()||"About";ab.className="v30ab";ab.innerHTML=I(P.info,17)+"<span>"+E(t)+"</span>"} }
+
+ if(isMe){
+  box.querySelectorAll(".vp,.mv3,.gr,#v16pr,.v30act").forEach(e=>e.remove());
+  const n=viewsOn()?visitors().length:0;
+  stats.insertAdjacentHTML("afterend",
+   '<div class="v30act">'+
+   '<button type="button" class="v30vw" onclick="viewMine()">'+I(P.eye,22)+'<span><b>View Your Profile</b><small>Profile visitors'+(n?" \u00B7 "+n:"")+'</small></span>'+I(P.chev,18)+'</button>'+
+   '<div class="v30tri">'+
+   '<button type="button" class="v30b b1" onclick="privM()">'+I(P.lock,14)+'<span>Change Privacy</span></button>'+
+   '<button type="button" class="v30b b2" onclick="mvPrev()">'+I(P.eye,14)+'<span>View As Others</span></button>'+
+   '<button type="button" class="v30b b3" onclick="editP()">'+I(P.pen,14)+'<span>Edit Profile</span></button>'+
+   '</div></div>');
+  const bio=box.querySelector(".bio");
+  if(bio&&bio.innerHTML.indexOf("\u270F")>-1)bio.innerHTML=bio.innerHTML.replace(/\u270F\uFE0F?/,I(P.pen,14));
+ }
+
+ const mp=$("myposts");
+ if(mp&&!lk&&V.tab!=="posts")gallery(id,mp);
+}
+
+function gallery(id,mp){
+ const isPh=V.tab==="photos";
+ V.list=(isPh?photos(id):videos(id)).map(p=>({v:!!p.v,u:mUrl(p)})).filter(x=>x.u);
+ mp.classList.add("v30gal");
+ const items=V.list.map((x,i)=>'<button type="button" class="v30gi" onclick="v30Open('+i+')">'+(x.v?'<video src="'+E(x.u)+'#t=0.001" preload="metadata" muted playsinline></video><span class="pl">'+I(P.play,18)+'</span>':'<img src="'+E(x.u)+'" loading="lazy" alt="">')+'</button>').join("");
+ mp.innerHTML='<div class="v30gh"><button type="button" onclick="v30Tab(\'posts\')">'+I(P.back,16)+'<span>Posts</span></button><b>'+(isPh?"Photos":"Videos")+'</b></div>'+
+  (V.list.length?'<div class="v30g">'+items+'</div>':'<div class="v30em">'+I(isPh?P.image:P.video,36)+'<span>'+(isPh?"No photos yet":"No videos yet")+'</span></div>');
+}
+
+window.v30Tab=function(k){
+ const id=V.pid||PID||"me";
+ if(locked(id)){say("This profile is locked");return}
+ V.tab=(k==="posts"||V.tab===k)?"posts":k;
+ const keep=(document.querySelector("#prof")||{}).scrollTop;
+ rProfile(id);
+ const pg=document.querySelector("#prof");if(pg&&keep!=null)pg.scrollTop=keep;
+ if(V.tab!=="posts"){const mp=$("myposts");if(mp)setTimeout(()=>{try{mp.scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}},30)}
+};
+
+/* viewer */
+window.v30Open=function(i){
+ const x=V.list[i];if(!x)return;
+ let o=$("v30lb");if(o)o.remove();
+ o=document.createElement("div");o.id="v30lb";
+ const n=V.list.length;
+ o.innerHTML=(x.v?'<video src="'+E(x.u)+'" controls autoplay playsinline></video>':'<img src="'+E(x.u)+'" alt="">')+
+  '<span class="n">'+(i+1)+' / '+n+'</span><button type="button" class="c" aria-label="Close">'+I(P.x,22)+'</button>'+
+  (n>1?'<button type="button" class="a l" aria-label="Previous">'+I(P.back,22)+'</button><button type="button" class="a r" aria-label="Next">'+I(P.chev,22)+'</button>':"");
+ document.body.appendChild(o);
+ const close=()=>{const v=o.querySelector("video");if(v)try{v.pause()}catch(e){}o.remove();document.removeEventListener("keydown",key)};
+ const go=d=>{close();v30Open((i+d+n)%n)};
+ const key=e=>{if(e.key==="Escape")close();else if(n>1&&e.key==="ArrowLeft")go(-1);else if(n>1&&e.key==="ArrowRight")go(1)};
+ document.addEventListener("keydown",key);
+ o.querySelector(".c").onclick=close;
+ const l=o.querySelector(".a.l"),r=o.querySelector(".a.r");if(l)l.onclick=()=>go(-1);if(r)r.onclick=()=>go(1);
+ let sx=null;o.addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});
+ o.addEventListener("touchend",e=>{if(sx==null||n<2)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>60)go(dx<0?1:-1)},{passive:true});
+};
+
+/* ---------- 2. followers / following / follow each other ---------- */
+const F={id:"me",tab:0};
+const nameRow=(k,opt)=>{
+ const u=U(k);if(!u)return"";const my=DB.fol||[],self=k==="me",fl=my.includes(k);let act="";
+ if(!self){
+  act=opt.fb?'<button type="button" class="v30fb pri" onclick="event.stopPropagation();v30Tg(\''+k+'\')">Follow Back</button>'
+   :'<button type="button" class="v30fb '+(fl?"out":"pri")+'" onclick="event.stopPropagation();v30Tg(\''+k+'\')">'+(fl?"Following":"Follow")+'</button>';
+  if(opt.rm)act+='<button type="button" class="v30rm" aria-label="Remove follower" onclick="event.stopPropagation();v30Rm(\''+k+'\')">'+I(P.x,15)+'</button>';
+ }
+ return '<div class="v30fr" onclick="v30Go(\''+k+'\')">'+avH(k)+'<div class="nn"><div class="t"><b>'+E(self?u.n+" (You)":u.n)+'</b>'+badge(k)+'</div><small class="uid">@'+E(u.id)+'</small></div>'+act+'</div>';
+};
+const sec=(title,desc,col,rows)=>'<div class="v30sh" style="--dc:'+col+'"><i></i><b>'+title+'</b><em>'+rows.length+'</em></div><div class="v30sd">'+desc+'</div>'+(rows.length?rows.join(""):'<div class="v30no">No one here</div>');
+
+function folBody(id,tab,fl,fg,mu){
+ if(locked(id))return lockH();
+ const my=DB.fol||[];
+ if(id==="me"){
+  if(tab===0){
+   const A=fl.filter(k=>!my.includes(k)),B=fl.filter(k=>my.includes(k));
+   return sec("Not Followed Back","They follow you, but you don't follow them yet","#f59e0b",A.map(k=>nameRow(k,{fb:1,rm:1})))+
+          sec("Followed Back","They follow you and you follow them back","#10b981",B.map(k=>nameRow(k,{rm:1})));
+  }
+  if(tab===1){
+   const A=fg.filter(k=>!fl.includes(k)),B=fg.filter(k=>fl.includes(k));
+   return sec("Not Following You Back","You follow them, but they don't follow you","#ef4444",A.map(k=>nameRow(k,{})))+
+          sec("Follows You Back","You follow them and they follow you","#10b981",B.map(k=>nameRow(k,{})));
+  }
+  return sec("Follow Each Other","You follow them and they follow you","#8b5cf6",mu.map(k=>nameRow(k,{})));
+ }
+ const L=[fl,fg,mu][tab],em=["No followers yet","Not following anyone yet","No mutual follows yet"][tab];
+ return L.length?'<div style="padding-top:6px">'+L.map(k=>nameRow(k,{})).join("")+'</div>':'<div class="v30st0">'+I(P.users,36)+'<span>'+em+'</span></div>';
+}
+
+window.v30Fol=function(id,tab,keep){
+ F.id=id;F.tab=tab;
+ const p=mk("v30fp"),u=U(id)||{},isMe=id==="me";
+ const fl=followers(id),fg=following(id),mu=fg.filter(k=>fl.includes(k));
+ const old=p.querySelector(".v30bd"),sc=keep&&old?old.scrollTop:0;
+ const T=[["Followers",fl.length],["Following",fg.length],["Follow Each Other",mu.length]];
+ p.innerHTML='<div class="v30hd"><button type="button" class="x" aria-label="Back" onclick="v30Close()">'+I(P.back,24)+'</button><div class="tt"><h3>'+(isMe?"Followers & Following":E(u.n||""))+'</h3>'+(isMe?"":'<small>@'+E(u.id||"")+'</small>')+'</div></div>'+
+  '<div class="v30tb">'+T.map((t,i)=>'<button type="button" class="'+(i===tab?"on":"")+'" onclick="v30Fol(\''+id+'\','+i+')"><b>'+t[1]+'</b><span>'+t[0]+'</span></button>').join("")+'</div>'+
+  '<div class="v30bd">'+folBody(id,tab,fl,fg,mu)+'</div>';
+ p.classList.add("on");
+ if(keep){const b=p.querySelector(".v30bd");if(b)b.scrollTop=sc}
+};
+window.v30Go=function(k){v30Close();pf(k)};
+window.v30Tg=function(k){try{tf(k)}catch(e){}setTimeout(()=>{if($("v30fp")&&$("v30fp").classList.contains("on"))v30Fol(F.id,F.tab,1)},90)};
+window.v30Rm=function(k){const m=U("me");m.rmf=m.rmf||[];if(m.rmf.indexOf(k)<0)m.rmf.push(k);save();say("Removed from followers");v30Fol(F.id,F.tab,1);try{refresh()}catch(e){}};
+
+/* keep every old entry point (lst('f'/'g')) pointing at the new panel; block list stays as it was */
+const _lst=window.lst;
+window.lst=function(t,id){if(t==="f"||t==="g")return v30Fol(id,t==="f"?0:1);return _lst.apply(this,arguments)};
+try{lst=window.lst}catch(e){}
+
+/* ---------- 3. profile visitors ---------- */
+function drawVisitors(){
+ const p=mk("v30vp"),on=viewsOn(),L=on?visitors():[];
+ const old=p.querySelector(".v30bd"),sc=old?old.scrollTop:0;
+ let body;
+ if(!on)body='<div class="v30st0">'+I(P.eyeoff||P.lock,38)+'<b>Profile visitors is turned off</b><span>Turn it on in your privacy settings to see who visits your profile.</span><button type="button" class="v30fb pri" style="margin-top:6px" onclick="v30Close();privM()">Change Privacy</button></div>';
+ else if(!L.length)body='<div class="v30st0">'+I(P.eye,38)+'<b>No visitors yet</b><span>When someone opens your profile, they will show up here.</span></div>';
+ else body=L.map(x=>{
+  const k=x.u,u=U(k),lk=locked(k),fl=(DB.fol||[]).includes(k);
+  const cv=u.cv?'background-image:url(\''+E(u.cv)+'\')':'background-image:linear-gradient(135deg,#ff9a3c,#ff5fa2 45%,#9b5cff 75%,#22d3ee)';
+  return '<div class="v30vc" onclick="v30Go(\''+k+'\')"><div class="vcv" style="'+cv+'"></div>'+
+   '<div class="vdp">'+(u.ph?'<img src="'+E(u.ph)+'" alt="">':E(u.a||"\uD83D\uDE42"))+'</div>'+
+   '<div class="vbd"><div class="vnm"><h4>'+E(u.n)+'</h4>'+badge(k)+'</div>'+
+   '<div class="vur"><span>@'+E(u.id)+'</span>'+(u.on?'<span class="on">\u25CF Online</span>':"")+'</div>'+
+   (lk?'<div class="vlk">'+I(P.lock,15)+'<span>This profile is locked</span></div>'
+      :(u.b?'<p class="vbi">'+E(u.b)+'</p>':"")+'<div class="vms"><span><b>'+followers(k).length+'</b>Followers</span><span><b>'+following(k).length+'</b>Following</span><span><b>'+photos(k).length+'</b>Photos</span></div>')+
+   '<div class="vvt">'+I(P.eye,15)+'<span>Visited '+agoE(x.ts)+'</span></div>'+
+   '<div class="vac"><button type="button" class="v30fb pri">View Profile</button><button type="button" class="v30fb '+(fl?"out":"pri")+'" onclick="event.stopPropagation();v30VTg(\''+k+'\')">'+(fl?"Following":"Follow")+'</button></div></div></div>';
+ }).join("");
+ p.innerHTML='<div class="v30hd"><button type="button" class="x" aria-label="Back" onclick="v30Close()">'+I(P.back,24)+'</button><div class="tt"><h3>Profile Visitors</h3>'+(on&&L.length?'<small>'+L.length+(L.length>1?" people":" person")+' visited your profile</small>':"")+'</div></div><div class="v30bd">'+body+'</div>';
+ p.classList.add("on");
+ const b=p.querySelector(".v30bd");if(b)b.scrollTop=sc;
+}
+window.v30VTg=function(k){try{tf(k)}catch(e){}setTimeout(()=>{if($("v30vp")&&$("v30vp").classList.contains("on"))drawVisitors()},90)};
+window.whoV=function(){const run=()=>drawVisitors();if(typeof ensureMe==="function")ensureMe(run);else run()};
+try{whoV=window.whoV}catch(e){}
+window.viewMine=function(){window.whoV()};
+
+/* ---------- 4. privacy sheet: outline icons instead of emoji ---------- */
+const EM={"\uD83D\uDD10":P.lockk,"\uD83D\uDD12":P.lock,"\uD83C\uDFC5":P.badge,"\uD83D\uDEAB":P.ban,"\u2699":P.gear,"\uD83C\uDFA7":P.help};
+function fixPriv(){document.querySelectorAll("#sh .srow b").forEach(b=>{if(b.querySelector("svg"))return;const t=b.textContent,i=t.indexOf(" ");if(i<1)return;const k=t.slice(0,i).replace(/\uFE0F/g,"");if(EM[k]){b.innerHTML=I(EM[k],17)+"<span>"+E(t.slice(i+1))+"</span>"}})}
+const _pm=window.privM;
+if(_pm){window.privM=function(){const r=_pm.apply(this,arguments);try{fixPriv()}catch(e){}return r};try{privM=window.privM}catch(e){}}
+
+/* ---------- hook into profile rendering ---------- */
+const _rp=window.rProfile;
+window.rProfile=function(id){const r=_rp.apply(this,arguments);try{prof(id)}catch(e){try{console.error("v30",e)}catch(x){}}return r};
+try{rProfile=window.rProfile}catch(e){}
+if(typeof PG!=="undefined"&&PG==="prof")setTimeout(()=>{try{rProfile(PID||"me")}catch(e){}},200);
 })();
 </script>
 </body>
