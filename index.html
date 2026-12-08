@@ -837,7 +837,7 @@ function connected(call,peer,rs){
   const attach=s=>{$("rv").srcObject=s};
   if(rs)attach(rs);else call.on("stream",attach);
   call.on("close",()=>{if(curCall===call){toast("অপর পক্ষ কল কেটে দিয়েছে");cleanup();if(DIRECT){stopMedia();DIRECT=0;show("home")}else startSearch()}});
-  setTimeout(()=>{show("callScr");setBtn("bMic",!localStream.getAudioTracks()[0].enabled,"micoff","mic");setBtn("bCam",!(localStream.getVideoTracks()[0]||{}).enabled,"camoff","cam")},1100);
+  setTimeout(()=>{if(!localStream||curCall!==call)return;show("callScr");setBtn("bMic",!localStream.getAudioTracks()[0].enabled,"micoff","mic");setBtn("bCam",!(localStream.getVideoTracks()[0]||{}).enabled,"camoff","cam")},1100);
 }
 function cleanup(){clearTimeout(window.dtm);
   searchId++;
@@ -850,8 +850,8 @@ function cleanup(){clearTimeout(window.dtm);
 function setBtn(id,off,offI,onI){const b=$(id);b.classList.toggle("off",off);b.innerHTML=ic(off?offI:onI)}
 $("callBtn").onclick=()=>{AUDIO=0;burst(18);startSearch()};$("audBtn").onclick=()=>{AUDIO=1;burst(18);startSearch()};
 $("cancelBtn").onclick=()=>{cleanup();DIRECT=0;show("home")};
-$("bMic").onclick=()=>{const t=localStream.getAudioTracks()[0];t.enabled=!t.enabled;setBtn("bMic",!t.enabled,"micoff","mic")};
-$("bCam").onclick=()=>{const t=localStream.getVideoTracks()[0];if(!t)return;t.enabled=!t.enabled;setBtn("bCam",!t.enabled,"camoff","cam")};
+$("bMic").onclick=()=>{const t=localStream&&localStream.getAudioTracks()[0];if(!t)return;t.enabled=!t.enabled;setBtn("bMic",!t.enabled,"micoff","mic")};
+$("bCam").onclick=()=>{const t=localStream&&localStream.getVideoTracks()[0];if(!t)return;t.enabled=!t.enabled;setBtn("bCam",!t.enabled,"camoff","cam")};
 $("bNext").onclick=()=>{burst(16);cleanup();startSearch()};
 $("bRep").onclick=()=>{if(DIRECT){cleanup();stopMedia();DIRECT=0;show("home");return}toast("রিপোর্ট করা হয়েছে, নতুন কল খোঁজা হচ্ছে");cleanup();startSearch()};
 $("bEnd").onclick=()=>{cleanup();stopMedia();DIRECT=0;show("home")};
@@ -883,7 +883,7 @@ u6:{n:"আনিকা",a:"👧",b:"ছবি আঁকি 🎨",on:0,j:n-12*day
 posts:[{id:1,u:"u1",t:"আজকের সন্ধ্যাটা কী সুন্দর! 🌇",m:"",l:[],c:[],ts:n-36e5},{id:2,u:"u3",t:"নতুন একটা বই শুরু করলাম 📖",m:"",l:[],c:[],ts:n-5*36e5}],
 fol:[],blk:[],chats:{},rep:[],stories:[{u:"u1",t:"হ্যালো সবাই 💕",bg:"#ff5fa2,#9b5cff",ts:n},{u:"u4",t:"আমি নতুন এখানে 🙋",bg:"#5cc8ff,#9b5cff",ts:n}]}}
 DB.posts.forEach(p=>{if(p.m&&p.m.startsWith("blob:"))p.m=""});
-const save=()=>{try{localStorage.setItem(LS,JSON.stringify(DB));window.__sync&&window.__sync()}catch(e){toast("জায়গা শেষ, ছোট ছবি দিন")}};
+const save=()=>{clearTimeout(save.t);save.t=setTimeout(save.now,350);try{window.__sync&&window.__sync()}catch(e){}};save.now=()=>{clearTimeout(save.t);try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){toast("জায়গা শেষ, ছোট ছবি দিন")}};addEventListener("pagehide",save.now);document.addEventListener("visibilitychange",()=>{if(document.hidden)save.now()});
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const U=i=>DB.users[i],_u=0;if(!DB.vis){DB.vis={me:[{u:"u1",ts:Date.now()-18e5},{u:"u4",ts:Date.now()-18e6},{u:"u3",ts:Date.now()-day}]};save()}
 const ago=t=>{const m=(Date.now()-t)/6e4;return m<1?"এইমাত্র":m<60?Math.floor(m)+" মিনিট আগে":m<1440?Math.floor(m/60)+" ঘণ্টা আগে":Math.floor(m/1440)+" দিন আগে"};
@@ -4854,6 +4854,128 @@ if(typeof _dp==="function")window.doPost=async function(){
  try{const r=await _dp.apply(this,arguments);return r}
  finally{if(!busy){const ok=window.DB&&DB.posts&&DB.posts.length>n0;if(ok){bar.set("✅ পোস্ট হয়েছে",100);bar.hide(1200)}else bar.hide()}}
 };
+})();
+</script>
+<script id="v26">
+/* v26: চ্যাটের অডিও/ভিডিও কল (র‍্যান্ডম কল থেকে আলাদা), কল লগ, ছোট কল বার, নতুন মেসেজ বার */
+(function(){
+const g=id=>document.getElementById(id),TX=(b,e)=>{try{return typeof T=="function"?T(b,e):b}catch(x){return b}};
+/* ---- সব কলের জন্য STUN/TURN (নিজের TURN থাকলে ICE-এ যোগ করুন) ---- */
+const ICE={iceServers:[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]},
+ {urls:["turn:eu-0.turn.peerjs.com:3478","turn:us-0.turn.peerjs.com:3478"],username:"peerjs",credential:"peerjsp"}]};
+if(window.Peer&&!window.Peer.__v26){const B=window.Peer,W=function(a,b){if(a&&typeof a=="object"){b=a;a=undefined}b=Object.assign({},b||{});b.config=Object.assign({},ICE,b.config||{});return a===undefined?new B(b):new B(a,b)};W.prototype=B.prototype;W.__v26=1;window.Peer=W}
+
+const st=document.createElement("style");st.textContent=`
+#cc{position:fixed;inset:0;z-index:9000;background:#0b0618;color:#fff;display:none}#cc.on{display:block}
+#ccr{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#ccl{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:12px;width:100px;height:140px;object-fit:cover;border-radius:14px;border:2px solid #fff4;z-index:2;transform:scaleX(-1)}
+#cc .inf{position:relative;z-index:2;text-align:center;padding:calc(70px + env(safe-area-inset-top,0px)) 16px 0}
+#ccAv{width:120px;height:120px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;font-size:60px;background:#ffffff1a;overflow:hidden}#ccAv img{width:100%;height:100%;object-fit:cover}
+#ccN{margin:0;font-size:26px;color:#fff!important}#ccS{color:#ddd!important;font-size:15px}
+#cc.vid #ccAv{display:none}#cc.vid .inf{text-shadow:0 1px 6px #000}#cc:not(.vid) #ccl,#cc:not(.vid) #ccr{opacity:0}
+#ccBt{position:absolute;left:0;right:0;bottom:calc(30px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:16px;z-index:3}
+#ccBt button,#ccMin{width:60px;height:60px;border-radius:50%;border:0;background:#ffffff2e;color:#fff;font-size:24px}
+#ccBt button.off{background:#fff;color:#111}#ccBt .end{background:#dc2626}#ccBt .acc{background:#16a34a}
+#ccMin{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:12px;z-index:3;width:44px;height:44px;font-size:20px}
+#ccb{position:fixed;top:0;left:0;right:0;z-index:8999;display:none;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;background:#16a34a;color:#fff;font-weight:700}
+#ccb.on{display:flex}#ccbT{flex:1;color:#fff!important}#ccb button{border:0;border-radius:16px;padding:6px 14px;background:#dc2626;color:#fff;font-weight:700}
+#mvub{position:fixed;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:80;display:none;align-items:center;padding:11px 14px;border-radius:16px;background:#2a8cff;color:#fff;font-weight:700;box-shadow:0 6px 20px #0004}
+#mvub.on{display:flex}#mvubT{flex:1;color:#fff!important}
+.mvul{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid #8883}.mvul b{flex:1}.mvul i{font-style:normal;background:#e11d48;color:#fff;border-radius:12px;padding:2px 9px;font-weight:800}`;
+document.head.appendChild(st);
+const cc=document.createElement("div");cc.id="cc";cc.innerHTML=`<video id="ccr" autoplay playsinline></video><video id="ccl" autoplay playsinline muted></video><button id="ccMin" aria-label="Minimize">⌄</button><div class="inf"><div id="ccAv"></div><h2 id="ccN"></h2><small id="ccS"></small></div><div id="ccBt"></div>`;
+const bar=document.createElement("div");bar.id="ccb";bar.innerHTML=`<span id="ccbT"></span><button id="ccbE">${TX("কাটুন","End")}</button>`;
+const ub=document.createElement("div");ub.id="mvub";ub.innerHTML=`<span id="mvubT"></span><b>›</b>`;
+document.body.append(cc,bar,ub);
+
+let CC=null;
+const fmt=s=>{s=Math.max(0,s|0);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const hm=t=>new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+const busyRand=()=>["search","callScr"].some(i=>g(i)&&g(i).classList.contains("on"));
+const nm=k=>(U(k)||{}).n||"";
+function setS(t){g("ccS").textContent=t;g("ccbT").textContent="📞 "+nm(CC?CC.k:"")+" · "+t}
+function ui(k,v,t){cc.className="on"+(v?" vid":"");bar.classList.remove("on");const u=U(k)||{};g("ccAv").innerHTML=u.ph?`<img src="${u.ph}">`:(u.a||"🙂");g("ccN").textContent=u.n||"";setS(t)}
+function mini(){if(!CC)return;CC.min=1;cc.classList.remove("on");bar.classList.add("on")}
+function maxi(){if(!CC)return;CC.min=0;cc.classList.add("on");bar.classList.remove("on")}
+g("ccMin").onclick=mini;bar.onclick=e=>{if(e.target.id!="ccbE")maxi()};g("ccbE").onclick=e=>{e.stopPropagation();hang()};
+async function media(v){try{return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:v?{facingMode:"user",width:{ideal:640}}:false})}catch(e){toast(TX("ক্যামেরা/মাইক্রোফোনের অনুমতি দিন","Allow camera/microphone"));return null}}
+function ring(on){clearInterval(CC&&CC.rt);if(on&&CC){try{ringTone()}catch(e){}CC.rt=setInterval(()=>{try{ringTone()}catch(e){}},2800)}}
+function btns(inc){const B=g("ccBt");
+ if(inc){B.innerHTML=`<button class="acc" id="ccA">📞</button><button class="end" id="ccD">✖</button>`;g("ccA").onclick=accept;g("ccD").onclick=hang;return}
+ B.innerHTML=`<button id="ccM">🎤</button>${CC.v?'<button id="ccC">📷</button><button id="ccF">🔄</button>':""}<button class="end" id="ccE">📞</button>`;
+ g("ccE").onclick=hang;
+ g("ccM").onclick=()=>{const t=CC&&CC.stream&&CC.stream.getAudioTracks()[0];if(!t)return;t.enabled=!t.enabled;g("ccM").classList.toggle("off",!t.enabled);g("ccM").textContent=t.enabled?"🎤":"🔇"};
+ if(!CC.v)return;
+ g("ccC").onclick=()=>{const t=CC&&CC.stream&&CC.stream.getVideoTracks()[0];if(!t)return;t.enabled=!t.enabled;g("ccC").classList.toggle("off",!t.enabled)};
+ g("ccF").onclick=async()=>{const c=CC;if(!c||!c.stream)return;c.face=c.face=="environment"?"user":"environment";
+  try{const n=(await navigator.mediaDevices.getUserMedia({video:{facingMode:c.face}})).getVideoTracks()[0],o=c.stream.getVideoTracks()[0];
+   const sn=c.call&&c.call.peerConnection&&c.call.peerConnection.getSenders().find(s=>s.track&&s.track.kind=="video");if(sn)await sn.replaceTrack(n);
+   if(o){c.stream.removeTrack(o);o.stop()}c.stream.addTrack(n);g("ccl").srcObject=c.stream;g("ccl").style.transform=c.face=="user"?"scaleX(-1)":"none"}catch(e){toast(TX("আরেকটি ক্যামেরা পাওয়া যায়নি","No other camera"))}}}
+function remote(rs){const c=CC;if(!c||c.t0)return;ring(0);clearTimeout(c.to);c.t0=Date.now();const r=g("ccr");r.srcObject=rs;
+ const p=r.play();p&&p.catch(()=>{setS(TX("স্ক্রিনে চাপুন","Tap the screen"));cc.addEventListener("click",()=>r.play().catch(()=>{}),{once:true})});
+ c.tm=setInterval(()=>{if(CC===c)setS(fmt((Date.now()-c.t0)/1000))},1000);setS("0:00");
+ const pc=c.call&&c.call.peerConnection;if(pc)pc.addEventListener("iceconnectionstatechange",()=>{const s=pc.iceConnectionState;
+  if(s=="failed"||s=="closed"){if(CC===c)finish()}else if(s=="disconnected"){clearTimeout(c.dt);c.dt=setTimeout(()=>{if(CC===c&&!/connected|completed/.test(pc.iceConnectionState))finish()},7000)}})}
+function onSig(m){if(!CC||!m)return;if(m.t=="dec")finish(TX("কেটে দিয়েছে","declined"));else if(m.t=="busy")finish(TX("অন্য কলে ব্যস্ত ছিল","was busy"));else if(m.t=="end")finish()}
+function sig(to,m){try{const d=LPEER&&LPEER.connect(to);d&&d.on("open",()=>{try{d.send(m)}catch(e){}setTimeout(()=>{try{d.close()}catch(e){}},2000)})}catch(e){}}
+function log(c,note){const now=Date.now(),kd=c.v?TX("ভিডিও কল","Video call"):TX("অডিও কল","Audio call");
+ const t=c.t0?`${c.v?"🎥":"📞"} ${kd} · ${hm(c.t0)} – ${hm(now)} (${fmt((now-c.t0)/1000)})`:`📵 ${TX("মিসড","Missed")} ${kd} · ${hm(c.ts)}${note?" ("+note+")":""}`;
+ (DB.chats[c.k]=DB.chats[c.k]||[]).push({f:"me",t,ts:now,cl:{v:c.v,s:c.t0?"ok":"miss",d:c.t0?Math.round((now-c.t0)/1000):0}});save();
+ try{if(PG=="chat"&&CHAT==c.k)openChat(c.k)}catch(e){}}
+function finish(note){const c=CC;if(!c)return;CC=null;ring(0);[c.tm].forEach(clearInterval);[c.to,c.dt].forEach(clearTimeout);
+ try{c.stream&&c.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{c.call&&c.call.close()}catch(e){}
+ setTimeout(()=>{try{c.dc&&c.dc.close()}catch(e){}try{c.peer&&c.peer.destroy()}catch(e){}},1200);
+ g("ccr").srcObject=null;g("ccl").srcObject=null;cc.className="";bar.classList.remove("on");
+ if(c.out)log(c,note);toast(c.t0?TX("কল শেষ","Call ended")+" · "+fmt((Date.now()-c.t0)/1000):(note?nm(c.k)+" "+note:TX("কল শেষ","Call ended")))}
+function hang(){const c=CC;if(!c)return;if(c.in&&!c.t0&&!c.stream){sig(c.call.peer,{t:"dec"});finish();return}try{c.dc&&c.dc.open&&c.dc.send({t:"end"})}catch(e){}finish()}
+
+/* ---- কল করা ---- */
+window.dcall=function(id,video){ensureMe(async()=>{try{closeSheet()}catch(e){}const u=U(id);if(!u)return;
+ if(CC)return maxi();if(!isFr(id))return needFr(id);if((DB.blk||[]).includes(id))return toast(TX("আগে আনব্লক করুন","Unblock first"));
+ if(typeof Peer=="undefined")return toast(TX("কল করতে ইন্টারনেট দরকার","Calling needs internet"));if(busyRand())return toast(TX("আগে র‍্যান্ডম কল বন্ধ করুন","End the random call first"));
+ const s=await media(video);if(!s)return;if(CC){s.getTracks().forEach(t=>t.stop());return}
+ const me=CC={k:id,v:video?1:0,out:1,ts:Date.now(),stream:s};ui(id,me.v,TX("কল করা হচ্ছে…","Calling…"));btns(0);g("ccl").srcObject=s;ring(1);
+ const Q=new Peer();me.peer=Q;
+ Q.on("connection",d=>{me.dc=d;d.on("data",onSig)});
+ Q.on("open",()=>{if(CC!==me)return;const c=Q.call(PX+u.id,s,{metadata:{video:!!video,name:U("me").n,uid:U("me").id}});if(!c)return finish(TX("সংযোগ হয়নি","couldn't connect"));
+  me.call=c;setS(TX("রিং হচ্ছে…","Ringing…"));c.on("stream",remote);c.on("close",()=>{if(CC===me)finish(me.t0?"":TX("ধরেনি","no answer"))})});
+ Q.on("error",e=>{if(CC!==me||me.t0)return;finish(e&&e.type=="peer-unavailable"?TX("অনলাইন ছিল না","was offline"):TX("সংযোগ হয়নি","couldn't connect"))});
+ me.to=setTimeout(()=>{if(CC===me&&!me.t0)finish(TX("ধরেনি","no answer"))},35000)})};
+
+/* ---- কল আসা ---- */
+function inc(c){const m=c.metadata||{};let k=Object.keys(DB.users).find(x=>x!="me"&&DB.users[x].id===m.uid);
+ if(!k&&m.uid){k="x_"+m.uid;DB.users[k]={n:m.name||m.uid,id:m.uid,a:"🙂",b:"",on:1,fg:[],j:Date.now()}}
+ if(CC||busyRand()||!k||(DB.blk||[]).includes(k)){sig(c.peer,{t:CC||busyRand()?"busy":"dec"});return}
+ const me=CC={k,v:m.video?1:0,in:1,ts:Date.now(),call:c};
+ ui(k,me.v,me.v?TX("ভিডিও কল আসছে…","Incoming video call…"):TX("অডিও কল আসছে…","Incoming audio call…"));btns(1);ring(1);
+ c.on("close",()=>{if(CC===me)finish()});me.to=setTimeout(()=>{if(CC===me&&!me.stream)finish()},40000)}
+async function accept(){const me=CC;if(!me||!me.in)return;ring(0);const s=await media(me.v);if(CC!==me){s&&s.getTracks().forEach(t=>t.stop());return}
+ if(!s){sig(me.call.peer,{t:"dec"});return finish()}me.stream=s;g("ccl").srcObject=s;btns(0);setS(TX("সংযোগ হচ্ছে…","Connecting…"));
+ me.call.on("stream",remote);me.call.answer(s);try{me.dc=LPEER.connect(me.call.peer);me.dc.on("data",onSig)}catch(e){}}
+
+/* ---- কল শোনার Peer: অটো রিকানেক্ট ---- */
+let rt=0,lt=0;
+window.listen=function(){if(CC&&CC.in)return;try{LPEER&&LPEER.destroy()}catch(e){}LPEER=null;
+ if(!DB.me||!U("me")||!authOn()||typeof Peer=="undefined")return;
+ try{const P=new Peer(PX+U("me").id);LPEER=P;P.on("open",()=>{rt=0});P.on("call",inc);P.on("connection",d=>d.on("data",onSig));
+  P.on("disconnected",()=>setTimeout(()=>{try{if(LPEER===P&&!P.destroyed)P.reconnect()}catch(e){}},2000));
+  P.on("error",e=>{if(LPEER!==P||(e&&e.type=="peer-unavailable"))return;clearTimeout(lt);lt=setTimeout(()=>{if(!(CC&&CC.in))listen()},Math.min(30000,3000*++rt))})}catch(e){}};
+const chk=()=>{if(document.hidden)return;if(!LPEER)return listen();try{if(LPEER.destroyed)listen();else if(LPEER.disconnected)LPEER.reconnect()}catch(e){}};
+document.addEventListener("visibilitychange",chk);setInterval(chk,20000);setTimeout(listen,600);
+
+/* ---- ব্যাক চাপলে কল ছোট হবে, কাটবে না ---- */
+addEventListener("popstate",e=>{if(CC&&!CC.min){e.stopImmediatePropagation();mini();try{history.pushState({mvb:1},"")}catch(x){}}},true);
+
+/* ---- নতুন মেসেজ বার ---- */
+const SK="mv_cseen";let SEEN=null;try{SEEN=JSON.parse(localStorage.getItem(SK)||"null")}catch(e){}
+if(!SEEN||typeof SEEN!="object"){SEEN={_t:Date.now()};try{localStorage.setItem(SK,JSON.stringify(SEEN))}catch(e){}}
+function unr(){const o=[],C=DB.chats||{};for(const k in C){if(k=="me"||!DB.users[k]||(DB.blk||[]).includes(k))continue;const s=SEEN[k]||SEEN._t||0;
+ const n=(C[k]||[]).filter(m=>m&&m.f!=="me"&&(m.ts||0)>s).length;if(n)o.push([k,n])}return o.sort((a,b)=>b[1]-a[1])}
+function paintU(){try{if(PG=="chat"&&CHAT&&DB.chats[CHAT]){const l=DB.chats[CHAT].reduce((x,m)=>Math.max(x,(m&&m.ts)||0),0);if(l>(SEEN[CHAT]||0)){SEEN[CHAT]=l;localStorage.setItem(SK,JSON.stringify(SEEN))}}
+ const l=unr(),on=l.length&&PG!="chat"&&!(CC&&!CC.min)&&!busyRand();ub.classList.toggle("on",!!on);
+ if(on)g("mvubT").textContent=`💬 ${l.length} ${TX("জন মেসেজ করেছে","people messaged you")} · ${l.reduce((s,x)=>s+x[1],0)} ${TX("টি মেসেজ","messages")}`}catch(e){}}
+ub.onclick=()=>{const l=unr();sheet(`<h3>${TX("নতুন মেসেজ","New messages")}</h3>`+l.map(([k,n])=>`<div class="mvul" onclick="closeSheet();openChat('${k}')">${avH(k)}<b>${esc(nm(k))}</b><i>${n}</i></div>`).join(""))};
+setInterval(paintU,1500);paintU();
 })();
 </script>
 </body>
