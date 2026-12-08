@@ -1980,7 +1980,7 @@ window.doStory=async function(){const t=$("stx").value.trim(),f=$("sfi").files[0
 let SV={list:[],k:0,t:null,nav:null,last:0};window.SV=SV;Object.defineProperty(window,"drawSt",{configurable:true,get:()=>drawSt,set:f=>{drawSt=f}});
 window.viewStory=function(i){const s=DB.stories[i];if(!s)return;SV.list=live(s.u).map(o=>o.i);SV.k=Math.max(0,SV.list.indexOf(i));drawSt()};
 function closeSt(){clearTimeout(SV.t);const v=$("sv8");v&&v.remove()}
-function step(d){const k=SV.k+d;if(k<0)return drawSt();if(k>=SV.list.length)return closeSt();SV.k=k;drawSt()}
+function step(d){const k=SV.k+d;if(k<0)return window.mvUser?window.mvUser(-1):drawSt();if(k>=SV.list.length)return window.mvUser?window.mvUser(1):closeSt();SV.k=k;drawSt()}
 function fly(v,e){for(let i=0;i<12;i++){const f=document.createElement("span");f.className="fly";f.textContent=e;f.style.left=(10+Math.random()*80)+"%";f.style.animationDelay=(i*60)+"ms";v.appendChild(f);setTimeout(()=>f.remove(),2200)}const b=document.createElement("div");b.className="bigh";b.textContent=e;v.appendChild(b);setTimeout(()=>b.remove(),900)}
 function drawSt(){clearTimeout(SV.t);const i=SV.list[SV.k],s=DB.stories[i];if(!s)return closeSt();s.l=s.l||[];s.c=s.c||[];let v=$("sv8");if(!v){v=document.createElement("div");v.id="sv8";document.body.appendChild(v)}
  const u=U(s.u),liked=s.l.includes("me");
@@ -2346,8 +2346,8 @@ const sw=(l,d,on,fn)=>`<div class="srow" onclick="${fn}"><div><b>${l}</b>${d?`<s
 function overlay(id,h){let d=g(id);d&&d.remove();d=document.createElement("div");d.id=id;d.className="v11ov";d.innerHTML=`<div>${h}</div>`;d.addEventListener("click",e=>{if(e.target===d)d.close()});d.close=()=>{d.remove();d.onclosed&&d.onclosed()};document.body.appendChild(d);return d}
 
 /* ---------- 1. story borders ---------- */
-const BD=[["rainbow","Rainbow","ফ্রি"],["gold","VIP Gold","VIP"],["platinum","Platinum","VIP"],["diamond","Diamond","VIP"],["royal","Royal Purple","VIP"],["emerald","Emerald","PRO"],["black","Black Line","PRO"],["double","Double Line","PRO"],["dash","Dashed Pro","PRO"],["neon","Neon","PRO"]];
-const bdr=()=>get("mv_bdr","gold");
+const BD=[["green","Green","ফ্রি"],["rainbow","Rainbow","ফ্রি"],["gold","VIP Gold","VIP"],["platinum","Platinum","VIP"],["diamond","Diamond","VIP"],["royal","Royal Purple","VIP"],["emerald","Emerald","PRO"],["black","Black Line","PRO"],["double","Double Line","PRO"],["dash","Dashed Pro","PRO"],["neon","Neon","PRO"]];
+const bdr=()=>get("mv_bdr","green");
 const applyBdr=()=>document.documentElement.dataset.sb=bdr();applyBdr();
 const bdGrid=()=>`<div class="bdg">${BD.map(([k,n,t])=>`<div class="bdo${bdr()==k?" on":""}" data-k="${k}" onclick="setBdr('${k}')"><i class="bdp sbp-${k}"></i><small>${n}</small><em>${t}</em></div>`).join("")}</div>`;
 window.setBdr=k=>{put("mv_bdr",k);applyBdr();document.querySelectorAll(".bdo").forEach(e=>e.classList.toggle("on",e.dataset.k==k));toast("স্টোরি বর্ডার: "+BD.find(b=>b[0]==k)[1])};
@@ -5514,6 +5514,29 @@ html:root body #mvon .mvb .rg.has{padding:2.5px!important}
 html:root body #feedBox .stories .sr:not(.me)>.av,html:root body #feedBox .stories .sr.me.has>.av,html:root body #mvon .mvb .rg.has .av,html:root body .av.hs.hs{border:0!important}
 html:root body .hs.hs{outline:0!important;animation:v31glow 3s linear infinite!important}
 </style>
+<style id="v36ring">
+/* v36: one solid colour per status ring (default: rich green), no glow, no animation, perfectly round */
+html{--stc:#15803d}
+html[data-sb=green]{--stc:#15803d}html[data-sb=rainbow]{--stc:#cf4a80}html[data-sb=gold]{--stc:#b08a2e}
+html[data-sb=platinum]{--stc:#7b8494}html[data-sb=diamond]{--stc:#3a8fcf}html[data-sb=royal]{--stc:#6d2bc4}
+html[data-sb=emerald]{--stc:#0f8a63}html[data-sb=black],html[data-sb=double],html[data-sb=dash]{--stc:var(--tx,#111)}
+html[data-sb=neon]{--stc:#b324c4}
+/* story circles + online-strip circles: flat solid ring, nothing outside the circle */
+html:root:root:root body #feedBox .stories .sr:not(.me),html:root:root:root body #feedBox .stories .sr.me.has,
+html:root:root:root:root body .stories .sr:not(.me),html:root:root:root:root body .stories .sr.me.has,
+html:root:root:root body #mvon .mvb .rg.has{background:var(--stc)!important;background-image:none!important;box-shadow:none!important;filter:none!important;animation:none!important;border:0!important;outline:0!important;border-radius:50%!important}
+html:root:root:root body .stories .sr:not(.me){overflow:hidden!important;clip-path:circle(50% at 50% 50%)}
+html:root:root:root body .stories .sr:not(.me)::before,html:root:root:root body .stories .sr.me.has::before{border-radius:50%!important;border:0!important;box-shadow:none!important}
+html:root:root:root body .stories .sr>img,html:root:root:root body .stories .sr>.av{border-radius:50%!important;border:0!important;box-shadow:none!important;outline:0!important}
+html:root:root:root body #mvon .mvb .rg.has .in,html:root:root:root body #mvon .mvb .rg.has .av{border-radius:50%!important}
+/* round photos with a status (feed, profile): clean solid ring, no outline box, no glow */
+html:root:root:root body .hs.hs{box-shadow:0 0 0 2px var(--bg,#fff),0 0 0 4.5px var(--stc)!important;outline:0!important;outline-offset:0!important;animation:none!important;border-radius:50%!important}
+/* border chooser previews: same solid colours */
+html body .bdp.sbp-green{background:#15803d!important}html body .bdp.sbp-rainbow{background:#cf4a80!important}html body .bdp.sbp-gold{background:#b08a2e!important}
+html body .bdp.sbp-platinum{background:#7b8494!important}html body .bdp.sbp-diamond{background:#3a8fcf!important}html body .bdp.sbp-royal{background:#6d2bc4!important}
+html body .bdp.sbp-emerald{background:#0f8a63!important}html body .bdp.sbp-black,html body .bdp.sbp-double,html body .bdp.sbp-dash{background:var(--tx,#111)!important}
+html body .bdp.sbp-neon{background:#b324c4!important}
+</style>
 <script>
 /* v31: statuses sit right after my profile circle, newest first (my own too) */
 (function(){
@@ -5597,35 +5620,51 @@ addEventListener("popstate",e=>{if(g("mvEyeW")){e.stopImmediatePropagation();shu
 })();
 </script>
 <script>
-/* Mirvo v33: Status gestures - swipe up (middle area) opens viewers/comment panel; swipe left/right switches user */
+/* Mirvo v34: Status gestures - swipe up opens panel, tap edges = prev/next, swipe left/right = other user */
 (function(){
 const gE=id=>document.getElementById(id);
 const st=document.createElement("style");
-st.textContent="#sv8{touch-action:none}#sv8 .svcm{touch-action:pan-y}@keyframes mvSvL{from{transform:translateX(44px);opacity:.25}to{transform:none;opacity:1}}@keyframes mvSvR{from{transform:translateX(-44px);opacity:.25}to{transform:none;opacity:1}}#sv8.mvL{animation:mvSvL .22s ease-out}#sv8.mvR{animation:mvSvR .22s ease-out}@keyframes mvUp{from{transform:translateY(100%)}to{transform:none}}#v10v{animation:mvUp .3s cubic-bezier(.2,.8,.2,1)}";
+st.textContent="#sv8{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}#sv8 input{user-select:text;-webkit-user-select:text}#sv8 .svcm{touch-action:pan-y}"
++"#sv8 .svp{z-index:9}#sv8 .svp i{height:4px!important;background:rgba(255,255,255,.45)!important;box-shadow:0 0 3px rgba(0,0,0,.35)}#sv8 .svp i b{background:#fff!important}"
++"@keyframes mvSvL{from{transform:translateX(44px);opacity:.25}to{transform:none;opacity:1}}@keyframes mvSvR{from{transform:translateX(-44px);opacity:.25}to{transform:none;opacity:1}}#sv8.mvL{animation:mvSvL .22s ease-out}#sv8.mvR{animation:mvSvR .22s ease-out}"
++"@keyframes mvUp{from{transform:translateY(100%)}to{transform:none}}#mvEyeW .ep{animation:mvUp .3s cubic-bezier(.2,.8,.2,1)}"
++"#sv8 .vwb{left:16px!important;right:auto!important;text-align:left!important;bottom:calc(140px + env(safe-area-inset-bottom,0px))!important;text-shadow:none!important}#sv8 .vwb span{display:inline-flex;align-items:center;gap:6px;background:none!important;color:#000!important;padding:0!important;border-radius:0;box-shadow:none!important}#sv8 .vwb span b{font-weight:900;font-size:19px;color:#000}#sv8 .vwb svg{width:24px;height:24px;color:#000}.mvlc .mvEye{display:none!important}";
 document.head.appendChild(st);
+/* the old viewers board is replaced by the Views/Comments panel */
+window.vwP=function(){if(window.mvEyeOpen)window.mvEyeOpen("v")};
+const blocked=()=>gE("mvEyeW")||gE("mvcpw")||gE("v10v");
 const order=()=>{const seen={},now=Date.now();DB.stories.forEach((s,i)=>{if(now-s.ts>=864e5||(DB.blk||[]).includes(s.u)||!DB.users[s.u]||(s.u!=="me"&&(DB.hst||[]).includes(s.u)))return;const o=seen[s.u]||(seen[s.u]={u:s.u,ts:0,i:i});o.ts=Math.max(o.ts,s.ts)});return Object.values(seen).sort((a,b)=>a.u==="me"?-1:b.u==="me"?1:b.ts-a.ts)};
-function go(d){const v=gE("sv8");if(!v||!window.SV)return;const cur=DB.stories[SV.list[SV.k]];if(!cur)return;const a=order(),j=a.findIndex(o=>o.u===cur.u),n=a[j+d];if(!n)return;
- window.__sh=0;window.viewStory(n.i);const w=gE("sv8");if(w){w.classList.remove("mvL","mvR");void w.offsetWidth;w.classList.add(d>0?"mvL":"mvR");setTimeout(()=>w.classList.remove("mvL","mvR"),260)}}
-function openPanel(){const v=gE("sv8");if(!v||gE("v10v")||gE("mvcpw"))return;const s=DB.stories[SV.list[SV.k]];if(!s)return;clearTimeout(SV.t);
- if(s.u==="me")window.vwP();else if(typeof window.mvCP==="function")window.mvCP("s",SV.list[SV.k])}
-let t0=null,done=0,swAt=0,swp=0;
-document.addEventListener("touchstart",e=>{const v=gE("sv8");if(!v||!v.contains(e.target)||e.touches.length!==1||gE("v10v")||gE("mvcpw")){t0=null;return}
- if(e.target.closest("button,input,textarea,.sve,#svx,#svl,#svs,.vwb,.svcm,#v11dot")){t0=null;return}
+/* d=+1 next user (first status), d=-1 previous user (last status); returns false when there is no such user */
+function user(d,anim){const v=gE("sv8");if(!v||!window.SV)return false;const cur=DB.stories[SV.list[SV.k]];if(!cur)return false;const a=order(),j=a.findIndex(o=>o.u===cur.u),n=a[j+d];if(!n)return false;
+ window.__sh=0;clearTimeout(window.__st);v.classList.remove("pz");window.viewStory(n.i);if(d<0){SV.k=Math.max(0,SV.list.length-1);window.drawSt()}
+ if(anim){const w=gE("sv8");if(w){w.classList.remove("mvL","mvR");void w.offsetWidth;w.classList.add(d>0?"mvL":"mvR");setTimeout(()=>w.classList.remove("mvL","mvR"),260)}}return true}
+window.mvUser=function(d){if(!user(d,1)){if(d>0){const x=gE("svx");x&&x.click()}else window.drawSt()}};
+function openPanel(){if(!gE("sv8")||blocked())return;const s=DB.stories[SV.list[SV.k]];if(!s)return;clearTimeout(SV.t);
+ if(s.u==="me"){window.mvEyeOpen&&window.mvEyeOpen("v")}else if(typeof window.mvCP==="function")window.mvCP("s",SV.list[SV.k])}
+function tap(x){const k=SV.k+(x<innerWidth/3?-1:1);if(k<0)return window.mvUser(-1);if(k>=SV.list.length)return window.mvUser(1);SV.k=k;window.drawSt()}
+const INT="button,input,textarea,.sve,#svx,#svl,#svs,.vwb,.svcm,#v11dot,.mvEye,.mvlc";
+let t0=null,done=0,swAt=0,swp=0,fd=0,lastTap=0,tapT=null;
+document.addEventListener("touchstart",e=>{fd=1;const v=gE("sv8");if(!v||!v.contains(e.target)||e.touches.length!==1||blocked()){t0=null;return}
+ if(e.target.closest(INT)){t0=null;return}
  const t=e.touches[0];t0={x:t.clientX,y:t.clientY,t:Date.now(),h:v.clientHeight||innerHeight};done=0},{passive:true,capture:true});
 document.addEventListener("touchmove",e=>{if(!t0||done)return;const t=e.touches[0],dx=t.clientX-t0.x,dy=t.clientY-t0.y,ax=Math.abs(dx),ay=Math.abs(dy);
  if(ay>=45&&ay>ax*1.3&&dy<0&&t0.y>t0.h*.15&&t0.y<t0.h*.82){done=1;swp=1;swAt=Date.now();clearTimeout(window.__st);window.__sh=0;e.cancelable&&e.preventDefault();openPanel();return}
- if(ax>=55&&ax>ay*1.3){done=1;swp=1;swAt=Date.now();clearTimeout(window.__st);window.__sh=0;e.cancelable&&e.preventDefault();const w=gE("sv8");w&&w.classList.remove("pz");go(dx<0?1:-1)}},{passive:false,capture:true});
-document.addEventListener("touchend",()=>{t0=null;setTimeout(()=>{swp=0},450)},true);document.addEventListener("touchcancel",()=>{t0=null},true);
+ if(ax>=55&&ax>ay*1.3){done=1;swp=1;swAt=Date.now();clearTimeout(window.__st);window.__sh=0;e.cancelable&&e.preventDefault();window.mvUser(dx<0?1:-1)}},{passive:false,capture:true});
+document.addEventListener("touchend",e=>{fd=0;const q=t0;t0=null;setTimeout(()=>{swp=0},450);
+ if(!q||done||window.__sh||Date.now()-q.t>260||!gE("sv8"))return;const c=e.changedTouches[0];if(!c||Math.abs(c.clientX-q.x)>12||Math.abs(c.clientY-q.y)>12)return;
+ const n=Date.now();if(n-lastTap<320){clearTimeout(tapT);lastTap=0;const L=gE("svl");if(L&&/🤍/.test(L.textContent))L.click();return}
+ lastTap=n;clearTimeout(tapT);tapT=setTimeout(()=>{lastTap=0;if(gE("sv8")&&!blocked())tap(c.clientX)},300)},true);
+document.addEventListener("touchcancel",()=>{fd=0;t0=null},true);
+/* the old single-tap handler on the status itself would double-step: stop it, we handle taps above */
+document.addEventListener("pointerup",e=>{const v=gE("sv8");if(v&&v.contains(e.target)&&!e.target.closest(INT))e.stopImmediatePropagation()},true);
 document.addEventListener("click",e=>{if(Date.now()-swAt<350&&gE("sv8")&&gE("sv8").contains(e.target)){e.stopPropagation();e.preventDefault()}},true);
-
-/* swipe must never count as a tap (tap = next/prev segment or close) */
-["pointerup","pointerdown"].forEach(n=>document.addEventListener(n,e=>{if(swp&&gE("sv8")&&gE("sv8").contains(e.target)){e.stopImmediatePropagation()}},true));
-/* viewers panel: tap outside or swipe down closes it */
-document.addEventListener("pointerdown",e=>{const p=gE("v10v");if(p&&!p.contains(e.target)&&Date.now()-swAt>400){e.stopPropagation();e.preventDefault();window.g10&&window.g10()}},true);
-let py=null;document.addEventListener("touchstart",e=>{const p=gE("v10v");py=p&&p.contains(e.target)?e.touches[0].clientY:null},{passive:true,capture:true});
-document.addEventListener("touchmove",e=>{const p=gE("v10v");if(py==null||!p)return;if(e.touches[0].clientY-py>60&&p.scrollTop<=0){py=null;window.g10&&window.g10()}},{passive:true,capture:true});
-/* eye + viewer count: right side, above comments, bold black */
-const st2=document.createElement("style");st2.textContent="#sv8 .vwb{left:auto!important;right:12px!important;text-align:right;bottom:calc(172px + env(safe-area-inset-bottom,0px))!important;text-shadow:none!important}#sv8 .vwb span{display:inline-flex;align-items:center;gap:6px;background:#fff!important;color:#000!important;padding:6px 12px!important;border-radius:20px;box-shadow:0 2px 10px #0006}#sv8 .vwb span b{font-weight:900;font-size:18px;color:#000}#sv8 .vwb svg{width:20px;height:20px;color:#000}.mvlc .mvEye{display:none!important}";document.head.appendChild(st2);
+document.addEventListener("contextmenu",e=>{if(gE("sv8")&&gE("sv8").contains(e.target))e.preventDefault()},true);
+/* swipe down on the Views/Comments panel closes it */
+let py=null;document.addEventListener("touchstart",e=>{const p=e.target.closest&&e.target.closest("#mvEyeW .ep");py=p?e.touches[0].clientY:null},{passive:true,capture:true});
+document.addEventListener("touchmove",e=>{const w=gE("mvEyeW");if(py==null||!w)return;const l=w.querySelector(".el");if(e.touches[0].clientY-py>70&&(!l||l.scrollTop<=0)){py=null;const x=w.querySelector(".ex");x&&x.click()}},{passive:true,capture:true});
+/* if a hold-to-pause got stuck (finger lifted/cancelled), resume the status */
+setInterval(()=>{try{const v=gE("sv8");if(!v||fd||!v.classList.contains("pz")||blocked())return;const d=gE("v11sm");if(d&&d.open)return;if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;window.__sh=0;clearTimeout(window.__st);v.classList.remove("pz");window.drawSt()}catch(e){}},1200);
+/* viewer count stays live */
 setInterval(()=>{try{const b=document.querySelector("#sv8 .vwb b"),s=window.SV&&DB.stories[SV.list[SV.k]];if(b&&s&&b.textContent!=String((s.v||[]).length))b.textContent=(s.v||[]).length}catch(e){}},1500);
 })();
 </script>
