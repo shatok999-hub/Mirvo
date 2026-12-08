@@ -5488,5 +5488,72 @@ function arrange(){document.querySelectorAll("#feedBox .stories").forEach(w=>{
 new MutationObserver(arrange).observe(document.body,{childList:true,subtree:true});arrange();
 })();
 </script>
+<style id="v32eye">
+.mvlc .mvEye{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;display:flex;align-items:center;justify-content:center;padding:0;margin-left:2px}
+.mvlc .mvEye svg{width:18px;height:18px}
+#mvEyeW{position:fixed;inset:0;z-index:100005;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}
+#mvEyeW .ep{width:100%;height:72vh;max-height:calc(100% - 20px);background:var(--mvbg,#fff);color:var(--mvtx,#111);border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden}
+#mvEyeW .eh{display:flex;align-items:center;gap:8px;padding:12px 12px 8px;border-bottom:1px solid var(--mvbd,#e3e3e8);flex:none}
+#mvEyeW .et{flex:1;display:flex;gap:6px}
+#mvEyeW .et button{flex:1;border:0;border-radius:99px;padding:9px 8px;font-weight:700;font-size:14px;background:var(--mvin,#f3f3f6);color:inherit}
+#mvEyeW .et button.on{background:#6d28d9;color:#fff}
+#mvEyeW .ex{background:none;border:0;color:inherit;font-size:20px;padding:4px 8px}
+#mvEyeW .el{flex:1;overflow:auto;padding:6px 12px 14px}
+#mvEyeW .er{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--mvbd,#e3e3e8)}
+#mvEyeW .er .av{width:38px!important;height:38px!important;min-width:38px;flex:none;border-radius:50%!important}
+#mvEyeW .er .av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+#mvEyeW .eb{flex:1;min-width:0;line-height:1.25}
+#mvEyeW .eb b{font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mvEyeW .eb .rx{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mvEyeW .eb .cm{font-size:12px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mvEyeW .es{flex:none;border:0;border-radius:99px;padding:5px 10px;font-size:12px;font-weight:700;color:#fff;background:linear-gradient(135deg,#ff5fa2,#9b5cff)}
+#mvEyeW .em{text-align:center;opacity:.6;padding:30px 0;font-size:14px}
+#mvEyeW .eo{display:block;width:100%;margin-top:10px;border:0;border-radius:12px;padding:10px;font-weight:700;background:var(--mvin,#f3f3f6);color:inherit}
+</style>
+<script id="v32eye">
+/* v32: eye icon next to the last status comment -> Views / Comments panel (reads existing data only) */
+(function(){
+const g=id=>document.getElementById(id),bn=()=>((window.S||{}).lang)=="bn",T=(a,b)=>bn()?a:b;
+const emo=t=>/^(?:\p{Extended_Pictographic}|\uFE0F|\u200D|\p{Emoji_Modifier}|\s)+$/u.test(t||"");
+const EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const cur=()=>{try{const i=SV.list[SV.k];return{i,s:DB.stories[i]}}catch(e){return{}}};
+const liveK=u=>DB.stories.findIndex(s=>s.u==u&&Date.now()-s.ts<864e5);
+function data(s){
+ const ids=new Set([...(s.v||[]),...(s.l||[]),...(s.c||[]).map(c=>c.u)]);ids.delete("me");
+ return [...ids].filter(u=>U(u)).map(u=>{
+  const rx={};let last=null,nc=0;
+  (s.c||[]).forEach(c=>{if(c.u!=u)return;if(c.s==2){rx["🖼"]=(rx["🖼"]||0)+1;return}if(emo(c.t)){const e=String(c.t).trim();rx[e]=(rx[e]||0)+1}else{last=c.t;nc++}});
+  if((s.l||[]).includes(u))rx["❤️"]=(rx["❤️"]||0)+1;
+  return{u,rx,last}});
+}
+function shut(redraw){const w=g("mvEyeW");w&&w.remove();if(redraw&&g("sv8")&&window.drawSt)try{drawSt()}catch(e){}}
+function open(tab){
+ const {i,s}=cur();if(!s||s.u!="me")return;try{clearTimeout(SV.t)}catch(e){}
+ const rows=data(s),cm=(s.c||[]).filter(c=>c.s!=2&&!emo(c.t)&&U(c.u));
+ let w=g("mvEyeW");w&&w.remove();w=document.createElement("div");w.id="mvEyeW";
+ w.innerHTML=`<div class="ep"><div class="eh"><div class="et"><button data-t="v">${T("Views","Views")} (${rows.length})</button><button data-t="c">${T("Comments","Comments")} (${cm.length})</button></div><button class="ex" aria-label="Close">✕</button></div><div class="el"></div></div>`;
+ document.body.appendChild(w);
+ const L=w.querySelector(".el"),tabs=w.querySelectorAll(".et button");
+ const draw=t=>{tabs.forEach(b=>b.classList.toggle("on",b.dataset.t==t));
+  if(t=="v"){L.innerHTML=rows.map(r=>{const rx=Object.entries(r.rx).map(([e,n])=>e+(n>1?"×"+n:"")).join(" ");
+    return `<div class="er"><span data-p="${r.u}" style="cursor:pointer">${avH(r.u)}</span><div class="eb"><b>${esc(U(r.u).n)}</b>${rx?`<div class="rx">${esc(rx)}</div>`:""}${r.last?`<div class="cm">💬 ${esc(r.last)}</div>`:""}</div>${liveK(r.u)>=0?`<button class="es" data-s="${r.u}">Status</button>`:""}</div>`}).join("")||`<div class="em">${T("এখনো কেউ দেখেনি","No views yet")}</div>`}
+  else{L.innerHTML=cm.map(c=>`<div class="er"><span data-p="${c.u}" style="cursor:pointer">${avH(c.u)}</span><div class="eb"><b>${esc(U(c.u).n)}</b><div style="font-size:13px;white-space:normal">${esc(c.t)}</div></div></div>`).join("")||`<div class="em">${T("এখনো কমেন্ট নেই","No comments yet")}</div>`;
+   L.insertAdjacentHTML("beforeend",`<button class="eo" data-o="1">${T("কমেন্ট খুলুন ও পরিচালনা করুন","Open & manage comments")}</button>`)}};
+ draw(tab||"v");
+ tabs.forEach(b=>b.onclick=()=>draw(b.dataset.t));
+ w.querySelector(".ex").onclick=()=>shut(1);
+ w.addEventListener("pointerdown",e=>{if(e.target===w)shut(1)});
+ L.onclick=e=>{const p=e.target.closest("[data-p]"),st=e.target.closest("[data-s]"),o=e.target.closest("[data-o]");
+  if(p){const u=p.dataset.p;shut(0);const x=g("svx");x&&x.click();pf(u)}
+  else if(st){const k=liveK(st.dataset.s);shut(0);if(k>=0)viewStory(k)}
+  else if(o){shut(0);mvCP("s",i)}}
+}
+window.mvEyeOpen=open;
+const _m=window.mvSvc;
+if(_m)window.mvSvc=function(){const r=_m.apply(this,arguments);try{
+ const b=g("svcm"),{s}=cur();if(b&&s&&s.u=="me"){const row=b.querySelector(".mvlc");if(row&&!row.querySelector(".mvEye")){const e=document.createElement("button");e.className="mvEye";e.setAttribute("aria-label","Views");e.innerHTML=EYE;e.onclick=ev=>{ev.stopPropagation();open("v")};row.appendChild(e)}}}catch(e){}return r};
+addEventListener("popstate",e=>{if(g("mvEyeW")){e.stopImmediatePropagation();shut(1);try{history.pushState({mvb:1},"")}catch(x){}}},true);
+})();
+</script>
 </body>
 </html>
