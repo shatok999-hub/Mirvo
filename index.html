@@ -1106,32 +1106,28 @@ fillIc();applyLang();
 S.snd=+S.snd||0;
 /* ---- pastel themes v5 ---- */
 const TH=[
-["light_white","Classic White",0,"#ffffff","#ffffff","#ffffff","#dfe3ea","#1d6fe0","#8fb8f5","#b9a8f5","#111827","#4b5563"],
+["light_white","Classic White",0,"#ffffff","#eef2f7","#ffffff","#d5dbe6","#1d6fe0","#1d6fe0","#1752b0","#111827","#4b5563"],
 ["dark_white","Night Black",1,"#000000","#0b0b10","#141418","#2c2c34","#6cb2ff","#3f68b8","#5c5fb8","#f5f5f7","#b4b9c8"],
-["light_blue","Soft Blue",0,"#f3f8ff","#dfeafa","#ffffff","#c3d5ee","#2f66c8","#a9c8f4","#c9c0f4","#1c2433","#566073"],
-["dark_blue","Soft Blue",1,"#0d1424","#18243d","#141d33","#2b3b60","#8db8ff","#3f68b8","#5c5fb8","#f2f2f6","#b4b9c8"],
-["light_rose","Soft Rose",0,"#fff4f8","#fbe1ec","#ffffff","#efc7d8","#bf3f7a","#f6b8d0","#dcbdf0","#1c2433","#566073"],
-["dark_rose","Soft Rose",1,"#1d0f18","#321829","#261321","#5a2d45","#ff9fc6","#a84672","#8a52a8","#f2f2f6","#b4b9c8"],
-["light_mint","Soft Mint",0,"#f0faf6","#daf1e6","#ffffff","#bfe0d0","#1c8660","#a2e2c5","#b6e7ea","#1c2433","#566073"],
-["dark_mint","Soft Mint",1,"#0b1a15","#12291f","#102219","#2a4a3a","#8fe3b2","#2b7a58","#2e8088","#f2f2f6","#b4b9c8"],
-["light_lav","Soft Lavender",0,"#f7f3ff","#e7defb","#ffffff","#d2c5f0","#6b4fc4","#c9b8f4","#e2baf0","#1c2433","#566073"],
-["dark_lav","Soft Lavender",1,"#130f24","#211a3a","#1a1430","#3f3468","#c4b0ff","#6a52b8","#8a52a8","#f2f2f6","#b4b9c8"],
-["light_peach","Soft Peach",0,"#fff7f0","#ffe6d3","#ffffff","#f3cdb2","#c0601c","#ffcba3","#ffdfaa","#1c2433","#566073"],
-["dark_peach","Soft Peach",1,"#1c130c","#2e2015","#251a11","#52402f","#ffbd8a","#a8683a","#a85a3e","#f2f2f6","#b4b9c8"]];
-const FAV=["light_blue", "dark_blue", "light_rose", "dark_rose", "light_mint", "dark_mint", "light_lav", "dark_lav", "light_peach", "dark_peach"];
+["light_blue","Blue",0,"#ffffff","#d9e7ff","#ffffff","#a9c6f5","#1f5fd6","#1f5fd6","#123d96","#111827","#4b5563"],
+["light_rose","Rose",0,"#ffffff","#ffdce9","#ffffff","#f4adc8","#d62f6c","#d62f6c","#9a1a48","#111827","#4b5563"],
+["light_mint","Green",0,"#ffffff","#d4f3e2","#ffffff","#9bd9b9","#10985a","#10985a","#0a6b3e","#111827","#4b5563"],
+["light_lav","Purple",0,"#ffffff","#e7ddff","#ffffff","#c3b0f2","#6d3fd0","#6d3fd0","#472697","#111827","#4b5563"],
+["light_peach","Orange",0,"#ffffff","#ffe2cc","#ffffff","#f7bd94","#e2650f","#e2650f","#a54607","#111827","#4b5563"],
+["light_teal","Teal",0,"#ffffff","#d0f1f5","#ffffff","#94d6de","#0b8a9b","#0b8a9b","#075f6b","#111827","#4b5563"]];
+const FAV=["light_white","light_blue","light_rose","light_mint","light_lav","light_peach","light_teal"];
 const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const mixc=(a,b,k)=>{const x=hx(a),y=hx(b);return "#"+x.map((v,i)=>Math.round(v+(y[i]-v)*k).toString(16).padStart(2,"0")).join("")};
 const rgba=(h,a)=>{const x=hx(h);return "rgba("+x[0]+","+x[1]+","+x[2]+","+a+")"};
 (function(){let c="";TH.forEach(t=>{const[k,,d,bg,bg2,cd,bd,ac,pk,pu,tx,t2]=t,inn=d?mixc(cd,"#ffffff",.07):mixc(cd,bg,.65);
-c+="html[data-pal="+k+"]{--bg:"+bg+";--bg2:"+bg2+";--cd:"+cd+";--in:"+inn+";--bd:"+bd+";--ac:"+ac+";--pk:"+pk+";--pu:"+pu+";--tx:"+tx+";--t2:"+t2+";--ink:"+(d?"#ffffff":tx)+";--on:"+(d?"#4ade80":"#15803d")+";--sh:"+(d?"none":"0 2px 10px "+rgba(ac,.10))+";--shb:"+(d?"0 6px 16px rgba(0,0,0,.35)":"0 6px 16px "+rgba(pk,.5))+"}\n"});
+c+="html[data-pal="+k+"]{--bg:"+bg+";--bg2:"+bg2+";--cd:"+cd+";--in:"+inn+";--bd:"+bd+";--ac:"+ac+";--pk:"+pk+";--pu:"+pu+";--tx:"+tx+";--t2:"+t2+";--c1:"+ac+";--c2:"+bg2+";--c3:"+pu+";--cb:"+bd+";--ink:"+(d?"#ffffff":tx)+";--on:"+(d?"#4ade80":"#15803d")+";--sh:"+(d?"none":"0 2px 10px "+rgba(ac,.10))+";--shb:"+(d?"0 6px 16px rgba(0,0,0,.35)":"0 6px 16px "+rgba(pk,.5))+"}\n"});
 const e=document.createElement("style");e.id="palvars";e.textContent=c;document.head.appendChild(e)})();
 if(!TH.some(t=>t[0]==S.pal))S.pal=S.theme=="night"?"dark_white":"light_white";
 S.theme=TH.find(t=>t[0]==S.pal)[2]?"night":"white";saveS();
-const swc=t=>"linear-gradient(135deg,"+t[3]+" 0 46%,"+t[8]+" 54% 100%)";
+const swc=t=>"linear-gradient(135deg,"+t[4]+" 0 46%,"+t[7]+" 54% 100%)";
 function themeGrid(){const cur=S.pal,f=FAV.slice();if(!f.includes(cur))f[f.length-1]=cur;
  return '<small style="display:block;margin-top:6px">Theme colour</small><div class="thr">'+f.map(k=>{const t=TH.find(x=>x[0]==k);return '<span class="td'+(k==cur?" on":"")+'" data-k="'+k+'" title="'+t[1]+'" onclick="setTheme(\''+k+'\')" style="background:'+swc(t)+'"></span>'}).join("")+'<button class="tmore" onclick="thSheet()">⋯ See more</button></div><small class="tnm">'+TH.find(x=>x[0]==cur)[1]+'</small>'}
 function thSheet(){const cur=S.pal,g=a=>'<div class="thm">'+a.map(t=>'<div class="tw'+(t[0]==cur?" on":"")+'" data-k="'+t[0]+'" onclick="setTheme(\''+t[0]+'\')"><span class="td" style="background:'+swc(t)+'"></span><small>'+t[1]+'</small></div>').join("")+'</div>';
- sheet('<h3>Theme colours</h3><small>Tap a colour and the whole app changes</small><small class="thh">Soft &amp; light</small>'+g(TH.filter(t=>!t[2]))+'<small class="thh">Dark</small>'+g(TH.filter(t=>t[2]))+'<button class="btn alt" onclick="closeSheet()">Done</button>')}
+ sheet('<h3>Theme colours</h3><small>White stays default. Tap a colour to change accents.</small><small class="thh">Colours (light &amp; deep)</small>'+g(TH.filter(t=>!t[2]))+'<small class="thh">Dark</small>'+g(TH.filter(t=>t[2]))+'<button class="btn alt" onclick="closeSheet()">Done</button>')}
 function setTheme(k){const t=TH.find(x=>x[0]==k);if(!t)return;S.pal=k;S.theme=t[2]?"night":"white";saveS();applyS();clk(820);
  document.querySelectorAll(".thm .tw,.thr .td").forEach(e=>e.classList.toggle("on",e.dataset.k==k));if(PG=="set")rSet()}
 /* touch sounds */
@@ -5865,7 +5861,7 @@ const q=(i)=>document.getElementById(i);
 const vis=c=>c&&!c.hid&&(typeof U!=="function"||U(c.u));
 const txt=c=>c.s==2?"🙂 Sticker":String(c.t||"").slice(0,80);
 function story(){try{const v=q("sv8"),b=q("svcm");if(!v||!b||!window.SV||!window.mvSvc)return;const s=DB.stories[SV.list[SV.k]];if(!s)return;const a=(s.c||[]).filter(vis),l=a[a.length-1];const sig=SV.k+"|"+(s.c||[]).length+"|"+a.length+"|"+(l?l.u+l.t:"");if(b.dataset.sig===sig&&b.querySelector(".mvlc"))return;b.dataset.sig=sig;window.mvSvc()}catch(e){}}
-function posts(){try{document.querySelectorAll(".post").forEach(el=>{const bt=el.querySelector('.pa button[onclick^="cmt("]');if(!bt)return;const id=(bt.getAttribute("onclick").match(/cmt\((\d+)\)/)||[])[1];const p=(DB.posts||[]).find(x=>String(x.id)===id);let w=el.querySelector(":scope>.mvpl");const a=p?(p.c||[]).filter(vis):[],l=a[a.length-1];if(!l){w&&w.remove();return}const sig=a.length+"|"+l.u+"|"+l.t+"|"+(U(l.u).n||"");if(w&&w.dataset.sig===sig)return;if(!w){w=document.createElement("div");w.className="mvpl";w.onclick=e=>{e.stopPropagation();cmt(+id)};const pa=el.querySelector(".pa");pa?pa.after(w):el.appendChild(w)}w.dataset.sig=sig;w.innerHTML=avH(l.u)+'<div class="tx"><b>'+esc(U(l.u).n)+"</b> "+esc(txt(l))+"</div><small>"+a.length+"</small>"})}catch(e){}}
+function posts(){try{document.querySelectorAll(".post>.mvpl").forEach(w=>w.remove())}catch(e){}}
 function tick(){story();posts()}
 setInterval(tick,700);
 let t;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(tick,80)}).observe(document.body,{childList:true,subtree:true});
@@ -5889,6 +5885,38 @@ html:root body:not([data-cs=card]):not(.callfx) #peopleBox .li:not(.v10s):not(.c
 html:root body:not([data-cs=card]):not(.callfx) #inboxBox .li:not(.v10s):not(.csel){background:transparent!important}
 html:root body:not([data-cs=card]):not(.callfx) #peopleBox #pl,
 html:root body:not([data-cs=card]):not(.callfx) #inboxBox #il{margin-top:10px;border-top:1px solid var(--bd,rgba(128,128,128,.28))}
+</style>
+<style id="mvp1">
+/* v40 part1: pure white default + solid colour themes */
+html[data-theme=white] body,html[data-theme=white] #set{background:#fff!important}
+html body #set .card{background:#fff!important;border-radius:12px!important;box-shadow:none!important;border:1.5px solid var(--cb,#d5dbe6)!important}
+html body #set .card>h3{background:var(--c2,#eef2f7)!important;color:var(--c1,#1d6fe0)!important;border-left:6px solid var(--c1,#1d6fe0);border-radius:8px;padding:9px 12px;font-weight:800}
+html[data-theme=night] body #set .card{background:#141418!important;border-color:#2c2c34!important}
+html[data-theme=night] body #set .card>h3{background:#1e1e24!important;color:#fff!important;border-left-color:#6cb2ff}
+html:not([data-pal=light_white]):not([data-pal=dark_white]):root:root:root:root body:not(.callfx) .btn:not(.alt){background:var(--c1)!important;color:#fff!important}
+html:not([data-pal=light_white]):not([data-pal=dark_white]):root:root:root:root body #nav .act{background:var(--c2)!important;color:var(--c1)!important}
+html:not([data-pal=light_white]):not([data-pal=dark_white]) body:not(.callfx) .sw.on,html:not([data-pal=light_white]):not([data-pal=dark_white]) .mxsw.on,html:not([data-pal=light_white]):not([data-pal=dark_white]) body #set .sw.on,html:not([data-pal=light_white]):not([data-pal=dark_white]) body #set .mxsw.on{background:var(--c3)!important}
+html:not([data-pal=light_white]):not([data-pal=dark_white]) body #set .seg b.on,html:not([data-pal=light_white]):not([data-pal=dark_white]) body #set .mxch b.on,html:not([data-pal=light_white]):not([data-pal=dark_white]) body #set .chp b.on{background:var(--c3)!important;border-color:var(--c3)!important;color:#fff!important}
+html:not([data-pal=light_white]):not([data-pal=dark_white]) body .fbtn{background:var(--c1)!important}
+.thr .td,.thm .td{border:2px solid #fff;box-shadow:0 0 0 1px #c9cfda}
+.thr .td.on,.thm .tw.on .td{box-shadow:0 0 0 3px #111827}
+</style>
+<style id="mvp2">
+/* v40 part2 */
+/* no scrollbar line while sliding */
+*{scrollbar-width:none!important}
+*::-webkit-scrollbar{width:0!important;height:0!important;display:none!important;background:transparent!important}
+html body #appbar{border:0!important;box-shadow:none!important;outline:0!important}
+/* no separate comment preview under posts */
+.post>.mvpl{display:none!important}
+/* Feed posts edge-to-edge (flat mode) */
+html:root body:not([data-cs=card]):not(.callfx) #feedBox .post{margin-left:-14px!important;margin-right:-14px!important;width:auto!important;padding-left:0!important;padding-right:0!important}
+html:root body:not([data-cs=card]):not(.callfx) #feedBox .post>.ph,
+html:root body:not([data-cs=card]):not(.callfx) #feedBox .post>.pa,
+html:root body:not([data-cs=card]):not(.callfx) #feedBox .post>p{padding-left:14px!important;padding-right:14px!important;box-sizing:border-box}
+html:root body:not([data-cs=card]):not(.callfx) #feedBox .post>img,
+html:root body:not([data-cs=card]):not(.callfx) #feedBox .post>video,
+html:root body:not([data-cs=card]):not(.callfx) #feedBox .post>.tp{width:100%!important;max-width:100%!important;border-radius:0!important;box-sizing:border-box}
 </style>
 </body>
 </html>
