@@ -2317,7 +2317,7 @@ const svg=k=>`<svg class="oic" viewBox="0 0 24 24" fill="none" stroke="currentCo
 window.OI=svg;
 if(!MONO)return;
 /* v12: outline icons only inside Settings and the post 3-dot menu */
-const SCOPE="body";const CONTENT=".v16n,.tp,.cpt,.msgs .m,.bio,.nt,.rx,.rxb,#rxp,#mvrxp,.cstk,.cstk2,.svcap,.svt,.stx,#stp,#stp2,#fpick,.li small,.ptx,#toast,.mvb small,.sve,.srx,.emq,.mvrxp,[data-e],.cpf,.pa span,#sv,#sv8,#rxp,.cpa";
+const SCOPE="body";const CONTENT=".v16n,.mvpl,.tp,.cpt,.msgs .m,.bio,.nt,.rx,.rxb,#rxp,#mvrxp,.cstk,.cstk2,.svcap,.svt,.stx,#stp,#stp2,#fpick,.li small,.ptx,#toast,.mvb small,.sve,.srx,.emq,.mvrxp,[data-e],.cpf,.pa span,#sv,#sv8,#rxp,.cpa";
 const RE=/(?:\p{Extended_Pictographic}|[✓✔✕✖★♡➤⌃❅❆＋↗])(?:\uFE0F|\uFE0E|\p{Emoji_Modifier}|\u200D\p{Extended_Pictographic})*/gu;
 const SKIP=/^(SCRIPT|STYLE|TEXTAREA|OPTION|SELECT|O-I|O-T|O-W|svg|TITLE)$/;
 const make=e=>{const base=e.replace(/[\uFE0F\uFE0E]|\p{Emoji_Modifier}/gu,""),k=E[base]||E[[...base][0]];if(/[©®™]/.test(base))return null;const el=document.createElement("o-i");
@@ -5830,14 +5830,25 @@ window.mvHlOpen=openHl;
 })();
 </script>
 <style id="v37flat">
-/* ===== Members list: flat full-width list (only #pl) ===== */
+/* ===== Flat full-width lists: every .li list except Settings ===== */
 html:root #people{padding-left:0!important;padding-right:0!important}
 html:root #peopleBox>*:not(#pl){margin-left:12px!important;margin-right:12px!important}
+html:root:root:root:root:root body:not(.callfx) .li:not(#setBox .li):not(.inl .li){margin:0!important;padding:8px 12px!important;border:0!important;border-bottom:1px solid rgba(128,128,150,.18)!important;border-radius:0!important;box-shadow:none!important;gap:12px;min-height:0;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html:root:root:root:root:root body:not(.callfx) .li:not(#setBox .li):not(.inl .li):not(.csel):not(.v10s){background:transparent!important}
+html:root:root:root:root:root body:not(.callfx) .li:not(#setBox .li):not(.inl .li):last-child{border-bottom:0!important}
 html:root:root:root:root:root body:not(.callfx) #pl{margin:0!important;padding:0!important}
-html:root:root:root:root:root body:not(.callfx) #pl .li{margin:0!important;padding:8px 12px!important;background:transparent!important;border:0!important;border-bottom:1px solid rgba(128,128,150,.18)!important;border-radius:0!important;box-shadow:none!important;gap:12px;min-height:0;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-html:root:root:root:root:root body:not(.callfx) #pl .li:last-child{border-bottom:0!important}
-html:root:root:root:root:root body:not(.callfx) #pl .li:active{transform:none;background:rgba(128,128,150,.10)!important}
-#pl .li small{line-height:1.3}
+.li:not(#setBox .li):not(.inl .li) small{line-height:1.3}
+/* ===== Status viewer: last comment readable (light overlay, photo still visible) ===== */
+html body #sv8 .svcm .mvlc{background:rgba(0,0,0,.26)!important;border-radius:18px;padding:5px 12px 5px 6px;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+html body #sv8 .svcm .mvlc,html body #sv8 .svcm .mvlc .tx,html body #sv8 .svcm .mvlc b,html body #sv8 .svcm .mvlc small{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+html body #sv8 .svcm .mvlc b{font-weight:800}
+/* ===== Last comment preview under posts / videos ===== */
+.post>.mvpl{display:flex;align-items:center;gap:8px;margin:8px 0 2px;padding:6px 4px 2px;border-top:1px solid rgba(128,128,150,.18);font-size:13.5px;cursor:pointer;min-width:0}
+.mvpl .av{width:26px!important;height:26px!important;min-width:26px;flex:none;aspect-ratio:1/1;border-radius:50%!important}
+.mvpl .av img{width:100%!important;height:100%!important;border-radius:50%!important;object-fit:cover!important}
+.mvpl .tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mvpl .tx b{font-weight:800;color:inherit}
+.mvpl small{flex:none;opacity:.7}
 /* ===== Status viewer: recommended comment chips, vivid ===== */
 html body #sv8 .mvchips b{color:#fff!important;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.35);box-shadow:0 2px 8px rgba(0,0,0,.25);background:linear-gradient(135deg,#ff7a18,#ff2e63)!important}
 html body #sv8 .mvchips b:nth-child(2){background:linear-gradient(135deg,#ffb100,#ff6a00)!important}
@@ -5847,5 +5858,19 @@ html body #sv8 .svb{background:linear-gradient(transparent,rgba(0,0,0,.45) 40%)!
 /* ===== Notifications: keep original emoji colours ===== */
 .v16n o-i.g,.v16n o-i{filter:none!important}
 </style>
+<script>
+/* v39: live "last comment" preview - story viewer, posts, videos */
+(function(){
+const q=(i)=>document.getElementById(i);
+const vis=c=>c&&!c.hid&&(typeof U!=="function"||U(c.u));
+const txt=c=>c.s==2?"🙂 Sticker":String(c.t||"").slice(0,80);
+function story(){try{const v=q("sv8"),b=q("svcm");if(!v||!b||!window.SV||!window.mvSvc)return;const s=DB.stories[SV.list[SV.k]];if(!s)return;const a=(s.c||[]).filter(vis),l=a[a.length-1];const sig=SV.k+"|"+(s.c||[]).length+"|"+a.length+"|"+(l?l.u+l.t:"");if(b.dataset.sig===sig&&b.querySelector(".mvlc"))return;b.dataset.sig=sig;window.mvSvc()}catch(e){}}
+function posts(){try{document.querySelectorAll(".post").forEach(el=>{const bt=el.querySelector('.pa button[onclick^="cmt("]');if(!bt)return;const id=(bt.getAttribute("onclick").match(/cmt\((\d+)\)/)||[])[1];const p=(DB.posts||[]).find(x=>String(x.id)===id);let w=el.querySelector(":scope>.mvpl");const a=p?(p.c||[]).filter(vis):[],l=a[a.length-1];if(!l){w&&w.remove();return}const sig=a.length+"|"+l.u+"|"+l.t+"|"+(U(l.u).n||"");if(w&&w.dataset.sig===sig)return;if(!w){w=document.createElement("div");w.className="mvpl";w.onclick=e=>{e.stopPropagation();cmt(+id)};const pa=el.querySelector(".pa");pa?pa.after(w):el.appendChild(w)}w.dataset.sig=sig;w.innerHTML=avH(l.u)+'<div class="tx"><b>'+esc(U(l.u).n)+"</b> "+esc(txt(l))+"</div><small>"+a.length+"</small>"})}catch(e){}}
+function tick(){story();posts()}
+setInterval(tick,700);
+let t;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(tick,80)}).observe(document.body,{childList:true,subtree:true});
+setTimeout(tick,400);
+})();
+</script>
 </body>
 </html>
