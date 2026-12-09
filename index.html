@@ -736,7 +736,7 @@ function fix(o,k,cur,set){window.__ui=k!="t"||!!(o.parentNode&&o.parentNode.clos
 function visit(n){if(n.nodeType===3){if(n.parentNode&&/^(SCRIPT|STYLE)$/.test(n.parentNode.tagName))return;fix(n,"t",n.data,v=>n.data=v)}else if(n.nodeType===1){if(/^(SCRIPT|STYLE)$/.test(n.tagName))return;TA.forEach(a=>n.hasAttribute(a)&&fix(n,a,n.getAttribute(a),v=>n.setAttribute(a,v)));n.childNodes.forEach(visit)}}
 function applyLang(){visit(document.body);document.title=S.lang==="en"?tr(TT0):TT0}
 new MutationObserver(ms=>ms.forEach(m=>{if(m.type=="characterData")visit(m.target);else if(m.type=="attributes"){const o=m.target,a=m.attributeName;fix(o,a,o.getAttribute(a)||"",v=>o.setAttribute(a,v))}else m.addedNodes.forEach(visit)})).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:TA});
-function applyS(){const d=document.documentElement;d.dataset.theme=S.theme;d.lang=S.lang;document.body.dataset.ic=S.ic;document.body.dataset.fx=S.fx}
+function applyS(){const d=document.documentElement;d.dataset.theme=S.theme;d.lang=S.lang;document.body.dataset.ic=S.ic;document.body.dataset.fx=S.fx;document.body.dataset.cs=S.cs?"card":"flat"}
 function fillIc(r){(r||document).querySelectorAll("[data-i]").forEach(e=>{if(!e.firstChild)e.innerHTML=ic(e.dataset.i,+e.dataset.s||22)})}
 applyS();
 
@@ -967,7 +967,7 @@ function openSet(){clk(760);if(PG!="set")PREV=PG;rSet();PG="set";show("set")}
 function setBack(){clk(760);PG=PREV;go(PREV=="prof"?"me":PREV=="chat"||PREV=="set"?"inbox":PREV)}
 function rSet(){$("setBox").innerHTML=`<div class="row"><button class="dots" onclick="setBack()">${ic("back",24)}</button><div class="ttl" style="margin:0;display:flex;align-items:center;gap:6px">${ic("gear",18)} সেটিংস</div></div><div style="height:10px"></div>
 <div class="card"><h3>🌐 ভাষা</h3>${sgH("lang",[["bn","বাংলা"],["en","English"]])}</div>
-<div class="card"><h3>🎨 থিম</h3>${themeGrid()}${swH("fx","✨ Call screen animation")}<small style="display:block;margin-top:8px">Animation theme</small>${sgH("anim",[["none","Off"],["hearts","💗 Hearts"],["flowers","🌸 Flowers"],["snow","❄️ Snow"],["stars","⭐ Stars"]])}<small style="display:block;margin-top:8px">Background photo</small>${sgH("wp",[["none","None"],["cloud","☁️ Sky"],["sakura","🌸 Sakura"],["forest","🌄 Sunrise"],["ocean","🌅 Ocean"],["lake","🏔 Lake"],["bubble","🫧 Bubbles"],["hearts","💗 Hearts"],["lnight","💞 Love night"],["dream","🌙 Dream night"]])}<button class="btn alt" onclick="pickBg()">🖼 Use my photo as theme</button><button class="btn alt" onclick="clrBg()">Remove photo</button><h3 style="margin-top:14px">✨ আইকন স্টাইল</h3>${sgH("ic",[["line","লাইন"],["bold","বোল্ড"],["duo","ডুয়ো"]])}<div class="icp">${["home","chat","heart","user","flag","cam"].map(n=>ic(n,26)).join("")}</div></div>
+<div class="card"><h3>🎨 থিম</h3>${themeGrid()}${swH("cs",S.lang=="bn"?"🃏 কার্ড স্টাইল (গোলাকার + শ্যাডো)":"🃏 Card style (rounded + shadow)")}<small style="display:block;margin:2px 0 8px">${S.lang=="bn"?"বন্ধ = Flat স্টাইল (ডিফল্ট) · চালু = কার্ড স্টাইল":"Off = Flat style (default) · On = Card style"}</small>${swH("fx","✨ Call screen animation")}<small style="display:block;margin-top:8px">Animation theme</small>${sgH("anim",[["none","Off"],["hearts","💗 Hearts"],["flowers","🌸 Flowers"],["snow","❄️ Snow"],["stars","⭐ Stars"]])}<small style="display:block;margin-top:8px">Background photo</small>${sgH("wp",[["none","None"],["cloud","☁️ Sky"],["sakura","🌸 Sakura"],["forest","🌄 Sunrise"],["ocean","🌅 Ocean"],["lake","🏔 Lake"],["bubble","🫧 Bubbles"],["hearts","💗 Hearts"],["lnight","💞 Love night"],["dream","🌙 Dream night"]])}<button class="btn alt" onclick="pickBg()">🖼 Use my photo as theme</button><button class="btn alt" onclick="clrBg()">Remove photo</button><h3 style="margin-top:14px">✨ আইকন স্টাইল</h3>${sgH("ic",[["line","লাইন"],["bold","বোল্ড"],["duo","ডুয়ো"]])}<div class="icp">${["home","chat","heart","user","flag","cam"].map(n=>ic(n,26)).join("")}</div></div>
 <div class="card"><h3>🔊 সাউন্ড ও ইফেক্ট</h3>${swH("click","ক্লিক সাউন্ড")}<small style="display:block;margin:8px 0 2px">Touch sound (tap to hear)</small>${sgH("snd",SNDN.map((n,i)=>[String(i),n]))}${swH("sfx","কল ও নোটিফিকেশন সাউন্ড")}${swH("vib","ভাইব্রেশন")}</div>
 <div class="card"><h3>📹 কল সেটিংস</h3>${swH("mirror","নিজের ক্যামেরা মিরর করুন")}<small style="display:block;margin-top:10px">ডিফল্ট ক্যামেরা</small>${sgH("cam",[["user","ফ্রন্ট"],["environment","ব্যাক"]])}</div>
 <div class="card"><h3>🛡️ নিরাপত্তা ও রিপোর্ট</h3><button class="btn alt" onclick="repSheet()">${ic("flag",16)} রিপোর্ট করুন</button><button class="btn alt" onclick="myRep()">আমার রিপোর্ট (${DB.rep.length})</button><button class="btn alt" onclick="lst('b','me')">ব্লক তালিকা (${DB.blk.length})</button></div>
@@ -5488,34 +5488,23 @@ function arrange(){document.querySelectorAll("#feedBox .stories").forEach(w=>{
 new MutationObserver(arrange).observe(document.body,{childList:true,subtree:true});arrange();
 })();
 </script>
-<style id="flat32">
-/* v32 FLAT — সব জায়গায় সাদা (#fff) ব্যাকগ্রাউন্ড, কার্ড/শ্যাডো/রাউন্ড নেই, মাঝে পাতলা লাইন ও ফাঁক */
-html:root:root:root,html:root:root:root body{background:#fff!important;background-color:#fff!important;background-image:none!important}
-html:root:root:root body .orb{display:none!important}
-html:root:root:root body .screen,html:root:root:root body .page,html:root:root:root body #feedBox,html:root:root:root body #inboxBox,html:root:root:root body #peopleBox,html:root:root:root body #profBox,html:root:root:root body #setBox,html:root:root:root body #home,html:root:root:root body #chat,html:root:root:root body #search{background:#fff!important;background-image:none!important}
-html:root:root:root body #appbar,html:root:root:root body header#appbar{background:#fff!important;box-shadow:none!important;border-bottom:1px solid #eceef2!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-html:root:root:root body #nav{background:#fff!important;border-radius:0!important;box-shadow:none!important;border:0!important;border-top:1px solid #eceef2!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;max-width:none!important;margin:0!important}
-html:root:root:root body #nav button,html:root:root:root body #nav button.on,html:root:root:root body #nav button.act{box-shadow:none!important;border-radius:0!important;background:transparent!important}
-/* Flat blocks: কার্ড, পোস্ট, লিস্ট আইটেম, প্রোফাইল কার্ড, হাইলাইট, স্টোরি বার */
-html:root:root:root body #feedBox .card,html:root:root:root body #feedBox .post,html:root:root:root body #inboxBox .li,html:root:root:root body #peopleBox .li,html:root:root:root body #profBox .post,html:root:root:root body #profBox .pcard,html:root:root:root body #profBox .card,html:root:root:root body #setBox .card,html:root:root:root body .v11hl,html:root:root:root body #feedBox .stories{background:#fff!important;background-image:none!important;border-radius:0!important;box-shadow:none!important;border:0!important;border-bottom:1px solid #e6e8ee!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-/* ব্লকগুলোর মাঝে পাতলা ফাঁক */
-html:root:root:root body #feedBox .card,html:root:root:root body #feedBox .post,html:root:root:root body #profBox .post,html:root:root:root body #profBox .card,html:root:root:root body #setBox .card,html:root:root:root body .v11hl,html:root:root:root body #feedBox .stories,html:root:root:root body #profBox .pcard{margin:0 0 8px!important}
-html:root:root:root body #inboxBox .li,html:root:root:root body #peopleBox .li{margin:0!important}
-/* Share Something বারের নিচে ফাঁক + লাইন */
-html:root:root:root body #feedBox .card{margin:0 0 8px!important;border-bottom:1px solid #e6e8ee!important}
-/* প্রোফাইলে হাইলাইটের নিচে ফাঁক + লাইন */
-html:root:root:root body .v11hl{margin:0 0 8px!important;padding-bottom:10px!important;border-bottom:1px solid #e6e8ee!important}
-/* সার্চ বক্স, ইনপুট ও শিট সাদা */
-html:root:root:root body .sheet,html:root:root:root body #sheet,html:root:root:root body .modal{background:#fff!important}
-/* মেম্বার ও মেসেজ: সার্চ বারের নিচে হালকা ফাঁক + পাতলা লাইন */
-html:root:root:root body #peopleBox .sbar,html:root:root:root body #inboxBox .sbar{box-shadow:none!important;border-radius:12px!important;margin-bottom:10px!important}
-html:root:root:root body #peopleBox .ttl,html:root:root:root body #inboxBox .ttl{background:#fff!important}
-html:root:root:root body #peopleBox #pl,html:root:root:root body #inboxBox #il{border-top:1px solid #e6e8ee!important;margin-top:8px!important}
-html:root:root:root body #peopleBox small#pcnt,html:root:root:root body #inboxBox>small{display:block;padding-bottom:6px}
-/* প্রোফাইল কভার ফ্ল্যাট */
-html:root:root:root body #profBox .cvr{border-radius:0!important;box-shadow:none!important}
-/* বাটন/ইনপুটের শ্যাডো ও গ্লো বাদ (ফ্ল্যাট) */
-html:root:root:root body #feedBox button,html:root:root:root body #peopleBox button,html:root:root:root body #inboxBox button,html:root:root:root body #profBox button,html:root:root:root body #setBox button,html:root:root:root body .sbar,html:root:root:root body .sbar input,html:root:root:root body #nav button{box-shadow:none!important;text-shadow:none!important}
+<style id="flatcss">
+/* ===== Flat style (default). Card style (Settings > Theme) keeps the original rounded + shadow look ===== */
+/* Feed + Profile: posts */
+html:root body:not([data-cs=card]):not(.callfx) #feedBox .post,
+html:root body:not([data-cs=card]):not(.callfx) #profBox .post{background:transparent!important;border:0!important;border-bottom:1px solid var(--bd,rgba(128,128,128,.28))!important;border-radius:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;margin:0 0 6px!important;padding:14px 0!important}
+/* thin line right below the "Share something" bar */
+html:root body:not([data-cs=card]):not(.callfx) #feedBox>.card+.post{border-top:1px solid var(--bd,rgba(128,128,128,.28))!important}
+/* Profile: thin gap + thin line under highlights, before posts */
+html:root body:not([data-cs=card]):not(.callfx) #profBox #myposts:not(.v30gal){margin-top:12px!important;border-top:1px solid var(--bd,rgba(128,128,128,.28))}
+html:root body:not([data-cs=card]):not(.callfx) #profBox #myposts.v30gal{border-top:1px solid var(--bd,rgba(128,128,128,.28))}
+/* Members + Messenger: flat rows with a thin line between them */
+html:root body:not([data-cs=card]):not(.callfx) #peopleBox .li,
+html:root body:not([data-cs=card]):not(.callfx) #inboxBox .li{border:0!important;border-bottom:1px solid var(--bd,rgba(128,128,128,.28))!important;border-radius:0!important;box-shadow:none!important;margin:0!important;padding:10px 0!important}
+html:root body:not([data-cs=card]):not(.callfx) #peopleBox .li:not(.v10s):not(.csel),
+html:root body:not([data-cs=card]):not(.callfx) #inboxBox .li:not(.v10s):not(.csel){background:transparent!important}
+html:root body:not([data-cs=card]):not(.callfx) #peopleBox #pl,
+html:root body:not([data-cs=card]):not(.callfx) #inboxBox #il{margin-top:10px;border-top:1px solid var(--bd,rgba(128,128,128,.28))}
 </style>
 </body>
 </html>
