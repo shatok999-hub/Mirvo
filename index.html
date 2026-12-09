@@ -5488,32 +5488,34 @@ function arrange(){document.querySelectorAll("#feedBox .stories").forEach(w=>{
 new MutationObserver(arrange).observe(document.body,{childList:true,subtree:true});arrange();
 })();
 </script>
-<style id="mvflat">
-/* default FLAT: Messages list, Members list, Feed posts. body.cardsty = card/shadow/rounded (old look) */
-html body:not(.cardsty) #inbox .li,html body:not(.cardsty) #people .li{background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;border:0!important;border-bottom:1px solid var(--bd,rgba(128,128,128,.22))!important;border-radius:0!important;margin:0 0 4px!important;padding:10px 2px!important}
-html body:not(.cardsty) #inbox .li.csel,html body:not(.cardsty) #inbox .li.v10s,html body:not(.cardsty) #people .li.csel,html body:not(.cardsty) #people .li.v10s{background:rgba(47,123,255,.12)!important}
-/* feed posts: edge to edge, no side gap */
-html body:not(.cardsty) #feed .post{background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;border:0!important;border-bottom:1px solid var(--bd,rgba(128,128,128,.22))!important;border-radius:0!important;margin:0 -14px 4px!important;padding:12px 0!important}
-html body:not(.cardsty) #feed .post>.ph,html body:not(.cardsty) #feed .post>.pa,html body:not(.cardsty) #feed .post>p{padding-left:14px!important;padding-right:14px!important}
-html body:not(.cardsty) #feed .post>img,html body:not(.cardsty) #feed .post>video,html body:not(.cardsty) #feed .post>.frm,html body:not(.cardsty) #feed .post>.frm img,html body:not(.cardsty) #feed .post>.frm video{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;border-radius:0!important}
-/* pure white for feed, messages, members and comment sheet in White/Light theme */
-html[data-theme=white] body:not(.mxlive):not(.callfx) :is(#feed,#inbox,#people),html[data-theme=light] body:not(.mxlive):not(.callfx) :is(#feed,#inbox,#people){background:#fff!important}
-html[data-theme=white] #sh .sc,html[data-theme=light] #sh .sc{background:#fff!important}
-/* White / light theme: plain cream background, no pink */
-html:root:root:root:root[data-theme=white] body:not(.callfx):not(.mxlive),html:root:root:root:root[data-theme=light] body:not(.callfx):not(.mxlive){background:#fffcf5!important}
-html[data-theme=white] .orb,html[data-theme=light] .orb{display:none!important}
+<style id="flat32">
+/* v32 FLAT — সব জায়গায় সাদা (#fff) ব্যাকগ্রাউন্ড, কার্ড/শ্যাডো/রাউন্ড নেই, মাঝে পাতলা লাইন ও ফাঁক */
+html:root:root:root,html:root:root:root body{background:#fff!important;background-color:#fff!important;background-image:none!important}
+html:root:root:root body .orb{display:none!important}
+html:root:root:root body .screen,html:root:root:root body .page,html:root:root:root body #feedBox,html:root:root:root body #inboxBox,html:root:root:root body #peopleBox,html:root:root:root body #profBox,html:root:root:root body #setBox,html:root:root:root body #home,html:root:root:root body #chat,html:root:root:root body #search{background:#fff!important;background-image:none!important}
+html:root:root:root body #appbar,html:root:root:root body header#appbar{background:#fff!important;box-shadow:none!important;border-bottom:1px solid #eceef2!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html:root:root:root body #nav{background:#fff!important;border-radius:0!important;box-shadow:none!important;border:0!important;border-top:1px solid #eceef2!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;max-width:none!important;margin:0!important}
+html:root:root:root body #nav button,html:root:root:root body #nav button.on,html:root:root:root body #nav button.act{box-shadow:none!important;border-radius:0!important;background:transparent!important}
+/* Flat blocks: কার্ড, পোস্ট, লিস্ট আইটেম, প্রোফাইল কার্ড, হাইলাইট, স্টোরি বার */
+html:root:root:root body #feedBox .card,html:root:root:root body #feedBox .post,html:root:root:root body #inboxBox .li,html:root:root:root body #peopleBox .li,html:root:root:root body #profBox .post,html:root:root:root body #profBox .pcard,html:root:root:root body #profBox .card,html:root:root:root body #setBox .card,html:root:root:root body .v11hl,html:root:root:root body #feedBox .stories{background:#fff!important;background-image:none!important;border-radius:0!important;box-shadow:none!important;border:0!important;border-bottom:1px solid #e6e8ee!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* ব্লকগুলোর মাঝে পাতলা ফাঁক */
+html:root:root:root body #feedBox .card,html:root:root:root body #feedBox .post,html:root:root:root body #profBox .post,html:root:root:root body #profBox .card,html:root:root:root body #setBox .card,html:root:root:root body .v11hl,html:root:root:root body #feedBox .stories,html:root:root:root body #profBox .pcard{margin:0 0 8px!important}
+html:root:root:root body #inboxBox .li,html:root:root:root body #peopleBox .li{margin:0!important}
+/* Share Something বারের নিচে ফাঁক + লাইন */
+html:root:root:root body #feedBox .card{margin:0 0 8px!important;border-bottom:1px solid #e6e8ee!important}
+/* প্রোফাইলে হাইলাইটের নিচে ফাঁক + লাইন */
+html:root:root:root body .v11hl{margin:0 0 8px!important;padding-bottom:10px!important;border-bottom:1px solid #e6e8ee!important}
+/* সার্চ বক্স, ইনপুট ও শিট সাদা */
+html:root:root:root body .sheet,html:root:root:root body #sheet,html:root:root:root body .modal{background:#fff!important}
+/* মেম্বার ও মেসেজ: সার্চ বারের নিচে হালকা ফাঁক + পাতলা লাইন */
+html:root:root:root body #peopleBox .sbar,html:root:root:root body #inboxBox .sbar{box-shadow:none!important;border-radius:12px!important;margin-bottom:10px!important}
+html:root:root:root body #peopleBox .ttl,html:root:root:root body #inboxBox .ttl{background:#fff!important}
+html:root:root:root body #peopleBox #pl,html:root:root:root body #inboxBox #il{border-top:1px solid #e6e8ee!important;margin-top:8px!important}
+html:root:root:root body #peopleBox small#pcnt,html:root:root:root body #inboxBox>small{display:block;padding-bottom:6px}
+/* প্রোফাইল কভার ফ্ল্যাট */
+html:root:root:root body #profBox .cvr{border-radius:0!important;box-shadow:none!important}
+/* বাটন/ইনপুটের শ্যাডো ও গ্লো বাদ (ফ্ল্যাট) */
+html:root:root:root body #feedBox button,html:root:root:root body #peopleBox button,html:root:root:root body #inboxBox button,html:root:root:root body #profBox button,html:root:root:root body #setBox button,html:root:root:root body .sbar,html:root:root:root body .sbar input,html:root:root:root body #nav button{box-shadow:none!important;text-shadow:none!important}
 </style>
-<script id="mvflatjs">(function(){
-const K="mv_cardsty",cards=()=>{try{return localStorage.getItem(K)==="1"}catch(e){return false}};
-const apply=()=>document.body.classList.toggle("cardsty",cards());apply();
-const bn=()=>{try{return S.lang==="bn"}catch(e){return true}};
-function inject(){const b=document.getElementById("setBox");if(!b||b.querySelector("#mvcs"))return;
- const cs=b.querySelectorAll(":scope>.card");if(!cs.length)return;
- const d=document.createElement("div");d.className="card";d.id="mvcs";
- const paint=()=>{d.innerHTML=`<div class="srow"><div><b>${bn()?"Flat স্টাইল":"Flat style"}</b><small>${bn()?"মেসেজ, মেম্বার ও ফিড পোস্ট · অফ করলে কার্ড, ছায়া ও গোল কোণা আগের মতো":"Messages, Members & Feed posts · Off = cards, shadow & rounded corners as before"}</small></div><span class="sw ${cards()?"":"on"}"><i></i></span></div>`};
- paint();d.addEventListener("click",e=>{if(!e.target.closest(".srow"))return;try{localStorage.setItem(K,cards()?"0":"1")}catch(x){}apply();paint()});
- cs[cs.length-1].after(d)}
-const sb=document.getElementById("setBox");if(sb){new MutationObserver(inject).observe(sb,{childList:true});inject()}
-})();</script>
 </body>
 </html>
