@@ -5132,40 +5132,27 @@ window.spPick=function(){pickFile("image/*",f=>crop(f,d=>{window.__SP=d;try{spAv
 })();
 </script>
 <style id="mvflat">
-/* ===== List style: Flat (default) / Classic — body classes fl-set fl-msg fl-mem fl-feed ===== */
-html body.fl-msg #inbox .li,html body.fl-mem #people .li,html body.fl-mem #sh .li,html body.fl-set #set .li,html body.fl-set .inl .li{
- box-shadow:none!important;backdrop-filter:none!important;border:0!important;border-bottom:1px solid var(--bd,rgba(128,128,128,.22))!important;border-radius:0!important;margin:0!important;padding:10px 2px!important}
-html body.fl-msg #inbox .li:not(.csel):not(.v10s),html body.fl-mem #people .li:not(.csel):not(.v10s),html body.fl-mem #sh .li,html body.fl-set #set .li,html body.fl-set .inl .li{background:transparent!important}
-html body.fl-feed #feed .post,html body.fl-feed #prof .post,html body.fl-feed #feed .card,html body.fl-feed #feedBox>.card{
- background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;border:0!important;border-bottom:1px solid var(--bd,rgba(128,128,128,.22))!important;border-radius:0!important;margin:0!important;padding:12px 0!important}
-html body.fl-feed #feed .post>img,html body.fl-feed #feed .post>video,html body.fl-feed #feed .post img:not(.bdi),html body.fl-feed #feed .post video,html body.fl-feed #prof .post img:not(.bdi),html body.fl-feed #prof .post video{border-radius:0!important}
-html body.fl-feed #feed .post .ph .av img:not(.bdi),html body.fl-feed #prof .post .ph .av img:not(.bdi){border-radius:50%!important}
-html body.fl-set #set .card{background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;border:0!important;border-bottom:1px solid var(--bd,rgba(128,128,128,.22))!important;border-radius:0!important;margin:0!important;padding:10px 2px!important}
-html body.fl-set #set .srow{border-radius:0!important}
-#mvls .srow{padding:9px 0}
+/* default: flat (Messages, Members, Feed posts). body.cardsty = card/shadow/rounded style */
+html body:not(.cardsty) #inbox .li,html body:not(.cardsty) #people .li{background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;border:0!important;border-bottom:1px solid var(--bd,rgba(128,128,128,.22))!important;border-radius:0!important;margin:0 0 4px!important;padding:10px 2px!important}
+html body:not(.cardsty) #inbox .li.csel,html body:not(.cardsty) #inbox .li.v10s,html body:not(.cardsty) #people .li.csel,html body:not(.cardsty) #people .li.v10s{background:rgba(47,123,255,.12)!important}
+html body:not(.cardsty) #feed .post{background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;border:0!important;border-bottom:1px solid var(--bd,rgba(128,128,128,.22))!important;border-radius:0!important;margin:0 0 4px!important;padding:12px 0!important}
+html body:not(.cardsty) #feed .post img:not(.bdi),html body:not(.cardsty) #feed .post video{border-radius:0!important}
+html body:not(.cardsty) #feed .post .ph .av img:not(.bdi){border-radius:50%!important}
+/* White / light theme: plain white-cream background, no pink */
+html:root:root:root:root[data-theme=white] body:not(.callfx):not(.mxlive),html:root:root:root:root[data-theme=light] body:not(.callfx):not(.mxlive){background:#fffcf5!important}
+html[data-theme=white] .orb,html[data-theme=light] .orb{display:none!important}
 </style>
 <script id="mvflatjs">(function(){
-const KEYS={set:"fl-set",msg:"fl-msg",mem:"fl-mem",feed:"fl-feed"},ST="mv_flat_";
-const get=k=>{try{return localStorage.getItem(ST+k)!=="0"}catch(e){return true}};
-const put=(k,v)=>{try{localStorage.setItem(ST+k,v?"1":"0")}catch(e){}};
-const apply=()=>{for(const k in KEYS)document.body.classList.toggle(KEYS[k],get(k))};
-apply();document.addEventListener("DOMContentLoaded",apply);
+const K="mv_cardsty",get=()=>{try{return localStorage.getItem(K)==="1"}catch(e){return false}};
+const apply=()=>document.body.classList.toggle("cardsty",get());apply();
 const bn=()=>{try{return S.lang==="bn"}catch(e){return true}};
-const LB={all:["সব একসাথে","All at once"],set:["সেটিংস লিস্ট","Settings list"],msg:["মেসেজ (মেসেঞ্জার) লিস্ট","Messages list"],mem:["মেম্বার লিস্ট","Members list"],feed:["ফিড পোস্ট (ফটো/ভিডিও)","Feed posts (photo/video)"]};
-const row=(k,on)=>`<div class="srow" data-fl="${k}"><div><b>${LB[k][bn()?0:1]}</b></div><span class="sw ${on?"on":""}"><i></i></span></div>`;
-function inject(){
- const b=document.getElementById("setBox");if(!b||b.querySelector("#mvls"))return;
+function inject(){const b=document.getElementById("setBox");if(!b||b.querySelector("#mvcs"))return;
  const cs=b.querySelectorAll(":scope>.card");if(!cs.length)return;
- const d=document.createElement("div");d.className="card";d.id="mvls";
- const paint=()=>{const all=Object.keys(KEYS).every(get);
-  d.innerHTML=`<h3>📋 ${bn()?"লিস্ট স্টাইল":"List style"}</h3><small>${bn()?"চালু = Flat (ডিফল্ট) · বন্ধ = আগের Classic স্টাইল":"On = Flat (default) · Off = previous Classic style"}</small>`+row("all",all)+Object.keys(KEYS).map(k=>row(k,get(k))).join("")};
- paint();
- d.addEventListener("click",e=>{const r=e.target.closest(".srow[data-fl]");if(!r)return;const k=r.dataset.fl;
-  if(k==="all"){const to=!Object.keys(KEYS).every(get);Object.keys(KEYS).forEach(x=>put(x,to))}else put(k,!get(k));
-  apply();paint()});
- (cs[1]||cs[0]).after(d)}
-const sb=document.getElementById("setBox");
-if(sb){new MutationObserver(inject).observe(sb,{childList:true});inject()}
+ const d=document.createElement("div");d.className="card";d.id="mvcs";
+ const paint=()=>{d.innerHTML=`<div class="srow"><div><b>${bn()?"কার্ড, ছায়া ও গোল কোণা":"Cards, shadow & rounded corners"}</b><small>${bn()?"মেসেজ, মেম্বার ও ফিড পোস্ট · বন্ধ = Flat (ডিফল্ট)":"Messages, Members & Feed posts · Off = Flat (default)"}</small></div><span class="sw ${get()?"on":""}"><i></i></span></div>`};
+ paint();d.addEventListener("click",e=>{if(!e.target.closest(".srow"))return;try{localStorage.setItem(K,get()?"0":"1")}catch(x){}apply();paint()});
+ cs[cs.length-1].after(d)}
+const sb=document.getElementById("setBox");if(sb){new MutationObserver(inject).observe(sb,{childList:true});inject()}
 })();</script>
 </body>
 </html>
