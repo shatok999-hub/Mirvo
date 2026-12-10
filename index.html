@@ -7197,18 +7197,19 @@ function bar(){const h=document.getElementById("appbar");if(!h)return;let s=docu
  let x="";try{if(document.body.dataset.scr==="prof"){const u=DB.users[PID];if(u&&u.id)x="@"+u.id}}catch(e){}if(s.textContent!==x)s.textContent=x}
 /* three dots on own cover */
 const DOTS='<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
-function dots(){try{if(document.body.dataset.scr!=="prof"||PID!=="me")return;const c=document.querySelector("#profBox .cvr");if(!c||c.querySelector(".v44dots"))return;const b=document.createElement("button");b.className="v44dots";b.setAttribute("aria-label","Menu");b.innerHTML=DOTS;b.onclick=e=>{e.stopPropagation();menu()};c.appendChild(b)}catch(e){}}
+function dots(){try{if(document.body.dataset.scr!=="prof"||PID!=="me")return;const c=document.querySelector("#profBox .cvr");if(!c||c.querySelector(".v44dots"))return;const b=document.createElement("button");b.className="v44dots";b.setAttribute("aria-label","Menu");b.innerHTML=DOTS;b.onclick=e=>{e.stopPropagation();menu(b)};c.appendChild(b)}catch(e){}}
 function copy(t){return navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):new Promise((ok,no)=>{try{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;left:-9999px";document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();ok()}catch(e){no(e)}})}
-function menu(){sheet(`<h3>${T("প্রোফাইল","Profile")}</h3>
-<button class="btn alt" id="v44c">🔗 ${T("প্রোফাইল লিংক কপি","Copy profile link")}</button>
-<button class="btn alt" id="v44s">📤 ${T("প্রোফাইল লিংক শেয়ার","Share profile link")}</button>
-<button class="btn alt" id="v44q">▦ ${T("আমার QR কোড","My QR code")}</button>
-<button class="btn alt" id="v44sc">📷 ${T("QR স্ক্যান করুন","Scan QR")}</button>`);
- const $=id=>document.getElementById(id);
- $("v44c").onclick=()=>copy(linkOf()).then(()=>{closeSheet();tst(T("লিংক কপি হয়েছে","Link copied"))},()=>tst(T("কপি করা যায়নি","Copy failed")));
- $("v44s").onclick=()=>share();
- $("v44q").onclick=()=>qrSheet();
- $("v44sc").onclick=()=>{closeSheet();scan()}}
+function closePop(){const p=document.getElementById("v44pop");if(p)p.remove();document.removeEventListener("pointerdown",outside,true)}
+function outside(e){const p=document.getElementById("v44pop");if(p&&!p.contains(e.target)&&!(e.target.closest&&e.target.closest(".v44dots")))closePop()}
+function menu(btn){if(document.getElementById("v44pop")){closePop();return}
+ const p=document.createElement("div");p.id="v44pop";
+ p.innerHTML=`<button data-k="c"><span>🔗</span>${T("প্রোফাইল লিংক কপি","Copy profile link")}</button><button data-k="s"><span>📤</span>${T("প্রোফাইল লিংক শেয়ার","Share profile link")}</button><button data-k="q"><span>▦</span>${T("আমার QR কোড","My QR code")}</button><button data-k="sc"><span>📷</span>${T("QR স্ক্যান করুন","Scan QR")}</button>`;
+ document.body.appendChild(p);
+ const r=(btn||document.querySelector(".v44dots")).getBoundingClientRect();p.style.top=(r.bottom+8)+"px";p.style.right=Math.max(8,innerWidth-r.right)+"px";
+ p.onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;closePop();
+  if(k==="c")copy(linkOf()).then(()=>tst(T("লিংক কপি হয়েছে","Link copied")),()=>tst(T("কপি করা যায়নি","Copy failed")));
+  else if(k==="s")share();else if(k==="q")qrSheet();else scan()};
+ setTimeout(()=>document.addEventListener("pointerdown",outside,true),0)}
 function share(){const u=myU(),l=linkOf();if(navigator.share)navigator.share({title:"Mirvo",text:u.n||"Mirvo",url:l}).catch(()=>{});else copy(l).then(()=>tst(T("লিংক কপি হয়েছে","Link copied")))}
 /* QR image with profile photo */
 function drawQR(cv,link,u){return new Promise(res=>{const q=mvQRLib(link),n=q.getModuleCount(),pad=28,cell=Math.max(4,Math.floor(720/(n+2))),w=cell*n+pad*2,H=w+84;cv.width=w;cv.height=H;const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,H);x.fillStyle="#111";
@@ -7218,7 +7219,7 @@ function drawQR(cv,link,u){return new Promise(res=>{const q=mvQRLib(link),n=q.ge
  const base=()=>{x.fillStyle="#fff";x.beginPath();x.arc(cx,cy,L/2+7,0,7);x.fill()};
  const emoji=()=>{base();x.font=Math.round(L*.8)+"px system-ui,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillStyle="#111";x.fillText(u.a||"🙂",cx,cy+2);x.textBaseline="alphabetic";end()};
  if(u.ph){const im=new Image();im.crossOrigin="anonymous";im.onload=()=>{base();x.save();x.beginPath();x.arc(cx,cy,L/2,0,7);x.clip();const k=Math.max(L/im.width,L/im.height),dw=im.width*k,dh=im.height*k;x.drawImage(im,cx-dw/2,cy-dh/2,dw,dh);x.restore();end()};im.onerror=emoji;im.src=u.ph}else emoji()})}
-function qrSheet(){const u=myU();sheet(`<h3>${T("আমার QR কোড","My QR code")}</h3><div class="v44q"><canvas id="v44cv"></canvas><small>${T("কেউ স্ক্যান করলে আপনার প্রোফাইল খুলবে","Scanning opens your profile")}</small><button class="btn" id="v44sv">💾 ${T("QR সেভ করুন","Save QR")}</button><button class="btn alt" id="v44sh">📤 ${T("শেয়ার","Share")}</button></div>`);
+function qrSheet(){const u=myU();const o=document.createElement("div");o.id="v44qr";o.innerHTML=`<div class="bx"><button class="cl">✕</button><h3>${T("আমার QR কোড","My QR code")}</h3><div class="v44q"><canvas id="v44cv"></canvas><small>${T("কেউ স্ক্যান করলে আপনার প্রোফাইল খুলবে","Scanning opens your profile")}</small><button class="btn" id="v44sv">💾 ${T("QR সেভ করুন","Save QR")}</button><button class="btn alt" id="v44sh">📤 ${T("শেয়ার","Share")}</button></div></div>`;document.body.appendChild(o);o.onclick=e=>{if(e.target===o||e.target.classList.contains("cl"))o.remove()};
  const cv=document.getElementById("v44cv");drawQR(cv,linkOf(),u).then(()=>{
  const name="mirvo-qr-"+(u.id||"me")+".png";
  document.getElementById("v44sv").onclick=()=>{try{cv.toBlob(b=>{if(!b)return tst(T("সেভ করা যায়নি","Could not save"));const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);tst(T("QR সেভ হয়েছে","QR saved"))},"image/png")}catch(e){tst(T("সেভ করা যায়নি","Could not save"))}};
@@ -7271,14 +7272,40 @@ const RE=/^\s*[●○◯]?\s*(অনলাইন|অফলাইন|Online|Offli
 const LS=/^\s*○\s*((?:শেষ দেখা|Last seen)[\s\S]*)$/;
 function norm(){document.querySelectorAll("small,.vur span,.onl").forEach(el=>{if(el.children.length||el.closest(".mvst"))return;const tx=el.textContent;if(!tx||tx.length>80)return;let m=RE.exec(tx);if(m){el.innerHTML=mvSt(/^(অনলাইন|Online)$/.test(m[1]),m[2]||"");el.classList.remove("onl");return}m=LS.exec(tx);if(m){el.innerHTML=mvSt(0,m[1]);el.classList.remove("onl")}})}
 const ICO='<svg viewBox="0 0 24 24" width="13" height="13"><path fill="currentColor" d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg>';
+const MIC='<svg viewBox="0 0 24 24" width="13" height="13"><path fill="currentColor" d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 0 0-7 0v6A3.5 3.5 0 0 0 12 15zm6-3.5a6 6 0 0 1-12 0H4.5a7.5 7.5 0 0 0 6.75 7.46V22h1.5v-3.04A7.5 7.5 0 0 0 19.5 11.5z"/></svg>';
+const CAM='<svg viewBox="0 0 24 24" width="13" height="13"><path fill="currentColor" d="M9 4 7.2 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.2L15 4zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z"/></svg>';
 function inbox(){document.querySelectorAll("#il .li").forEach(r=>{const m=/openChat\('([^']+)'/.exec(r.getAttribute("onclick")||"");if(!m)return;const id=m[1];let u,ms;try{u=DB.users[id];ms=DB.chats[id]||[]}catch(e){return}if(!u)return;const l=ms.filter(x=>x&&!x.h).slice(-1)[0];const key=(u.on?1:0)+"|"+(l?l.ts+"|"+(l.t||"")+(l.x?"x":""):"-");if(r.dataset.v45===key&&r.querySelector(".mvstl"))return;
  const sm=r.querySelectorAll("div>small:not(.uid)"),last=sm[sm.length-1];if(!last)return;if(/^\s*🔒/.test(last.textContent)){r.dataset.v45=key;return}
  sm.forEach((x,i)=>{if(i<sm.length-1&&!x.classList.contains("mvmsg")&&!x.classList.contains("mvmsg2")&&!x.classList.contains("mvstl"))x.remove()});
  let h='<small class="mvstl">'+mvSt(u.on)+'</small>';
- if(l){const inc=l.f!=="me"&&!l.x,tx=l.t||(l.x?T("মেসেজ ডিলিট করা হয়েছে","Message deleted"):l.a?"🎤 "+T("ভয়েস মেসেজ","Voice message"):"📷 "+T("ছবি/ভিডিও","Photo/Video"));h+=inc?'<small class="mvmsg">'+ICO+'<span>'+E(tx)+'</span></small>':'<small class="mvmsg2">'+E(tx)+'</small>'}
+ if(l){const tx=l.t||(l.x?T("মেসেজ ডিলিট করা হয়েছে","Message deleted"):l.a?T("ভয়েস মেসেজ","Voice message"):T("ছবি/ভিডিও","Photo/Video"));const ic=l.a&&!l.t?MIC:(!l.t&&!l.x?CAM:ICO);h+='<small class="mvmsg">'+ic+'<span>'+E(tx)+'</span></small>'}
  last.outerHTML=h;r.dataset.v45=key})}
 const _f=window.fillI;if(typeof _f==="function")window.fillI=function(){const r=_f.apply(this,arguments);try{inbox();norm()}catch(e){}return r};
 setInterval(()=>{try{inbox();norm()}catch(e){}},400);
 })();</script>
+<style id="v46css">
+#v44pop{position:fixed;z-index:100000;min-width:210px;padding:6px;border-radius:16px;background:#fff;color:#111827;border:1px solid #e4e6eb;box-shadow:0 10px 30px rgba(0,0,0,.25);transform-origin:top right;animation:v46in .16s ease-out both}
+#v44pop::before{content:"";position:absolute;top:-6px;right:14px;width:12px;height:12px;background:#fff;border-left:1px solid #e4e6eb;border-top:1px solid #e4e6eb;transform:rotate(45deg)}
+#v44pop button{position:relative;display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border:0;border-radius:11px;background:none;color:#111827;font:700 14.5px system-ui;text-align:left;cursor:pointer}
+#v44pop button:active{background:#eef0f4}
+#v44pop button span{width:22px;text-align:center}
+html[data-theme=night] #v44pop{background:#1b1b20;color:#f5f5f7;border-color:#303036}
+html[data-theme=night] #v44pop::before{background:#1b1b20;border-color:#303036}
+html[data-theme=night] #v44pop button{color:#f5f5f7}
+html[data-theme=night] #v44pop button:active{background:#2a2a30}
+@keyframes v46in{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+#v44qr{position:fixed;inset:0;z-index:100005;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px}
+#v44qr .bx{position:relative;width:min(340px,100%);max-height:92vh;overflow:auto;background:#fff;color:#111827;border-radius:22px;padding:18px 16px;box-shadow:0 16px 40px rgba(0,0,0,.35);animation:v46in .18s ease-out both}
+html[data-theme=night] #v44qr .bx{background:#1b1b20;color:#f5f5f7}
+#v44qr h3{margin:0 0 10px;text-align:center;font-size:17px}
+#v44qr .cl{position:absolute;top:10px;right:12px;border:0;background:#eef0f4;color:#111;width:30px;height:30px;border-radius:50%;font-size:14px}
+#v44qr .btn{width:100%}
+html body small.mvmsg,html body small.mvmsg2{display:flex!important;align-items:center;gap:5px;color:#2563eb!important;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html[data-theme=night] body small.mvmsg,html[data-theme=night] body small.mvmsg2{color:#60a5fa!important}
+html:root body #profBox .v30ab,html:root body #profBox .mvab{all:unset;box-sizing:border-box;display:flex!important;align-items:center;justify-content:center;gap:8px;width:100%;height:42px;margin:10px 0 6px!important;border-radius:99px;color:#fff!important;background:linear-gradient(135deg,#7c4dff 0%,#2f7bff 55%,#00b8d9 100%)!important;border:0!important;box-shadow:0 6px 16px rgba(76,110,255,.38),inset 0 1px 0 rgba(255,255,255,.35);font:800 14.5px/1 system-ui;letter-spacing:.2px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s,box-shadow .12s}
+html:root body #profBox .v30ab:active,html:root body #profBox .mvab:active{transform:scale(.97);box-shadow:0 3px 9px rgba(76,110,255,.35)}
+html:root body #profBox .v30ab span{color:#fff!important}
+html:root body #profBox .v30ab svg{width:18px;height:18px;stroke:#fff;color:#fff}
+</style>
 </body>
 </html>
