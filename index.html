@@ -4633,8 +4633,8 @@ document.addEventListener("input",e=>{if(!uid||!e.target||e.target.id!=="mi"||!P
 function paintHdr(){try{if(PG!=="chat"||!CHAT)return;const s=document.querySelector("#chatBox > .row > div > small:last-child");if(!s)return;
  const u=DB.users[CHAT]||{};const typ=P().typing&&typAt[CHAT]&&Date.now()-typAt[CHAT]<4500;
  if(typ){s.className="onl";s.textContent="✍️ "+T("টাইপ করছে…","typing…")}
- else if(u.on){s.className="onl";s.textContent="● "+T("অনলাইন","Online")}
- else{s.className="";s.textContent=u.ls?"○ "+T("শেষ দেখা: ","Last seen: ")+ago(u.ls):"○ "+T("অফলাইন","Offline")}}catch(e){}}
+ else if(u.on){s.className="";if(window.mvSt)s.innerHTML=mvSt(1);else s.textContent="● "+T("অনলাইন","Online")}
+ else{s.className="";if(window.mvSt)s.innerHTML=mvSt(0,u.ls?T("শেষ দেখা: ","Last seen: ")+ago(u.ls):"");else s.textContent=u.ls?"○ "+T("শেষ দেখা: ","Last seen: ")+ago(u.ls):"○ "+T("অফলাইন","Offline")}}catch(e){}}
 function listenPresence(){
  stops.push(R.onValue(R.ref(rtdb,"status"),s=>{const v=s.val()||{};window.__on={};window.__ls={};
   Object.keys(v).forEach(k=>{window.__on[k]=v[k].on?1:0;window.__ls[k]=(v[k].ls&&typeof v[k].t==="number")?v[k].t:0;
@@ -7242,6 +7242,43 @@ function scan(){if(document.getElementById("v44scan"))return;
 (function(){if(!/[#&]u=/.test(location.hash))return;const m=/[#&]u=([^&]+)/.exec(location.hash);let id=m[1];try{id=decodeURIComponent(id)}catch(e){}let n=0;const iv=setInterval(()=>{n++;let ok=false;try{if(!document.getElementById("login")||getComputedStyle(document.getElementById("login")).display==="none")ok=goUser(id,true)}catch(e){}
  if(ok||n>60){clearInterval(iv);try{history.replaceState(history.state,"",location.pathname+location.search)}catch(e){}}},800)})();
 setInterval(()=>{bar();dots()},400);
+})();</script>
+<style id="v45css">/* ===== v45: green online / red offline everywhere + green incoming message ===== */
+.mvst{display:inline-flex;align-items:center;gap:5px;font-weight:800;font-style:normal;white-space:nowrap}
+.mvst i{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block;flex:none;box-shadow:0 0 0 2px rgba(0,0,0,.04)}
+html body .mvst.on,html body small .mvst.on,html body .onl .mvst.on{color:#16a34a!important}
+html body .mvst.off,html body small .mvst.off,html body .onl .mvst.off{color:#dc2626!important}
+html[data-theme=night] body .mvst.on,body.callfx .mvst.on{color:#4ade80!important}
+html[data-theme=night] body .mvst.off,body.callfx .mvst.off{color:#f87171!important}
+.mvst+.mvr{margin-left:6px;font-style:normal;font-weight:600;opacity:.75;color:var(--t2,#566074);white-space:nowrap}
+.mvstl{display:block!important;margin:1px 0}
+html body small.mvmsg{display:flex!important;align-items:center;gap:5px;color:#16a34a!important;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html[data-theme=night] body small.mvmsg{color:#4ade80!important}
+small.mvmsg svg{flex:none;color:inherit}
+small.mvmsg span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+html body small.mvmsg2{display:block!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+/* avatar status dot: red when offline */
+.av[data-uid]:not([data-uid="me"]):not(.o):not(.mxon)::after{content:"";position:absolute;right:-4px;bottom:-4px;width:9px;height:9px;border-radius:50%;background:#ef4444;border:2px solid #fff;box-sizing:content-box}
+html[data-theme=night] .av[data-uid]:not([data-uid="me"]):not(.o):not(.mxon)::after{border-color:#1b1b20}
+html body .av.o::after{background:#22c55e!important}
+</style>
+<script id="v45js">(function(){
+const bn=()=>{try{return S.lang==="bn"}catch(e){return true}};
+const T=(a,b)=>bn()?a:b;
+const E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+window.mvSt=function(on,rest){return '<b class="mvst '+(on?"on":"off")+'"><i></i>'+(on?T("অনলাইন","Online"):T("অফলাইন","Offline"))+'</b>'+(rest?'<em class="mvr">'+E(rest)+'</em>':"")};
+const RE=/^\s*[●○◯]?\s*(অনলাইন|অফলাইন|Online|Offline)\s*(?:$|[-–·,:(]\s*([\s\S]*)$)/;
+const LS=/^\s*○\s*((?:শেষ দেখা|Last seen)[\s\S]*)$/;
+function norm(){document.querySelectorAll("small,.vur span,.onl").forEach(el=>{if(el.children.length||el.closest(".mvst"))return;const tx=el.textContent;if(!tx||tx.length>80)return;let m=RE.exec(tx);if(m){el.innerHTML=mvSt(/^(অনলাইন|Online)$/.test(m[1]),m[2]||"");el.classList.remove("onl");return}m=LS.exec(tx);if(m){el.innerHTML=mvSt(0,m[1]);el.classList.remove("onl")}})}
+const ICO='<svg viewBox="0 0 24 24" width="13" height="13"><path fill="currentColor" d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg>';
+function inbox(){document.querySelectorAll("#il .li").forEach(r=>{const m=/openChat\('([^']+)'/.exec(r.getAttribute("onclick")||"");if(!m)return;const id=m[1];let u,ms;try{u=DB.users[id];ms=DB.chats[id]||[]}catch(e){return}if(!u)return;const l=ms.filter(x=>x&&!x.h).slice(-1)[0];const key=(u.on?1:0)+"|"+(l?l.ts+"|"+(l.t||"")+(l.x?"x":""):"-");if(r.dataset.v45===key&&r.querySelector(".mvstl"))return;
+ const sm=r.querySelectorAll("div>small:not(.uid)"),last=sm[sm.length-1];if(!last)return;if(/^\s*🔒/.test(last.textContent)){r.dataset.v45=key;return}
+ sm.forEach((x,i)=>{if(i<sm.length-1&&!x.classList.contains("mvmsg")&&!x.classList.contains("mvmsg2")&&!x.classList.contains("mvstl"))x.remove()});
+ let h='<small class="mvstl">'+mvSt(u.on)+'</small>';
+ if(l){const inc=l.f!=="me"&&!l.x,tx=l.t||(l.x?T("মেসেজ ডিলিট করা হয়েছে","Message deleted"):l.a?"🎤 "+T("ভয়েস মেসেজ","Voice message"):"📷 "+T("ছবি/ভিডিও","Photo/Video"));h+=inc?'<small class="mvmsg">'+ICO+'<span>'+E(tx)+'</span></small>':'<small class="mvmsg2">'+E(tx)+'</small>'}
+ last.outerHTML=h;r.dataset.v45=key})}
+const _f=window.fillI;if(typeof _f==="function")window.fillI=function(){const r=_f.apply(this,arguments);try{inbox();norm()}catch(e){}return r};
+setInterval(()=>{try{inbox();norm()}catch(e){}},400);
 })();</script>
 </body>
 </html>
