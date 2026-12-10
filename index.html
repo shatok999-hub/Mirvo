@@ -7433,5 +7433,156 @@ onAuthStateChanged(auth,u=>{
  if(!localStorage.getItem(SK))setSeen(Date.now());
  listen()});
 </script>
+<style id="v50css">
+/* 1. Posts > Photos / Videos buttons: normal size */
+.v46ch{gap:8px!important;padding:4px 14px 10px!important}
+.v46f{padding:9px 8px 8px!important;border-radius:14px!important;gap:2px!important;box-shadow:0 4px 10px rgba(80,80,200,.22)!important}
+html body #profBox .v46f svg{width:20px!important;height:20px!important}
+html body #profBox .v46f b{font-size:16px!important}
+html body #profBox .v46f small{font-size:12px!important}
+/* 2. gender symbol beside name: removed */
+.v16gi{display:none!important}
+/* 3. Other person's profile: Message / Block / Report colours */
+html:root body #profBox .pbtn{gap:9px}
+html:root body #profBox .pbtn .btn[onclick^="openChat"],html:root body #profBox .pbtn .btn[onclick^="blk"],html:root body #profBox .pbtn .btn[onclick^="rep("]{display:flex;align-items:center;justify-content:center;gap:7px;border:0!important;color:#fff!important;font-weight:800;letter-spacing:.2px;-webkit-tap-highlight-color:transparent;transition:transform .12s,box-shadow .12s}
+html:root body #profBox .pbtn .btn[onclick^="openChat"]{background:linear-gradient(135deg,#2f7bff 0%,#00b8d9 100%)!important;box-shadow:0 6px 14px rgba(47,123,255,.35)!important}
+html:root body #profBox .pbtn .btn[onclick^="blk"]{background:linear-gradient(135deg,#f43f5e 0%,#c026d3 100%)!important;box-shadow:0 6px 14px rgba(244,63,94,.33)!important}
+html:root body #profBox .pbtn .btn[onclick^="rep("]{background:linear-gradient(135deg,#f59e0b 0%,#f97316 100%)!important;box-shadow:0 6px 14px rgba(249,115,22,.33)!important}
+html:root body #profBox .pbtn .btn[onclick^="openChat"]:active,html:root body #profBox .pbtn .btn[onclick^="blk"]:active,html:root body #profBox .pbtn .btn[onclick^="rep("]:active{transform:scale(.97)}
+html:root body #profBox .pbtn .btn[onclick^="openChat"] svg,html:root body #profBox .pbtn .btn[onclick^="blk"] svg,html:root body #profBox .pbtn .btn[onclick^="rep("] svg{color:#fff!important;stroke:#fff}
+/* 4. About board */
+#v50bk{position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:18px}
+#v50ab{position:relative;width:min(330px,100%);max-height:86vh;overflow:auto;border-radius:22px;background:#fff;color:#111827;box-shadow:0 16px 44px rgba(0,0,0,.35);animation:v50in .18s ease-out both}
+html[data-theme=night] #v50ab{background:#1b1b20;color:#f5f5f7}
+@keyframes v50in{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+#v50ab .h{position:relative;padding:16px 14px 14px;text-align:center;color:#fff;background:linear-gradient(135deg,#7c4dff 0%,#2f7bff 55%,#00b8d9 100%)}
+#v50ab .h .a{width:56px;height:56px;margin:0 auto 6px;border-radius:50%;overflow:hidden;border:3px solid rgba(255,255,255,.85);display:grid;place-items:center;font-size:28px;background:rgba(255,255,255,.25)}
+#v50ab .h .a img{width:100%;height:100%;object-fit:cover}
+#v50ab .h b{display:block;font-size:17px;line-height:1.2}
+#v50ab .h small{display:block;margin-top:2px;opacity:.9;font-size:12.5px;color:#fff}
+#v50ab .x{position:absolute;top:8px;right:8px;width:28px;height:28px;border:0;border-radius:50%;background:rgba(255,255,255,.25);color:#fff;font-size:14px;line-height:1}
+#v50ab .l{padding:10px 10px 12px;display:grid;gap:7px}
+#v50ab .r{display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:14px;background:rgba(var(--c),.12)}
+#v50ab .r i{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,rgba(var(--c),1),rgba(var(--c2),1));box-shadow:0 3px 8px rgba(var(--c),.35)}
+#v50ab .r i svg{width:18px;height:18px}
+#v50ab .r div{min-width:0}
+#v50ab .r small{display:block;font-size:11px;opacity:.7;line-height:1.1}
+#v50ab .r b{display:block;font-size:14px;line-height:1.25;word-break:break-word}
+#v50ab .lk{padding:26px 14px;text-align:center;opacity:.8;font-weight:700}
+</style>
+<script id="v50js">(function(){
+const bn=()=>{try{return S.lang==="bn"}catch(e){return true}};
+const T=(a,b)=>bn()?a:b;
+const E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const svg=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
+const IC={
+ id:svg('<circle cx="12" cy="12" r="4"/><path d="M16 12v1.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-3.5 7.1"/>'),
+ tag:svg('<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.3"/>'),
+ school:svg('<path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M9 21v-6h6v6M12 9.5v.01"/>'),
+ college:svg('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5M22 9v6"/>'),
+ work:svg('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>'),
+ home:svg('<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10M10 20v-6h4v6"/>'),
+ cake:svg('<path d="M4 20h16v-7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2z"/><path d="M4 16c2 1.5 3.5 1.5 4 0 .5 1.5 3.500 1.5 4 0 .5 1.5 3.500 1.5 4 0M12 11V8M12 5.500v.01"/>'),
+ cal:svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>')
+};
+function rows(id){
+ const u=DB.users[id]||{},a=u.ab||{};
+ let j="";if(u.j){try{j=new Date(u.j).toLocaleDateString(bn()?"bn-BD":"en-GB",{day:"numeric",month:"long",year:"numeric"})}catch(e){j=new Date(u.j).toLocaleDateString()}}
+ return [
+  ["id",T("ইউজার আইডি","User ID"),u.id?"@"+u.id:"","124,58,237","79,70,229"],
+  ["tag",T("ছোট নাম","Short name"),a.sn,"217,70,239","168,85,247"],
+  ["school",T("স্কুল","School"),a.sc,"37,99,235","14,165,233"],
+  ["college",T("কলেজ","College"),a.cl,"13,148,136","16,185,129"],
+  ["work",T("কাজ","Work"),a.wk,"234,88,12","245,158,11"],
+  ["home",T("বাড়ি","Home"),a.ht,"225,29,72","244,63,94"],
+  ["cake",T("বয়স","Age"),a.ag,"219,39,119","244,114,182"],
+  ["cal",T("যোগ দিয়েছে","Joined"),j,"79,70,229","99,102,241"]
+ ].filter(r=>r[2]);
+}
+window.v50Close=function(){const e=document.getElementById("v50bk");if(e)e.remove()};
+window.mvAbout=function(id){
+ const u=DB.users[id];if(!u)return;
+ v50Close();
+ const locked=id!=="me"&&((u.p16||{}).lock);
+ let av=u.ph?'<img src="'+E(u.ph)+'" alt="">':E(u.a||"🙂");
+ const body=locked?'<div class="lk">🔒 '+T("এই প্রোফাইল লক করা","This profile is locked")+'</div>'
+  :'<div class="l">'+rows(id).map(r=>'<div class="r" style="--c:'+r[3]+';--c2:'+r[4]+'"><i>'+IC[r[0]]+'</i><div><small>'+E(r[1])+'</small><b>'+E(r[2])+'</b></div></div>').join("")+'</div>';
+ const o=document.createElement("div");o.id="v50bk";
+ o.innerHTML='<div id="v50ab"><div class="h"><button type="button" class="x" onclick="v50Close()">✕</button><div class="a">'+av+'</div><b>'+E(u.n||"")+'</b><small>'+T("সম্পর্কে","About")+'</small></div>'+body+'</div>';
+ o.addEventListener("click",e=>{if(e.target===o)v50Close()});
+ document.body.appendChild(o);
+};
+})();</script>
+<style id="v51css">
+/* top long card bar (Home / Feed / People / Inbox only) */
+#v51bar{position:fixed;top:calc(6px + env(safe-area-inset-top,0px));left:10px;right:10px;height:40px;z-index:40;display:none;align-items:center;border-radius:14px;background:var(--cd,#fff);border:1px solid rgba(124,92,255,.32);box-shadow:0 2px 10px rgba(80,60,200,.10);overflow:hidden}
+html body[data-scr=home]:not(.callfx):not(.mxsheet) #v51bar,html body[data-scr=feed]:not(.callfx):not(.mxsheet) #v51bar,html body[data-scr=people]:not(.callfx):not(.mxsheet) #v51bar,html body[data-scr=inbox]:not(.callfx):not(.mxsheet) #v51bar{display:flex}
+#v51bar .v5s{display:flex;align-items:center;justify-content:center;height:100%;border:0;background:none;padding:0 9px;font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+#v51bar .v5s+.v5s{border-left:1px solid rgba(127,127,127,.26)}
+#v51bar .v5t{flex:1;min-width:0;justify-content:flex-start;gap:5px;padding:0 4px 0 9px;cursor:pointer}
+#v51bar .v5t svg{flex:none;width:15px;height:15px;color:#ff4fa0;animation:v51sp 2.8s ease-in-out infinite}
+#v51bar .v5tt{white-space:nowrap;overflow:hidden;font:800 13px/1 system-ui;letter-spacing:.2px}
+#v51bar .v5tt span{display:inline-block;color:#7c5cff;animation:v51w 3.4s ease-in-out infinite}
+@keyframes v51w{0%,45%,100%{transform:none;color:#7c5cff}12%{transform:translateY(-3px) scale(1.18);color:#ff4fa0}24%{transform:none;color:#7c5cff}}
+@keyframes v51sp{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.25) rotate(18deg)}}
+#v51bar .v5sp{width:84px;flex:none;padding:0}
+#v51bar .v5p{flex:none;padding:0 4px}
+#v51bar .v5p b{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:4px;height:27px;padding:0 8px;border-radius:99px;color:#fff;font:800 11.5px/1 system-ui;letter-spacing:.1px;white-space:nowrap;transition:transform .12s}
+#v51bar .v5p:active b{transform:scale(.93)}
+#v51bar .v5p b svg{width:14px;height:14px}
+#v51bar .v5p b::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:v51sh 5.5s ease-in-out infinite}
+#v51bar .v5lv b::after{animation-delay:2.7s}
+@keyframes v51sh{0%,70%{left:-60%}100%{left:140%}}
+#v51bar .v5rl b{background:linear-gradient(135deg,#ff3d71 0%,#ff9100 100%);box-shadow:0 3px 8px rgba(255,90,70,.35);animation:v51pu 5.5s ease-in-out infinite}
+#v51bar .v5lv b{background:linear-gradient(135deg,#e11d48 0%,#a21caf 100%);box-shadow:0 3px 8px rgba(225,29,72,.35);animation:v51pu 5.5s ease-in-out 2.7s infinite}
+@keyframes v51pu{0%,82%,100%{transform:scale(1)}88%{transform:scale(1.1)}94%{transform:scale(.97)}}
+#v51bar .v5lv i{width:7px;height:7px;border-radius:50%;background:#fff;animation:v51dot 1.2s ease-in-out infinite}
+@keyframes v51dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+/* bell + gear sit inside the bar (same screens) */
+html:root:root:root:root:root body[data-scr=home]:not(.callfx) .gear,html:root:root:root:root:root body[data-scr=feed]:not(.callfx) .gear,html:root:root:root:root:root body[data-scr=people]:not(.callfx) .gear,html:root:root:root:root:root body[data-scr=inbox]:not(.callfx) .gear,
+html:root:root:root:root:root body[data-scr=home]:not(.callfx) #bell,html:root:root:root:root:root body[data-scr=feed]:not(.callfx) #bell,html:root:root:root:root:root body[data-scr=people]:not(.callfx) #bell,html:root:root:root:root:root body[data-scr=inbox]:not(.callfx) #bell{top:calc(9px + env(safe-area-inset-top,0px))!important;width:34px!important;height:34px!important;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;z-index:42}
+html:root:root:root:root:root body[data-scr=home]:not(.callfx) .gear,html:root:root:root:root:root body[data-scr=feed]:not(.callfx) .gear,html:root:root:root:root:root body[data-scr=people]:not(.callfx) .gear,html:root:root:root:root:root body[data-scr=inbox]:not(.callfx) .gear{right:13px!important}
+html:root:root:root:root:root body[data-scr=home]:not(.callfx) #bell,html:root:root:root:root:root body[data-scr=feed]:not(.callfx) #bell,html:root:root:root:root:root body[data-scr=people]:not(.callfx) #bell,html:root:root:root:root:root body[data-scr=inbox]:not(.callfx) #bell{right:49px!important}
+/* Coming Soon popup */
+#v51pop{position:fixed;inset:0;z-index:100010;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px;animation:v51fi .15s ease-out both}
+#v51pop .v5bx{width:min(280px,100%);padding:22px 18px 18px;border-radius:22px;text-align:center;background:#fff;color:#111827;box-shadow:0 16px 44px rgba(0,0,0,.35);animation:v51in .2s ease-out both}
+html[data-theme=night] #v51pop .v5bx{background:#1b1b20;color:#f5f5f7}
+#v51pop .v5ic{width:60px;height:60px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;color:#fff;animation:v51bo 1.4s ease-in-out infinite}
+#v51pop .v5ic svg{width:30px;height:30px}
+#v51pop .v5ic.v5rl{background:linear-gradient(135deg,#ff3d71,#ff9100)}#v51pop .v5ic.v5lv{background:linear-gradient(135deg,#e11d48,#a21caf)}#v51pop .v5ic.v5cs{background:linear-gradient(135deg,#7c5cff,#ff4fa0)}
+#v51pop h3{margin:0 0 4px;font-size:16px}
+#v51pop .v5cs{display:block;font:900 24px/1.2 system-ui;background:linear-gradient(90deg,#7c5cff,#ff4fa0,#ff9100,#7c5cff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:v51gr 2.4s linear infinite}
+#v51pop small{display:block;margin-top:6px;opacity:.7;font-size:12.5px}
+@keyframes v51fi{from{opacity:0}to{opacity:1}}@keyframes v51in{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
+@keyframes v51bo{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}@keyframes v51gr{to{background-position:-200% 0}}
+@media (max-width:350px){#v51bar .v5tt{font-size:11.5px}#v51bar .v5p b{padding:0 7px;font-size:11px}}
+@media (prefers-reduced-motion:reduce){#v51bar *,#v51pop *{animation:none!important}}
+</style>
+<script id="v51js">(function(){
+const bn=()=>{try{return S.lang==="bn"}catch(e){return true}};
+const T=(a,b)=>bn()?a:b;
+const SP='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>';
+const PL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></svg>';
+const LV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></svg>';
+const bar=document.createElement("div");bar.id="v51bar";
+const word="Coming Soon";
+bar.innerHTML='<div class="v5s v5t" role="button" onclick="v51soon(\'cs\')">'+SP+'<span class="v5tt">'+[...word].map((c,i)=>c===" "?'<span style="width:5px"></span>':'<span style="animation-delay:'+(i*.12).toFixed(2)+'s">'+c+'</span>').join("")+'</span></div>'
+ +'<button type="button" class="v5s v5p v5rl" onclick="v51soon(\'rl\')"><b>'+PL+'Reels</b></button>'
+ +'<button type="button" class="v5s v5p v5lv" onclick="v51soon(\'lv\')"><b><i></i>LIVE</b></button>'
+ +'<div class="v5s v5sp"></div>';
+document.body.appendChild(bar);
+let tm=null;
+window.v51close=function(){const e=document.getElementById("v51pop");if(e)e.remove();clearTimeout(tm)};
+window.v51soon=function(k){
+ v51close();
+ const nm=k==="rl"?"Reels":k==="lv"?"Live":"Mirvo";
+ const ic=k==="rl"?PL:k==="lv"?LV:SP;
+ const o=document.createElement("div");o.id="v51pop";
+ o.innerHTML='<div class="v5bx"><div class="v5ic v5'+k+'">'+ic+'</div><h3>'+nm+'</h3><span class="v5cs">Coming Soon</span><small>'+T("খুব শীঘ্রই চালু হচ্ছে","This feature will be available soon")+'</small></div>';
+ o.addEventListener("click",v51close);
+ document.body.appendChild(o);
+ tm=setTimeout(v51close,2600);
+};
+})();</script>
 </body>
 </html>
