@@ -1076,12 +1076,15 @@ openChat=function(id){ensureMe(()=>{if(DB.blk.includes(id))return toast("আগ�
 $("chatBox").innerHTML=`<div class="row"><button class="dots" onclick="SEL=null;go('inbox')">${ic("back",24)}</button>${avH(id)}<div><b onclick="pf('${id}')">${esc(u.n)}</b>${badge(id)}<small class="uid" style="display:block">@${esc(u.id)}</small><small class="${o?"onl":""}" style="display:block">${o?"● অনলাইন":"○ অফলাইন"}</small></div><span style="margin-left:auto;display:flex;gap:2px"><button class="dots" onclick="dcall('${id}',0)" aria-label="Audio call">${ic("phone",20)}</button><button class="dots" onclick="dcall('${id}',1)" aria-label="Video call">${ic("cam",20)}</button><button class="dots" onclick="chatMenu('${id}')">⋯</button></span></div><div class="msgs" id="ms">${ms.map((m,i)=>m.h?"":msgH(m,i)).join("")||"<small>প্রথম মেসেজ পাঠান 💌</small>"}</div><div id="cbar">${SEL?selBar():inRow(o)}</div>`;
 show("chat");const e=$("ms");e.scrollTop=e.scrollHeight})};
 function attach(){pickFile("image/*,video/*",f=>{window.CF=f;window.CO=0;const u=URL.createObjectURL(f),st='style="width:100%;max-height:45vh;object-fit:contain;border-radius:12px"';sheet('<h3>Send</h3>'+(f.type.startsWith("video")?`<video src="${u}" ${st} muted></video>`:`<img src="${u}" ${st}>`)+'<div class="srow" onclick="window.CO=!window.CO;this.querySelector(\'.sw\').classList.toggle(\'on\')"><div><b>View once</b><small>Disappears after it is opened. Screen capture is blocked in the Android app.</small></div><span class="sw"><i></i></span></div><button class="btn" onclick="sendMedia()">Send</button>')})}
-async function sendMedia(){let f=window.CF;const v=f.type.startsWith("video")?1:0;let m;if(v){if(f.size>1.5e6){const z=await window.__vc(f);if(!z)return toast("ভিডিও ছোট করা যায়নি, ১.৫MB এর ছোট ভিডিও দিন");f=z}m=await new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(f)})}else m=await shrink(f);if(!m)return toast("ছবিটি পড়া যায়নি, অন্য ছবি দিন");(DB.chats[CHAT]=DB.chats[CHAT]||[]).push({f:"me",m,v,o:window.CO?1:0,ts:Date.now()});act(1);save();closeSheet();openChat(CHAT)}
-function openOnce(i){const m=(DB.chats[CHAT]||[])[i];if(!m||m.vw||!m.m)return;const d=document.createElement("div");d.id="vo";d.innerHTML=`<div class="vx">View once · closes automatically</div>${m.v?`<video src="${m.m}" autoplay playsinline disablePictureInPicture controlsList="nodownload"></video>`:`<img src="${m.m}" draggable="false">`}<button onclick="closeOnce()">Close</button>`;document.body.appendChild(d);window.VOI=i;window.VOT=setTimeout(closeOnce,m.v?30000:10000)}
+async function sendMedia(){const f=window.CF;if(!f||window.__sending)return;const v=f.type.startsWith("video")?1:0,id=CHAT,o=window.CO?1:0;let m;window.__sending=1;
+ try{if(v){if(f.size>window.__CLD_V)return toast("ভিডিও ১০০MB এর ছোট দিন");m=await window.__upMedia(f,"☁️ ভিডিও আপলোড হচ্ছে…",450e3)}else m=await shrink(f)}
+ catch(e){return toast("ভিডিও আপলোড হয়নি: "+e.message)}finally{window.__sending=0}
+ if(!m)return toast("ছবিটি পড়া যায়নি, অন্য ছবি দিন");(DB.chats[id]=DB.chats[id]||[]).push({f:"me",m,v,o,ts:Date.now()});act(1);save();if(document.querySelector('[onclick="sendMedia()"]'))closeSheet();if(PG==="chat"&&CHAT===id)openChat(id)}
+function openOnce(i){const m=(DB.chats[CHAT]||[])[i];if(!m||m.vw||!m.m)return;const d=document.createElement("div");d.id="vo";d.innerHTML=`<div class="vx">View once · closes automatically</div>${m.v?`<video src="${m.m}" autoplay playsinline disablePictureInPicture controlsList="nodownload"></video>`:`<img src="${m.m}" draggable="false">`}<button onclick="closeOnce()">Close</button>`;document.body.appendChild(d);window.VOI=i;window.VOT=setTimeout(closeOnce,m.v?60000:10000);const vd=m.v&&d.querySelector("video");if(vd){vd.onended=closeOnce;vd.onloadedmetadata=()=>{clearTimeout(window.VOT);if(isFinite(vd.duration))window.VOT=setTimeout(closeOnce,(vd.duration+20)*1000)}}}
 function closeOnce(){clearTimeout(window.VOT);const d=$("vo");if(!d)return;d.remove();const m=(DB.chats[CHAT]||[])[window.VOI];if(m){m.vw=1;delete m.m;save()}window.VOI=null;if(PG=="chat")openChat(CHAT)}
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&$("vo"))closeOnce()});window.addEventListener("blur",()=>{if($("vo"))closeOnce()});
 document.addEventListener("keyup",e=>{if(e.key=="PrintScreen"&&$("vo")){try{navigator.clipboard.writeText("")}catch(x){}closeOnce()}});document.addEventListener("contextmenu",e=>{if(e.target.closest("#vo"))e.preventDefault()});
-async function micTap(){if(RECR){RECR.stop();return}try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),ch=[],r=new MediaRecorder(st);RECR=r;r.ondataavailable=e=>ch.push(e.data);r.onstop=()=>{st.getTracks().forEach(t=>t.stop());RECR=null;const b=new Blob(ch,{type:r.mimeType});if(b.size>1.2e6)return toast("Voice message too long");const fr=new FileReader();fr.onload=()=>{(DB.chats[CHAT]=DB.chats[CHAT]||[]).push({f:"me",a:fr.result,ts:Date.now()});act(1);save();if(PG=="chat")openChat(CHAT)};fr.readAsDataURL(b)};r.start();$("mic").classList.add("rec");toast("Recording... tap the mic again to send");setTimeout(()=>{RECR&&RECR.stop()},60000)}catch(e){toast("Allow microphone access")}}
+async function micTap(){if(RECR){RECR.stop();return}const id=CHAT;try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),ch=[],r=new MediaRecorder(st);RECR=r;r.ondataavailable=e=>ch.push(e.data);r.onstop=()=>{st.getTracks().forEach(t=>t.stop());RECR=null;const b=new Blob(ch,{type:r.mimeType});if(!b.size)return;window.__upMedia(b,"☁️ ভয়েস পাঠানো হচ্ছে…",1.2e6).then(a=>{(DB.chats[id]=DB.chats[id]||[]).push({f:"me",a,ts:Date.now()});act(1);save();if(PG=="chat"&&CHAT===id)openChat(id)}).catch(e=>toast("ভয়েস আপলোড হয়নি: "+e.message))};r.start();$("mic").classList.add("rec");toast("Recording... tap the mic again to send");setTimeout(()=>{RECR&&RECR.stop()},60000)}catch(e){toast("Allow microphone access")}}
 /* wallpapers */
 const H='M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z';
 const WPS={forest:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9a0"/><stop offset=".5" stop-color="#ffb3a7"/><stop offset="1" stop-color="#a7d7ff"/></linearGradient></defs><rect width="400" height="800" fill="url(#a)"/><circle cx="200" cy="360" r="60" fill="#fff4c4"/><path d="M0 520Q100 440 200 520T400 500V800H0z" fill="#6fbf73"/><path d="M0 600Q120 520 240 610T400 580V800H0z" fill="#3f9b5a"/><path d="M0 700Q150 640 300 710T400 690V800H0z" fill="#2c7a47"/></svg>',
@@ -1477,7 +1480,7 @@ const shrinkB=f=>new Promise(r=>{const i=new Image(),u=URL.createObjectURL(f);i.
 const _pb=postBody;
 postBody=function(p,prev){if(p.m&&String(p.m).indexOf("idb:")==0)p=Object.assign({},p,{m:MC[p.m]||""});
  return _pb(p,prev).replace(/<video /g,'<video preload="metadata" loop muted data-fa="1" playsinline ')};
-const io=("IntersectionObserver" in window)?new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(S.autoplay===0){v.pause();return}
+const io=("IntersectionObserver" in window)?new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(S.autoplay===0){if(e.intersectionRatio<=.6)v.pause();return}
  if(e.isIntersecting&&e.intersectionRatio>.6)v.play().catch(()=>{});else v.pause()}),{threshold:[0,.6,1]}):null;
 new MutationObserver(()=>{io&&document.querySelectorAll("video[data-fa]:not([data-o])").forEach(v=>{v.dataset.o=1;io.observe(v)})}).observe(document.body,{childList:true,subtree:true});
 /* ---------- post ---------- */
@@ -1500,12 +1503,13 @@ pSheet=function(){window.PFU=window.PF?URL.createObjectURL(window.PF):window.PFU
 newPost=function(m){window.PF=null;window.PFU="";window.PV="all";window.PS=0;window.PFR="";window.PFX=0;window.PBD=0;window.PAR="1/1";ensureMe(()=>pSheet())};
 doPost=async function(){const t=($("pt")||{value:""}).value.trim();let f=window.PF;if(!t&&!f)return toast("কিছু লিখুন বা ফাইল দিন");
  const b=$("pshare");b&&(b.disabled=true);let m="",v=0;
- try{if(f){if(f.type.startsWith("video")){if(f.size>40e6){b&&(b.disabled=false);return toast("ভিডিও ৪০MB এর ছোট দিন")}
-   if(window.PFC&&window.PFC.f===f){const c=await window.PFC.p;if(!c){b&&(b.disabled=false);return toast("ভিডিও খুব বড়/লম্বা, ছোট বা কম সময়ের দিন")}m=c;v=1}else{m=await asData(f);if(!m)throw 0;if(m.length>650000){if(!window.__fit){b&&(b.disabled=false);return toast("ভিডিও ছোট করা যায়নি")}toast("⏳ ভিডিও ছোট করা হচ্ছে, অপেক্ষা করুন…");const r=await window.__fit(m);if(!r){b&&(b.disabled=false);return toast("ভিডিও খুব বড়/লম্বা, ছোট বা কম সময়ের দিন")}m=r}v=1}}
+ const W={PV:window.PV,PS:window.PS,PAR:window.PAR,PFR:window.PFR,PFX:window.PFX,PBD:window.PBD};
+ try{if(f){if(f.type.startsWith("video")){if(f.size>window.__CLD_V){b&&(b.disabled=false);return toast("ভিডিও ১০০MB এর ছোট দিন")}
+   m=await window.__upMedia(f,"☁️ ভিডিও আপলোড হচ্ছে…",450e3);v=1}
   else if(window.PFC&&window.PFC.f===f){const c=await window.PFC.p;if(!c){b&&(b.disabled=false);return toast("ছবি প্রস্তুত করা যায়নি, অন্য ছবি দিন")}m=c}else{const s=await shrinkB(f);if(!s&&!/^image\/(jpeg|png|webp|gif)$/.test(f.type)){b&&(b.disabled=false);return toast("এই ছবির ফরম্যাট সাপোর্ট করে না, JPG/PNG দিন")}
    m=await asData(s||f);if(!m)throw 0}}
- }catch(e){b&&(b.disabled=false);return toast("ফাইল সেভ হয়নি, আবার চেষ্টা করুন")}
- DB.posts.unshift({id:Date.now(),u:"me",t,m,v,l:[],c:[],ts:Date.now(),vis:window.PV||"all",fs:window.PS||0,ar:window.PAR,fr:window.PFR,fx:window.PFX,bd:window.PBD});
+ }catch(e){b&&(b.disabled=false);return toast(f&&f.type.startsWith("video")?"ভিডিও আপলোড হয়নি: "+e.message:"ফাইল সেভ হয়নি, আবার চেষ্টা করুন")}
+ DB.posts.unshift({id:Date.now(),u:"me",t,m,v,l:[],c:[],ts:Date.now(),vis:W.PV||"all",fs:W.PS||0,ar:W.PAR,fr:W.PFR,fx:W.PFX,bd:W.PBD});
  act(2);save();closeSheet();rFeed();chime();window.PF=null;window.PFU="";toast("পোস্ট হয়েছে ✨")};
 /* ---------- story ---------- */
 addStory=function(){window.sb=0;window.SF=null;topSheet('<div class="ph2"><button class="x" onclick="closeSheet()">✕</button><h3>স্টোরি দিন</h3><button class="btn sm" id="sshare" onclick="doStory()">শেয়ার করুন</button></div>'
@@ -3847,6 +3851,7 @@ function audPick(){const o=document.createElement("div");o.className="e-aud";con
   const cl=()=>{o.remove();audLabel()};o.querySelector(".e-x").onclick=cl;o.querySelector("#v16ad").onclick=cl};draw();
  o.onclick=e=>{const m=e.target.closest("[data-m]"),p=e.target.closest("[data-p]");if(m){ST.aud.m=m.dataset.m;draw()}else if(p){const id=p.dataset.p,a=ST.aud.ids,i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);draw()}else if(e.target===o){o.remove();audLabel()}};$("v16ed").appendChild(o)}
 async function share(){if(!ST)return;if(!ST.items.length&&!ST.media)return toast(TT("কিছু যোগ করুন — লেখা, স্টিকার বা ছবি","Add something: text, sticker or media"));
+ if(ST.file&&ST.mtype==="v"&&ST.file.size>window.__CLD_V)return toast(TT("ভিডিও ১০০MB এর ছোট দিন","Use a video under 100MB"));
  if(ST.aud.m==="sel"&&!ST.aud.ids.length)return toast(TT("কাদের দেখাবেন বাছুন","Pick who can see it"));
  const stg=$("v16stg"),W=stg.clientWidth,H=stg.clientHeight,btn=$("v16go");btn.disabled=true;
  const o={u:"me",t:(ST.items.find(i=>i.k==="t")||{}).t||"",bg:ST.bg,ts:Date.now(),l:[],c:[],ed:1,W,H,tf:ST.tf,ov:ST.items.map(i=>({...i})),aud:ST.aud,fx:ST.fx,ma:ST.ma,vov:ST.ov};
@@ -3861,8 +3866,8 @@ async function vview(){const v=$("sv8");if(!v)return;const old=$("v16lay");old&&
  if(!s.ed)return;v.setAttribute("data-v16","1");const l=document.createElement("div");l.id="v16lay";l.setAttribute("data-keep","1");const W=v.clientWidth||innerWidth,H=v.clientHeight||innerHeight,k=W/(s.W||W),kh=H/(s.H||H);
  let md="";if(s.med)md=`<img src="${s.med}">`;l.innerHTML=`<div class="e-md" style="transform:translate(${s.tf.x*k}px,${s.tf.y*kh}px) rotate(${s.tf.r}deg) scale(${s.tf.s})">${md}</div><div class="v17ov">${ovHTML(s.vov)}</div>`+s.ov.map(it=>{const sc=it.s*k;return `<div class="it" style="transform:translate(${W/2+it.x*k}px,${H/2+it.y*kh}px) translate(-50%,-50%) rotate(${it.r}deg) scale(${sc})">${itemHTML(it)}</div>`}).join("");
  const b=v.querySelector(".svbg");b?b.after(l):v.prepend(l);v17apply(l,s);v17fx(l);
- if(s.au){idbGet(s.au).then(bl=>{if(bl&&$("v16lay")===l){const a=new Audio(URL.createObjectURL(bl));a.loop=true;window.v17a=a;a.play().catch(()=>{})}}).catch(()=>{})}
- if(s.vid){try{const bl=await idbGet(s.vid);if(bl&&$("v16lay")===l){const vd=document.createElement("video");vd.src=URL.createObjectURL(bl);vd.autoplay=true;vd.loop=true;vd.playsInline=true;l.querySelector(".e-md").appendChild(vd);v17apply(l,s);vd.play().catch(()=>{vd.muted=true;vd.play().catch(()=>{})})}}catch(e){}}}
+ if(s.au){(/^https?:/.test(s.au)?Promise.resolve(s.au):idbGet(s.au).then(b=>b&&URL.createObjectURL(b))).then(src=>{if(src&&$("v16lay")===l){const a=new Audio(src);a.loop=true;window.v17a=a;a.play().catch(()=>{})}}).catch(()=>{})}
+ if(s.vid){try{const src=/^https?:/.test(s.vid)?s.vid:await idbGet(s.vid).then(b=>b&&URL.createObjectURL(b));if(src&&$("v16lay")===l){const vd=document.createElement("video");vd.src=src;vd.autoplay=true;vd.loop=true;vd.playsInline=true;l.querySelector(".e-md").appendChild(vd);v17apply(l,s);vd.play().catch(()=>{vd.muted=true;vd.play().catch(()=>{})})}}catch(e){}}}
 const _d=window.drawSt;if(typeof _d==="function"){window.drawSt=function(){const r=_d.apply(this,arguments);setTimeout(()=>{try{vview()}catch(e){}},0);return r};try{drawSt=window.drawSt}catch(e){}}
 setInterval(()=>{const a=window.v17a;if(!a)return;const v=$("sv8");if(!v||!v.isConnected||v.style.display==="none"||getComputedStyle(v).display==="none"){try{a.pause()}catch(e){}window.v17a=null}},500);
 window.v16open=openEd;
@@ -4420,6 +4425,52 @@ css();try{inject()}catch(e){}
 })();
 
 </script>
+<script id="mvcld">
+/* Cloudinary upload: chunked, with progress. Free plan limits: video/audio 100MB, image 10MB, video transform 40MB */
+(function(){
+const NAME="sus3ssca",PRESET="mirvo_unsigned",MB=1048576,CHUNK=6*MB;
+window.__CLD_V=100*MB;
+const post=(url,fd,hd,onp)=>new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open("POST",url);x.timeout=300000;
+ for(const k in hd)x.setRequestHeader(k,hd[k]);
+ x.upload.onprogress=e=>{if(e.lengthComputable)onp(e.loaded/e.total)};
+ x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(e){}
+  if(x.status>=200&&x.status<300)return ok(j);
+  const er=new Error((j.error&&j.error.message)||("cloudinary "+x.status));er.permanent=x.status>=400&&x.status<500&&x.status!==420&&x.status!==429;no(er)};
+ x.onerror=x.ontimeout=()=>no(new Error("নেটওয়ার্ক সমস্যা"));x.send(fd)});
+/* video setting (সাইজ): g=original, m=max 1280px, s=max 640px; non-web formats/codecs become H.264 MP4 */
+function playUrl(j){let u=j.secure_url;
+ if(j.resource_type!=="video"||j.is_audio||!j.width||j.bytes>40*MB)return u;
+ let q="m";try{q=localStorage.getItem("mv_mq")||"m"}catch(e){}
+ const side=q==="s"?640:q==="m"?1280:0,big=side&&Math.max(j.width,j.height)>side,c=j.video&&j.video.codec,
+  odd=!/^(mp4|webm)$/.test(j.format)||(c&&!/^(h264|vp8|vp9|av1)$/.test(c));
+ if(!big&&!odd)return u;
+ const t=(big?"c_limit,h_"+side+",w_"+side+"/q_auto"+(q==="s"?":low":"")+"/":"")+"vc_h264";
+ u=u.replace("/upload/","/upload/"+t+"/").replace(/\.[^./]+$/,".mp4");
+ fetch(u,{method:"HEAD"}).catch(()=>{});return u}
+window.__cldUp=async(b,onp)=>{
+ onp=onp||(()=>{});
+ const t=b.type||"",kind=t.startsWith("image/")?"image":/^(video|audio)\//.test(t)?"video":"auto";
+ if(b.size>(kind==="image"?10:100)*MB){const e=new Error(kind==="image"?"ছবি ১০MB এর ছোট দিন":"ভিডিও/অডিও ১০০MB এর ছোট দিন");e.permanent=true;throw e}
+ const url="https://api.cloudinary.com/v1_1/"+NAME+"/"+kind+"/upload",size=b.size,
+  uidc=Date.now().toString(36)+Math.random().toString(36).slice(2,10),step=size>CHUNK?CHUNK:Math.max(1,size);
+ let j={};
+ for(let a=0;a<size;a+=step){const end=Math.min(size,a+step);
+  for(let n=1;;n++){const fd=new FormData();fd.append("file",size>CHUNK?b.slice(a,end,t):b,"mirvo");fd.append("upload_preset",PRESET);
+   try{j=await post(url,fd,size>CHUNK?{"X-Unique-Upload-Id":uidc,"Content-Range":"bytes "+a+"-"+(end-1)+"/"+size}:{},f=>onp((a+(end-a)*f)/size));break}
+   catch(e){if(e.permanent||n>=3)throw e;await new Promise(r=>setTimeout(r,2000*n))}}}
+ if(!j.secure_url)throw new Error("cloudinary: লিংক পাওয়া যায়নি");
+ return playUrl(j)};
+/* upload with the progress bar; a very small file is kept locally (old method) if upload fails */
+window.__upMedia=async(file,label,keep)=>{const bar=window.__pb;
+ try{bar&&bar.show(label,0);const u=await window.__cldUp(file,f=>bar&&bar.set(label,Math.min(99,f*100)));if(bar){bar.set("✅ আপলোড হয়েছে",100);bar.hide(1200)}return u}
+ catch(e){bar&&bar.hide();
+  if(file.size<=(keep||0)){const d=await new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.onerror=()=>r(null);x.readAsDataURL(file)});if(d)return d}
+  throw e}};
+/* if a resized/converted copy cannot play, fall back to the original upload */
+document.addEventListener("error",e=>{const v=e.target;
+ if(v&&v.tagName==="VIDEO"&&!v.dataset.fb&&/res\.cloudinary\.com\/[^/]+\/video\/upload\/(c_limit|vc_)/.test(v.src)){v.dataset.fb=1;v.src=v.src.replace(/\/video\/upload\/.*?(?=v\d+\/)/,"/video/upload/")}},true);
+})();
+</script>
 <script type="module">
 /* Mirvo v21: cloud sync (profile + posts + likes/comments/reactions + follow) */
 /* v23 fix: DB is a top-level let (not on window), so every window.DB check was undefined and cloud sync never ran */
@@ -4462,15 +4513,10 @@ window.__fit=async(u,lim)=>{lim=lim||FIT;if(typeof u!=="string"||u.length<=lim)r
  if(u.startsWith("data:image"))return fitImg(u,lim);if(u.startsWith("data:video"))return fitVid(u,lim);return null};
 
 /* ---- v54: Cloudinary upload (photo/video/voice go to Cloudinary; only the link is kept in Firebase) ---- */
-const CLD_NAME="sus3ssca",CLD_PRESET="mirvo_unsigned";
 window.__cld=async u=>{
  if(typeof u!=="string"||!u.startsWith("data:"))return u;
  if(u.startsWith("data:image")&&u.length>1500000&&window.__fit){try{const r=await window.__fit(u,1500000);if(r)u=r}catch(e){}}
- const b=await(await fetch(u)).blob(),fd=new FormData();fd.append("file",b,"mirvo");fd.append("upload_preset",CLD_PRESET);
- const r=await fetch("https://api.cloudinary.com/v1_1/"+CLD_NAME+"/auto/upload",{method:"POST",body:fd});
- let j={};try{j=await r.json()}catch(e){}
- if(!r.ok||!j.secure_url)throw new Error((j&&j.error&&j.error.message)||("cloudinary "+r.status));
- return j.secure_url};
+ return window.__cldUp(await(await fetch(u)).blob())};
 
 const key=u=>u===uid?"me":u,toU=u=>u==="me"?uid:u,big=v=>typeof v==="string"&&v.length>MAXB;
 const sig=c=>(c.t||"")+"|"+(c.s||0)+"|"+(c.ts||0),clean=o=>JSON.parse(JSON.stringify(o));
@@ -4478,7 +4524,7 @@ let okShown=0,errShown={};const warn=e=>{console.warn("[sync]",e);const c=(e&&e.
 const redraw=()=>{try{typeof refresh==="function"?refresh():rFeed()}catch(e){}try{if(PG==="inbox"&&typeof fillI==="function")fillI()}catch(e){}};
 const quiet=f=>{pulling=1;try{f()}finally{pulling=0}};window.__redraw=redraw;
 let lastPosts=null;const rawC={},seenC={},ck=c=>c.u+"|"+sig(c);
-function applyPosts(){if(!lastPosts)return;const ok=p=>{const u=DB.users[p.u];return p.u==="me"||!u||!u.pv||DB.fol.includes(p.u)};quiet(()=>{DB.posts=[...lastPosts.filter(ok),...DB.posts.filter(p=>!p.pk)].sort((a,b)=>b.ts-a.ts);save()});redraw()}
+function applyPosts(){if(!lastPosts)return;const ok=p=>{const u=DB.users[p.u];return p.u==="me"||!u||!u.pv||DB.fol.includes(p.u)};quiet(()=>{DB.posts=[...lastPosts.filter(ok),...DB.posts.filter(p=>!p.pk||(p.up&&!lastPosts.some(q=>q.pk===p.pk)))].sort((a,b)=>b.ts-a.ts);save()});redraw()}
 
 /* ---- chat sync (msgs collection) ---- */
 const cuids=new Set(),chatCids={},msent={},tsCid={};let msgDocs={};
@@ -4517,7 +4563,7 @@ function pushChats(){
     const body=clean({...m});delete body.h;delete body.f;delete body.cid;
     const fk0=k+":"+(m.ts||0),isD=v=>typeof v==="string"&&v.startsWith("data:");
     if(!cldFail[fk0]&&(isD(m.m)||isD(m.a))){if(fitting[fk0])continue;fitting[fk0]=1;try{toast("⏳ আপলোড হচ্ছে…")}catch(e){}
-     (async()=>{try{const cur=(DB.chats[k]||[]).find(z=>z.ts===m.ts&&z.f==="me"&&!z.cid)||m;const nm=isD(cur.m)?await window.__cld(cur.m):null,na=isD(cur.a)?await window.__cld(cur.a):null;quiet(()=>{if(nm)cur.m=nm;if(na)cur.a=na;save()})}catch(e){cldFail[fk0]=1;warn(e)}finally{delete fitting[fk0];window.__sync()}})();continue}
+     (async()=>{try{const cur=(DB.chats[k]||[]).find(z=>z.ts===m.ts&&z.f==="me"&&!z.cid)||m;const nm=isD(cur.m)?await window.__cld(cur.m):null,na=isD(cur.a)?await window.__cld(cur.a):null;quiet(()=>{if(nm)cur.m=nm;if(na)cur.a=na;save()})}catch(e){cldFail[fk0]=1;if(!e.permanent)setTimeout(()=>{delete cldFail[fk0];window.__sync()},30000);warn(e)}finally{delete fitting[fk0];window.__sync()}})();continue}
     if(JSON.stringify(body).length>MAXB){const fk=k+":"+(m.ts||0);if(typeof m.m==="string"&&!fitting[fk]&&!failedFit[fk]){fitting[fk]=1;try{toast("⏳ বড় ফাইল ছোট করা হচ্ছে…")}catch(e){}
       (async()=>{try{const r=await window.__fit(m.m),cur=(DB.chats[k]||[]).find(z=>z.ts===m.ts&&z.f==="me"&&!z.cid)||m;if(r){quiet(()=>{cur.m=r;save()})}else{failedFit[fk]=1;try{toast("ফাইলটা খুব বড়/লম্বা, ছোট বা কম সময়ের দিন")}catch(e){}}}catch(e){failedFit[fk]=1;warn(e)}finally{delete fitting[fk];window.__sync()}})()}
      else if(failedFit[fk]&&!warned++)try{toast("বড় ফাইল ক্লাউডে যায়নি")}catch(e){}
@@ -4547,13 +4593,14 @@ async function push(){
   const own=p.u==="me";if(own&&!p.pk)p.pk=uid+"_"+p.id;
   const pk=p.pk;if(!pk)continue;cur[pk]=1;const ref=doc(db,"posts",pk);
   if(own&&!sent[pk]){
+   if(typeof p.m==="string"&&p.m.startsWith("data:"))p.up=1;
    if(typeof p.m==="string"&&p.m.startsWith("data:")&&!cldFail[pk]){if(fitting[pk])continue;fitting[pk]=1;try{toast("⏳ আপলোড হচ্ছে…")}catch(e){}
-     (async()=>{try{const r=await window.__cld(p.m);quiet(()=>{p.m=r;save()})}catch(e){cldFail[pk]=1;warn(e)}finally{delete fitting[pk];window.__sync()}})();continue}
+     (async()=>{try{const r=await window.__cld(p.m);quiet(()=>{p.m=r;save()})}catch(e){cldFail[pk]=1;if(!e.permanent)setTimeout(()=>{delete cldFail[pk];window.__sync()},30000);warn(e)}finally{delete fitting[pk];window.__sync()}})();continue}
    if(big(p.m)){if(fitting[pk]||failedFit[pk])continue;fitting[pk]=1;try{toast("⏳ "+(String(p.m).startsWith("data:video")?"ভিডিও ছোট করা হচ্ছে, অপেক্ষা করুন…":"ছবি ছোট করা হচ্ছে…"))}catch(e){}
      (async()=>{try{const r=await window.__fit(p.m);if(r){quiet(()=>{p.m=r;save()})}else{failedFit[pk]=1;try{toast("ফাইলটা খুব বড়/লম্বা, ছোট বা কম সময়ের দিন")}catch(e){}}}catch(e){failedFit[pk]=1;warn(e)}finally{delete fitting[pk];window.__sync()}})();continue}
    const myc=(p.c||[]).filter(c=>c.u==="me");myc.forEach(c=>{if(!c.ts)c.ts=Date.now()});
    const d=clean({...p,uid,pk,u:null,l:(p.l||[]).map(toU),c:(p.c||[]).map(c=>({...c,u:toU(c.u)})),rx:Object.fromEntries(Object.entries(p.rx||{}).map(([k,v])=>[toU(k),v]))});
-   delete d.u;sent[pk]=1;
+   delete d.u;delete d.up;delete p.up;sent[pk]=1;
    mine[pk]={l:(p.l||[]).includes("me"),rx:(p.rx&&p.rx.me)||"",c:new Set(myc.map(sig))};
    setDoc(ref,d).catch(e=>{delete sent[pk];warn(e)});continue}
   const m=mine[pk];if(!m)continue;
@@ -4697,11 +4744,16 @@ function listenStories(){stReady=0;stM={};cloudOwn=new Set();setTimeout(()=>{stR
   DB.stories=[...DB.stories.filter(z=>!z.cl),...cls];
   stReady=1;
   try{if(ch)save.now();rFeed&&PG==="feed"&&rFeed();if(ch&&typeof updBadge==="function")updBadge()}catch(e){}},warn))}
+const localBlob=k=>new Promise((res,rej)=>{const q=indexedDB.open("v16",1);q.onupgradeneeded=()=>q.result.createObjectStore("m");q.onerror=()=>rej(q.error);
+ q.onsuccess=()=>{const g=q.result.transaction("m").objectStore("m").get(k);g.onsuccess=()=>res(g.result);g.onerror=()=>rej(g.error)}});
 function syncStories(){if(!stReady)return;const cur=new Set();
  for(const s of DB.stories){if(s.u!=="me")continue;const id=uid+"_"+s.ts;cur.add(id);if(sentS.has(id)||cloudOwn.has(id))continue;sentS.add(id);
   let o=JSON.parse(JSON.stringify(s));delete o.u;delete o.cl;delete o.pk;delete o.vs;o.uid=uid;
   o.l=(o.l||[]).map(tu);o.c=(o.c||[]).map(c=>({...c,u:tu(c.u)}));o.v=(o.v||[]).map(tu);
-  (async()=>{for(const f of["img","med","vid"])if(typeof o[f]==="string"&&o[f].startsWith("data:")&&window.__cld){try{o[f]=await window.__cld(o[f])}catch(e){warn(e)}}
+  (async()=>{for(const f of["vid","au"])if(typeof o[f]==="string"&&!/^(https?|data):/.test(o[f]))try{const bl=await localBlob(o[f]);if(!bl){delete o[f];continue}o[f]=await window.__upMedia(bl,"☁️ স্টোরি আপলোড হচ্ছে…");s[f]=o[f];save()}
+   catch(e){warn(e);if(!e.permanent){setTimeout(()=>sentS.delete(id),30000);return}delete o[f]}
+  if(!DB.stories.includes(s))return;
+  for(const f of["img","med","vid"])if(typeof o[f]==="string"&&o[f].startsWith("data:")&&window.__cld){try{o[f]=await window.__cld(o[f])}catch(e){warn(e)}}
   try{for(const f of["img","med","vid"])if(typeof o[f]==="string"&&o[f].length>650000&&window.__fit){const r=await window.__fit(o[f]);if(r)o[f]=r;else delete o[f]}}catch(e){warn(e)}
    if(JSON.stringify(o).length>MAXB){delete o.img;delete o.med;delete o.vid;o.big=1}
    setDoc(doc(db,"stories",id),o).catch(e=>{sentS.delete(id);warn(e)})})()}
@@ -4760,7 +4812,7 @@ window.rSet=function(){const r=_rs.apply(this,arguments);try{const b=$$("setBox"
  const d=document.createElement("div");d.className="card";d.id="mv22";
  d.innerHTML=`<h3>☁️ ${T("অনলাইন, প্রাইভেসি ও নিরাপত্তা","Presence, privacy & security")}</h3>`
   +sw(p.online,"mvT('online')",T("অনলাইন স্ট্যাটাস দেখান","Show online status"))+prow()
-  +`<div class="srow"><div><b>${T("ছবি/ভিডিও সাইজ","Photo/video size")}</b><small class="v16note">${T("ক্লাউডের সীমা ৭০০KB, ভিডিও অটো ছোট হবে","Cloud limit 700KB; video is shrunk automatically")}</small></div></div>
+  +`<div class="srow"><div><b>${T("ছবি/ভিডিও সাইজ","Photo/video size")}</b><small class="v16note">${T("ভিডিও: ভালো = আসল, মাঝারি = 1280px, ছোট = 640px (নতুন আপলোডে, ৪০MB পর্যন্ত)। সর্বোচ্চ ভিডিও ১০০MB","Video: High = original, Medium = 1280px, Small = 640px (new uploads up to 40MB). Max video 100MB")}</small></div></div>
   <div style="display:flex;gap:6px;margin:4px 0 8px">${[["g",T("ভালো","High")],["m",T("মাঝারি","Medium")],["s",T("ছোট","Small")]].map(x=>`<button class="btn ${k===x[0]?"":"alt"} sm" onclick="mvMq('${x[0]}')">${x[1]}</button>`).join("")}</div>`
   +`<div class="srow" onclick="mvDiag()"><div><b>🩺 ${T("সিঙ্ক পরীক্ষা","Sync check")}</b></div><span>›</span></div>`+`<div class="srow" onclick="mvMfa()"><div><b>🔐 ${T("২-ধাপ যাচাই (2FA)","2-step verification (2FA)")}</b></div><span>›</span></div>`
   +(u&&u.isAnonymous?`<div class="srow" onclick="mvUpM()"><div><b>👤 ${T("গেস্ট থেকে আসল অ্যাকাউন্ট","Upgrade guest account")}</b></div><span>›</span></div>`:"");
@@ -4827,7 +4879,8 @@ function sharpen(c,a){const g=c.getContext("2d"),w=c.width,h=c.height,im=g.getIm
 /* photo: shrink to fit 0.65MB, then HD sharpen/colour; size is measured, never above the limit */
 async function procPhoto(f,hd){
  const url=URL.createObjectURL(f);
- const img=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=url});
+ let img=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=url});
+ if(!img){try{const bm=await createImageBitmap(f);img={naturalWidth:bm.width,naturalHeight:bm.height,__bm:bm}}catch(e){img=null}}
  if(!img){URL.revokeObjectURL(url);return await rd(f)}
  const mx=Math.max(img.naturalWidth,img.naturalHeight),sc=[];
  for(const sd of [2048,1600,1280,1024,800,640,480]){const k=Math.min(1,sd/mx);if(!sc.length||sc[sc.length-1]!==k)sc.push(k)}
@@ -4837,11 +4890,11 @@ async function procPhoto(f,hd){
   const c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.naturalWidth*k));c.height=Math.max(1,Math.round(img.naturalHeight*k));
   const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);
   if(hd)try{g.filter="contrast(1.05) saturate(1.1)"}catch(e){}
-  g.drawImage(img,0,0,c.width,c.height);try{g.filter="none"}catch(e){}
-  if(hd){bar.set("✨ HD বাড়ানো হচ্ছে (সাইজ বাড়বে না)…",12+n*80/sc.length);await wait(30);sharpen(c,.3)}
-  for(const q of [.92,.86,.8,.74,.68,.6]){const r=c.toDataURL("image/jpeg",q);if(r.length<=LIM){out=r;break}}
+  g.drawImage(img.__bm||img,0,0,c.width,c.height);try{g.filter="none"}catch(e){}
+  if(hd){bar.set("✨ HD বাড়ানো হচ্ছে (সাইজ বাড়বে না)…",12+n*80/sc.length);await wait(30);try{sharpen(c,.3)}catch(e){}}
+  for(const q of [.92,.86,.8,.74,.68,.6]){const r=c.toDataURL("image/jpeg",q);if(r.length<=1500000){out=r;break}}
  }
- URL.revokeObjectURL(url);return out}
+ URL.revokeObjectURL(url);if(!out&&f.size<=10e6)out=await rd(f);return out}
 function start(f,kind){
  const rec={f};const hd=hdOn();
  rec.p=(async()=>{
@@ -4858,7 +4911,7 @@ function start(f,kind){
      let dead=0;const fail=new Promise(res=>{const w=setInterval(()=>{if(dead){clearInterval(w);return}if(Date.now()-lastTick>20000||Date.now()-t0>300000){dead=1;clearInterval(w);res(null)}},1000)});
      try{r=await Promise.race([window.__fit(d,LIM),fail])}finally{dead=1;window.__hdv=""}
     }
-   }else r=await procPhoto(f,hd);
+   }else{try{r=await procPhoto(f,hd)}catch(e){r=null}if(!r&&f.size<=10e6)r=await rd(f)}
    if(!r)throw 0;
    bar.set("✅ "+(hd?"HD ":"")+"প্রস্তুত — "+mb(f.size)+" → "+mb(r.length),100);bar.hide(1800);
    return r;
@@ -4870,7 +4923,7 @@ function start(f,kind){
  })();
  return rec}
 /* HD switch inside New post (default ON) */
-function hdRow(){const on=hdOn();return '<div class="srow" id="mvhd" onclick="mvHd()"><div><b>✨ HD Enhance (Remini-style)</b><small>ছবি/ভিডিও পোস্টের আগে ছোট করে HD করা হয়। সাইজ 0.65MB-এর নিচেই থাকে।</small></div><span class="sw '+(on?"on":"")+'"><i></i></span></div>'}
+function hdRow(){const on=hdOn();return '<div class="srow" id="mvhd" onclick="mvHd()"><div><b>✨ HD Enhance (Remini-style)</b><small>ছবি পোস্টের আগে HD করা হয়। ভিডিও আসল মানে Cloudinary-তে আপলোড হয় (সর্বোচ্চ ১০০MB)।</small></div><span class="sw '+(on?"on":"")+'"><i></i></span></div>'}
 let last=null;
 window.mvHd=function(){try{localStorage.setItem("mv_hd24",hdOn()?"0":"1")}catch(e){}const r=$("mvhd");if(r)r.outerHTML=hdRow();last=null;try{toast(hdOn()?"✨ HD চালু":"HD বন্ধ")}catch(e){}};
 function inject(){const sel=$("psel");if(sel&&!$("mvhd"))sel.insertAdjacentHTML("afterend",hdRow())}
@@ -4878,7 +4931,7 @@ function inject(){const sel=$("psel");if(sel&&!$("mvhd"))sel.insertAdjacentHTML(
 setInterval(()=>{try{inject()}catch(e){}const f=window.PF;if(f===last)return;last=f;
  if(!f){window.PFC=null;if(!busy)bar.hide();return}
  const t=f.type||"";
- if(t.startsWith("video"))window.PFC=start(f,"v");else if(t.startsWith("image"))window.PFC=start(f,"i");else window.PFC=null},400);
+ if(t.startsWith("video"))window.PFC=null;else if(t.startsWith("image"))window.PFC=start(f,"i");else window.PFC=null},400);
 /* bright bar while posting (video + photo) */
 const _dp=window.doPost;
 if(typeof _dp==="function")window.doPost=async function(){
@@ -5817,7 +5870,7 @@ async function openHl(){
  const box=$("mvHlPv"),ti=$("mvHlT"),rg=$("mvHlR"),bA=$("mvHlA"),bG=$("mvHlG"),fi=$("mvHlF");
  ti.value=meta.t||(s.t||"").slice(0,24)||"";
  if(src)st.img=await loadImg(src);
- if(isV){try{const bl=await idbGetV(s.vid);if(bl){const vd=document.createElement("video");vd.muted=true;vd.playsInline=true;vd.preload="auto";st.url=URL.createObjectURL(bl);vd.src=st.url;
+ if(isV){try{const web=/^https?:/.test(s.vid),bl=web?null:await idbGetV(s.vid);if(web||bl){const vd=document.createElement("video");vd.muted=true;vd.playsInline=true;vd.preload="auto";if(web)vd.crossOrigin="anonymous";else st.url=URL.createObjectURL(bl);vd.src=web?s.vid:st.url;
   vd.addEventListener("loadedmetadata",()=>{try{vd.currentTime=Math.min(.1,(vd.duration||1)/2)}catch(_){}});st.vd=vd}}catch(e){}}
  const gradient=()=>s.bg?`linear-gradient(135deg,${s.bg})`:"#333";
  function pv(){box.innerHTML="";box.style.background="";
