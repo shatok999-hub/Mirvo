@@ -5182,24 +5182,24 @@ html body #profBox .v30sc small{display:block!important;font-size:11px!important
 html body #profBox .v30sc.on{border-bottom-color:var(--ac,#1453b8);color:var(--ac,#1453b8)}
 html body #profBox .v30sc.on svg,html body #profBox .v30sc.on small{color:var(--ac,#1453b8)!important}
 /* ---- v47: Posts (small) / Followers / Following (bigger) colourful buttons ---- */
-html body #profBox .v30st{gap:9px;align-items:center!important;margin:12px 0 8px!important}
-html body #profBox .v46b{all:unset;box-sizing:border-box;position:relative;overflow:hidden;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s ease,box-shadow .2s ease}
+html body #profBox .v30st{gap:7px;align-items:center!important;margin:8px 0 6px!important}
+html body #profBox .v46b{all:unset;box-sizing:border-box;position:relative;overflow:hidden;display:flex!important;flex-direction:row;align-items:center;justify-content:center;gap:5px;min-width:0;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s ease,box-shadow .2s ease}
 html body #profBox .v46b::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 0% 0%,rgba(255,255,255,.38) 0%,rgba(255,255,255,0) 55%)}
-html body #profBox .v46b::after{content:"";position:absolute;right:-14px;bottom:-18px;width:56px;height:56px;border-radius:50%;pointer-events:none;background:rgba(255,255,255,.16)}
+html body #profBox .v46b::after{content:"";position:absolute;right:-10px;bottom:-14px;width:36px;height:36px;border-radius:50%;pointer-events:none;background:rgba(255,255,255,.16)}
 html body #profBox .v46b:active{transform:scale(.96)}
 html body #profBox .v46b svg{color:#fff!important;position:relative;z-index:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
 html body #profBox .v46b b{display:block!important;position:relative;z-index:1;font-weight:800;line-height:1.15;color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.28)}
 html body #profBox .v46b small{display:block!important;position:relative;z-index:1;font-weight:700;letter-spacing:.2px;color:rgba(255,255,255,.95)!important;text-shadow:0 1px 2px rgba(0,0,0,.25)!important}
-html body #profBox .v46b.sm{flex:.78 1 0;min-height:60px;padding:8px 4px;border-radius:15px}
-html body #profBox .v46b.sm b{font-size:15px!important}
-html body #profBox .v46b.sm small{font-size:10.5px!important}
-html body #profBox .v46b.lg{flex:1.3 1 0;min-height:82px;padding:11px 6px;border-radius:20px}
-html body #profBox .v46b.lg b{font-size:21px!important}
-html body #profBox .v46b.lg small{font-size:12.5px!important}
-html body #profBox .v46b.po{background:linear-gradient(135deg,#f59e0b 0%,#f97316 50%,#ef4444 100%);box-shadow:0 6px 14px rgba(249,115,22,.34)}
-html body #profBox .v46b.fo{background:linear-gradient(135deg,#ec4899 0%,#a855f7 52%,#6366f1 100%);box-shadow:0 8px 18px rgba(168,85,247,.36)}
-html body #profBox .v46b.fg{background:linear-gradient(135deg,#0ea5e9 0%,#14b8a6 52%,#22c55e 100%);box-shadow:0 8px 18px rgba(20,184,166,.34)}
-html body #profBox .v46b.po.on{box-shadow:0 0 0 2px var(--bg,#fff),0 0 0 4px #f97316,0 6px 14px rgba(249,115,22,.34)}
+html body #profBox .v46b.sm{flex:.85 1 0;height:38px;min-height:0;padding:0 6px;border-radius:12px}
+html body #profBox .v46b.sm b{font-size:14px!important}
+html body #profBox .v46b.sm small{font-size:11px!important}
+html body #profBox .v46b.lg{flex:1.2 1 0;height:42px;min-height:0;padding:0 8px;border-radius:13px}
+html body #profBox .v46b.lg b{font-size:15.5px!important}
+html body #profBox .v46b.lg small{font-size:12px!important}
+html body #profBox .v46b.po{background:linear-gradient(135deg,#f59e0b 0%,#f97316 50%,#ef4444 100%);box-shadow:0 3px 9px rgba(249,115,22,.30)}
+html body #profBox .v46b.fo{background:linear-gradient(135deg,#ec4899 0%,#a855f7 52%,#6366f1 100%);box-shadow:0 3px 9px rgba(168,85,247,.30)}
+html body #profBox .v46b.fg{background:linear-gradient(135deg,#0ea5e9 0%,#14b8a6 52%,#22c55e 100%);box-shadow:0 3px 9px rgba(20,184,166,.30)}
+html body #profBox .v46b.po.on{box-shadow:0 0 0 2px var(--bg,#fff),0 0 0 4px #f97316,0 3px 9px rgba(249,115,22,.30)}
 
 /* ---- v47: Posts -> Photos / Videos chooser ---- */
 .v46ch{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:6px 14px 14px}
@@ -5341,9 +5341,9 @@ const I=(p,s)=>'<svg class="v30i" viewBox="0 0 24 24" width="'+(s||18)+'" height
 const rmf=()=>{const m=U("me");return (m&&m.rmf)||[]};
 const followers=id=>(FR(id)||[]).filter(k=>U(k)&&(id!=="me"||!rmf().includes(k)));
 const following=id=>(FG(id)||[]).filter(k=>U(k)&&k!==id);
-const locked=id=>id!=="me"&&!!(((U(id)||{}).p16)||{}).lock;
+const locked=id=>(id!=="me"||!!window.__asO)&&!!(((U(id)||{}).p16)||{}).lock;
 const mUrl=p=>{let m=p.m;if(m&&String(m).indexOf("idb:")==0){try{m=MC[m]||""}catch(e){m=""}}return m||""};
-const ownPosts=id=>(DB.posts||[]).filter(p=>p.u==id&&(id==="me"||typeof vp!=="function"||vp(p)));
+const ownPosts=id=>(DB.posts||[]).filter(p=>p.u==id&&((id==="me"&&!window.__asO)||(id==="me"?(p.vis||"all")==="all":(typeof vp!=="function"||vp(p)))));
 const photos=id=>ownPosts(id).filter(p=>p.m&&!p.v);
 const videos=id=>ownPosts(id).filter(p=>p.m&&p.v);
 const agoE=t=>{const m=(Date.now()-t)/6e4;if(m<1)return"Just now";if(m<60)return Math.floor(m)+" min ago";if(m<1440){const h=Math.floor(m/60);return h+(h>1?" hours":" hour")+" ago"}const d=Math.floor(m/1440);if(d<30)return d+(d>1?" days":" day")+" ago";const mo=Math.floor(d/30);return mo<12?mo+(mo>1?" months":" month")+" ago":"Over a year ago"};
@@ -5363,12 +5363,12 @@ const lockH=()=>'<div class="v30st0">'+I(P.lock,38)+'<b>This profile is locked</
 const V={pid:null,tab:"posts",list:[]};
 function prof(id){
  const box=$("profBox");if(!box||!U(id))return;
- const isMe=id==="me",lk=locked(id);
+ const isMe=id==="me"&&!window.__asO,lk=locked(id);
  const stats=box.querySelector(".stats,.v30st");if(!stats)return;
  if(V.pid!==id){V.pid=id;V.tab="posts"}
  if(lk)V.tab="posts";
  const po=ownPosts(id).length,f=followers(id).length,g=following(id).length;
- const cell=(c,ic,n,l,fn,sz,on)=>'<button type="button" class="v46b '+c+' '+sz+(on?" on":"")+'" onclick="'+fn+'">'+I(ic,sz==="lg"?22:16)+'<b>'+n+'</b><small>'+l+'</small></button>';
+ const cell=(c,ic,n,l,fn,sz,on)=>'<button type="button" class="v46b '+c+' '+sz+(on?" on":"")+'" onclick="'+fn+'">'+I(ic,sz==="lg"?17:15)+'<b>'+n+'</b><small>'+l+'</small></button>';
  stats.className="v30st";
  stats.innerHTML=cell("po",P.grid,po,"Posts","v30Tab('choose')","sm",V.tab!=="posts")+cell("fo",P.users,f,"Followers","v30Fol('"+id+"',0)","lg")+cell("fg",P.userplus,g,"Following","v30Fol('"+id+"',1)","lg");
 
@@ -5476,7 +5476,7 @@ function folBody(id,tab,fl,fg,mu){
 
 window.v30Fol=function(id,tab,keep){
  F.id=id;F.tab=tab;
- const p=mk("v30fp"),u=U(id)||{},isMe=id==="me";
+ const p=mk("v30fp"),u=U(id)||{},isMe=id==="me"&&!window.__asO;
  const fl=followers(id),fg=following(id),mu=fg.filter(k=>fl.includes(k));
  const old=p.querySelector(".v30bd"),sc=keep&&old?old.scrollTop:0;
  const T=[["Followers",fl.length],["Following",fg.length],["Follow Each Other",mu.length]];
@@ -7345,85 +7345,93 @@ html:root body #profBox .v30ab:active,html:root body #profBox .mvab:active{trans
 html:root body #profBox .v30ab span{color:#fff!important}
 html:root body #profBox .v30ab svg{width:18px;height:18px;stroke:#fff;color:#fff}
 </style>
-<style id="v50css">
-/* 1. Posts > Photos / Videos buttons: normal size */
-.v46ch{gap:8px!important;padding:4px 14px 10px!important}
-.v46f{padding:9px 8px 8px!important;border-radius:14px!important;gap:2px!important;box-shadow:0 4px 10px rgba(80,80,200,.22)!important}
-html body #profBox .v46f svg{width:20px!important;height:20px!important}
-html body #profBox .v46f b{font-size:16px!important}
-html body #profBox .v46f small{font-size:12px!important}
-/* 2. gender symbol beside name: removed */
-.v16gi{display:none!important}
-/* 3. Other person's profile: Message / Block / Report colours */
-html:root body #profBox .pbtn{gap:9px}
-html:root body #profBox .pbtn .btn[onclick^="openChat"],html:root body #profBox .pbtn .btn[onclick^="blk"],html:root body #profBox .pbtn .btn[onclick^="rep("]{display:flex;align-items:center;justify-content:center;gap:7px;border:0!important;color:#fff!important;font-weight:800;letter-spacing:.2px;-webkit-tap-highlight-color:transparent;transition:transform .12s,box-shadow .12s}
-html:root body #profBox .pbtn .btn[onclick^="openChat"]{background:linear-gradient(135deg,#2f7bff 0%,#00b8d9 100%)!important;box-shadow:0 6px 14px rgba(47,123,255,.35)!important}
-html:root body #profBox .pbtn .btn[onclick^="blk"]{background:linear-gradient(135deg,#f43f5e 0%,#c026d3 100%)!important;box-shadow:0 6px 14px rgba(244,63,94,.33)!important}
-html:root body #profBox .pbtn .btn[onclick^="rep("]{background:linear-gradient(135deg,#f59e0b 0%,#f97316 100%)!important;box-shadow:0 6px 14px rgba(249,115,22,.33)!important}
-html:root body #profBox .pbtn .btn[onclick^="openChat"]:active,html:root body #profBox .pbtn .btn[onclick^="blk"]:active,html:root body #profBox .pbtn .btn[onclick^="rep("]:active{transform:scale(.97)}
-html:root body #profBox .pbtn .btn[onclick^="openChat"] svg,html:root body #profBox .pbtn .btn[onclick^="blk"] svg,html:root body #profBox .pbtn .btn[onclick^="rep("] svg{color:#fff!important;stroke:#fff}
-/* 4. About board */
-#v50bk{position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:18px}
-#v50ab{position:relative;width:min(330px,100%);max-height:86vh;overflow:auto;border-radius:22px;background:#fff;color:#111827;box-shadow:0 16px 44px rgba(0,0,0,.35);animation:v50in .18s ease-out both}
-html[data-theme=night] #v50ab{background:#1b1b20;color:#f5f5f7}
-@keyframes v50in{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
-#v50ab .h{position:relative;padding:16px 14px 14px;text-align:center;color:#fff;background:linear-gradient(135deg,#7c4dff 0%,#2f7bff 55%,#00b8d9 100%)}
-#v50ab .h .a{width:56px;height:56px;margin:0 auto 6px;border-radius:50%;overflow:hidden;border:3px solid rgba(255,255,255,.85);display:grid;place-items:center;font-size:28px;background:rgba(255,255,255,.25)}
-#v50ab .h .a img{width:100%;height:100%;object-fit:cover}
-#v50ab .h b{display:block;font-size:17px;line-height:1.2}
-#v50ab .h small{display:block;margin-top:2px;opacity:.9;font-size:12.5px;color:#fff}
-#v50ab .x{position:absolute;top:8px;right:8px;width:28px;height:28px;border:0;border-radius:50%;background:rgba(255,255,255,.25);color:#fff;font-size:14px;line-height:1}
-#v50ab .l{padding:10px 10px 12px;display:grid;gap:7px}
-#v50ab .r{display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:14px;background:rgba(var(--c),.12)}
-#v50ab .r i{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,rgba(var(--c),1),rgba(var(--c2),1));box-shadow:0 3px 8px rgba(var(--c),.35)}
-#v50ab .r i svg{width:18px;height:18px}
-#v50ab .r div{min-width:0}
-#v50ab .r small{display:block;font-size:11px;opacity:.7;line-height:1.1}
-#v50ab .r b{display:block;font-size:14px;line-height:1.25;word-break:break-word}
-#v50ab .lk{padding:26px 14px;text-align:center;opacity:.8;font-weight:700}
-</style>
-<script id="v50js">(function(){
-const bn=()=>{try{return S.lang==="bn"}catch(e){return true}};
-const T=(a,b)=>bn()?a:b;
-const E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const svg=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
-const IC={
- id:svg('<circle cx="12" cy="12" r="4"/><path d="M16 12v1.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-3.5 7.1"/>'),
- tag:svg('<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.3"/>'),
- school:svg('<path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M9 21v-6h6v6M12 9.5v.01"/>'),
- college:svg('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5M22 9v6"/>'),
- work:svg('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>'),
- home:svg('<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10M10 20v-6h4v6"/>'),
- cake:svg('<path d="M4 20h16v-7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2z"/><path d="M4 16c2 1.5 3.5 1.5 4 0 .5 1.5 3.500 1.5 4 0 .5 1.5 3.500 1.5 4 0M12 11V8M12 5.500v.01"/>'),
- cal:svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>')
-};
-function rows(id){
- const u=DB.users[id]||{},a=u.ab||{};
- let j="";if(u.j){try{j=new Date(u.j).toLocaleDateString(bn()?"bn-BD":"en-GB",{day:"numeric",month:"long",year:"numeric"})}catch(e){j=new Date(u.j).toLocaleDateString()}}
- return [
-  ["id",T("ইউজার আইডি","User ID"),u.id?"@"+u.id:"","124,58,237","79,70,229"],
-  ["tag",T("ছোট নাম","Short name"),a.sn,"217,70,239","168,85,247"],
-  ["school",T("স্কুল","School"),a.sc,"37,99,235","14,165,233"],
-  ["college",T("কলেজ","College"),a.cl,"13,148,136","16,185,129"],
-  ["work",T("কাজ","Work"),a.wk,"234,88,12","245,158,11"],
-  ["home",T("বাড়ি","Home"),a.ht,"225,29,72","244,63,94"],
-  ["cake",T("বয়স","Age"),a.ag,"219,39,119","244,114,182"],
-  ["cal",T("যোগ দিয়েছে","Joined"),j,"79,70,229","99,102,241"]
- ].filter(r=>r[2]);
+
+<script>
+/* v48: "View As Others" = the real profile exactly as another person sees it */
+(function(){
+const XX=(a,b)=>{try{return S.lang==="bn"?a:b}catch(e){return b}};
+const $$=id=>document.getElementById(id);
+window.asoNo=function(){try{toast(XX("এটি শুধু প্রিভিউ, কিছু বদলাবে না","Preview only, nothing will change"))}catch(e){}};
+window.asoExit=function(){window.__asO=0;try{rProfile("me")}catch(e){}try{const pg=$$("prof");if(pg)pg.scrollTop=0}catch(e){}};
+function fix(){
+ const box=$$("profBox");if(!box)return;
+ box.querySelectorAll(".cvb,.ep,.dpc,.gr,.vp,.mv3,#v16pr,.v30act,.wv,.asobar").forEach(e=>e.remove());
+ const dp=box.querySelector(".dp");if(dp)dp.removeAttribute("onclick");
+ const bio=box.querySelector(".bio");if(bio){bio.removeAttribute("onclick");bio.querySelectorAll("svg").forEach(e=>e.remove());bio.innerHTML=bio.innerHTML.replace(/\u270F\uFE0F?/,"")}
+ const st=box.querySelector(".v30st,.stats");
+ if(st&&!box.querySelector(".v30ab,.mvab")){
+  st.insertAdjacentHTML("afterend",'<button type="button" class="v30ab" onclick="mvAbout(\'me\')"><svg class="v30i" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>'+XX("সম্পর্কে","About")+'</span></button>')}
+ if(!box.querySelector(".pbtn")){
+  let h="";try{h=btns("me").replace(/onclick="[^"]*"/g,'onclick="asoNo()"')}catch(e){}
+  const a=box.querySelector(".v30ab,.mvab")||st;if(a&&h)a.insertAdjacentHTML("afterend",h)}
+ box.insertAdjacentHTML("afterbegin",'<div class="asobar" style="position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;padding:9px 12px;margin:0 0 6px;background:#111827;color:#fff;font:700 13px/1.2 system-ui"><span style="flex:1">👁 '+XX("অন্যরা আপনার প্রোফাইল এভাবেই দেখে","This is exactly how others see your profile")+'</span><button type="button" onclick="asoExit()" style="all:unset;cursor:pointer;padding:6px 12px;border-radius:99px;background:#fff;color:#111827;font:800 12px system-ui">'+XX("বন্ধ করুন","Close")+'</button></div>');
 }
-window.v50Close=function(){const e=document.getElementById("v50bk");if(e)e.remove()};
-window.mvAbout=function(id){
- const u=DB.users[id];if(!u)return;
- v50Close();
- const locked=id!=="me"&&((u.p16||{}).lock);
- let av=u.ph?'<img src="'+E(u.ph)+'" alt="">':E(u.a||"🙂");
- const body=locked?'<div class="lk">🔒 '+T("এই প্রোফাইল লক করা","This profile is locked")+'</div>'
-  :'<div class="l">'+rows(id).map(r=>'<div class="r" style="--c:'+r[3]+';--c2:'+r[4]+'"><i>'+IC[r[0]]+'</i><div><small>'+E(r[1])+'</small><b>'+E(r[2])+'</b></div></div>').join("")+'</div>';
- const o=document.createElement("div");o.id="v50bk";
- o.innerHTML='<div id="v50ab"><div class="h"><button type="button" class="x" onclick="v50Close()">✕</button><div class="a">'+av+'</div><b>'+E(u.n||"")+'</b><small>'+T("সম্পর্কে","About")+'</small></div>'+body+'</div>';
- o.addEventListener("click",e=>{if(e.target===o)v50Close()});
- document.body.appendChild(o);
+const _r=window.rProfile;
+window.rProfile=function(id){const r=_r.apply(this,arguments);try{if(window.__asO&&id==="me")fix()}catch(e){console.warn(e)}return r};
+try{rProfile=window.rProfile}catch(e){}
+const _s=show;
+show=function(id){if(!window.__aoKeep)window.__asO=0;return _s.apply(this,arguments)};
+["nav","bk","gear","bell"].forEach(i=>{const e=$$(i);if(e)e.addEventListener("click",()=>{window.__asO=0},true)});
+window.mvPrev=window.v16prev=function(){
+ try{closeSheet()}catch(e){}
+ window.__asO=1;window.__aoKeep=1;
+ try{rProfile("me");show("prof")}finally{window.__aoKeep=0}
+ try{const pg=$$("prof");if(pg)pg.scrollTop=0}catch(e){}
 };
-})();</script>
+})();
+</script>
+<script type="module">
+/* v48: live profile visitors (Firestore "pvis") + instant notification */
+const B="https://www.gstatic.com/firebasejs/10.14.1/";
+const{getApp}=await import(B+"firebase-app.js"),{getAuth,onAuthStateChanged}=await import(B+"firebase-auth.js");
+const{getFirestore,doc,setDoc,collection,onSnapshot,query,where}=await import(B+"firebase-firestore.js");
+const app=getApp(),auth=getAuth(app),db=getFirestore(app);
+const XX=(a,b)=>{try{return S.lang==="bn"?a:b}catch(e){return b}};
+let uid=null,stop=null,lastSend={};
+const SK="mv_pvseen";
+const getSeen=()=>{try{return +localStorage.getItem(SK)||0}catch(e){return 0}};
+const setSeen=t=>{try{localStorage.setItem(SK,String(t))}catch(e){}};
+const viewsOn=()=>{try{return !!priv().views}catch(e){return true}};
+function sendVisit(i){
+ if(!uid||!i||i==="me"||i===uid)return;
+ try{if(!(window.__cloud&&window.__cloud(i)))return}catch(e){return}
+ if(!viewsOn())return;
+ const n=Date.now();if(lastSend[i]&&n-lastSend[i]<180000)return;lastSend[i]=n;
+ setDoc(doc(db,"pvis",uid+"_"+i),{from:uid,to:i,ts:n}).catch(e=>{delete lastSend[i];console.warn("[v48]",e)})}
+const _pf=window.pf;
+if(_pf){window.pf=function(i){const r=_pf.apply(this,arguments);try{sendVisit(i)}catch(e){}return r};try{pf=window.pf}catch(e){}}
+function uniq(){const seen=new Set();((DB.vis&&DB.vis.me)||[]).forEach(v=>{if(v&&v.u&&v.u!=="me")seen.add(v.u)});return seen.size}
+function refreshUI(){
+ try{const bn=document.getElementById("bn");if(bn)bn.textContent=uniq()||""}catch(e){}
+ try{const sm=document.querySelector("#profBox .v30vw small");if(sm){const n=viewsOn()?uniq():0;sm.textContent="Profile visitors"+(n?" \u00B7 "+n:"")}}catch(e){}
+ try{const p=document.getElementById("v30vp");if(p&&p.classList.contains("on")&&window.whoV)window.whoV()}catch(e){}
+}
+function listen(){
+ stop=onSnapshot(query(collection(db,"pvis"),where("to","==",uid)),s=>{
+  const cur=(DB.vis=DB.vis||{}).me=(DB.vis.me||[]);
+  const seen=getSeen();let max=seen;const fresh=[];
+  s.forEach(d=>{const x=d.data();if(!x||!x.from||x.from===uid)return;const ts=x.ts||0;
+   const ex=cur.find(v=>v.u===x.from);
+   if(!ex)cur.push({u:x.from,ts});else if(ts>(ex.ts||0))ex.ts=ts;
+   if(ts>seen){fresh.push(x);if(ts>max)max=ts}});
+  if(max>seen)setSeen(max);
+  try{save()}catch(e){}
+  refreshUI();
+  if(fresh.length&&viewsOn()){
+   setTimeout(()=>{
+    fresh.sort((a,b)=>b.ts-a.ts);
+    const names=[];fresh.forEach(x=>{if((DB.blk||[]).includes(x.from))return;const u=DB.users&&DB.users[x.from];const n=u&&u.n?u.n:XX("কেউ","Someone");if(!names.includes(n))names.push(n)});
+    if(!names.length)return;
+    const t=names.length===1?names[0]:names[0]+" +"+(names.length-1);
+    try{toast("👁 "+t+" "+XX("আপনার প্রোফাইল দেখেছে","viewed your profile"))}catch(e){}
+    try{snd("follow")}catch(e){}
+    refreshUI();
+   },900)}
+ },e=>console.warn("[v48]",e))}
+onAuthStateChanged(auth,u=>{
+ if(stop){stop();stop=null}lastSend={};uid=u?u.uid:null;if(!u)return;
+ if(!localStorage.getItem(SK))setSeen(Date.now());
+ listen()});
+</script>
 </body>
 </html>
