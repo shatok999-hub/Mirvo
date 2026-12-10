@@ -5941,5 +5941,51 @@ html:root:root:root:root[data-theme=white] body:not(.callfx) .sbar{box-shadow:0 
 /* Members + Messenger: pink shadow -> black shadow */
 html:root:root:root:root[data-theme=white] body:not(.callfx) #peopleBox .sbar,html:root:root:root:root[data-theme=white] body:not(.callfx) #inboxBox .sbar{box-shadow:0 0 14px rgba(0,0,0,.35)!important;border:1px solid #111827!important}
 </style>
+<style id="v43css">/* ===== v43: story last-comment above input + auto recommended comments ===== */
+html body #sv8 .svb{display:grid!important;grid-template-columns:minmax(0,38%) minmax(0,1fr);column-gap:8px;align-items:end}
+html body #sv8 .svb>.svcm{grid-column:1;grid-row:1;margin:0 0 8px!important;min-width:0;align-self:end;max-height:none;overflow:visible}
+html body #sv8 .svb>.mvchips{grid-column:2;grid-row:1;margin:0 0 8px!important;justify-content:flex-start!important;align-self:end;min-width:0}
+html body #sv8 .svb>.mvrow{grid-column:1/-1;grid-row:2}
+html body #sv8 .svb:not(:has(.mvlc))>.mvchips{grid-column:1/-1}
+html body #sv8 .svb:not(:has(.mvlc))>.svcm{display:none}
+html:root body #sv8 .svcm .mvlc{margin:0!important;gap:6px;padding:5px 10px 5px 5px!important;font-size:12px!important;border-radius:18px;background:rgba(0,0,0,.62)!important;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);width:100%;box-sizing:border-box}
+html:root body #sv8 .svcm .mvlc .av{width:20px!important;height:20px!important;min-width:20px!important}
+html:root body #sv8 .svcm .mvlc .tx{font-size:12px;line-height:1.2}
+.mvrec{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x;transition:opacity .22s}
+.mvrec::-webkit-scrollbar{display:none}
+.mvrec.out{opacity:0}
+html body .mvrec b{flex:none;padding:7px 14px!important;border-radius:99px;font:700 14px/1.2 system-ui!important;color:#fff!important;cursor:pointer;white-space:nowrap;border:1px solid rgba(255,255,255,.35);box-shadow:0 2px 8px rgba(0,0,0,.25);text-shadow:0 1px 2px rgba(0,0,0,.35);animation:mvRecIn .4s cubic-bezier(.2,.9,.3,1.3) both;-webkit-user-select:none;user-select:none}
+html body .mvrec b:nth-child(4n+1){background:linear-gradient(135deg,#ff7a18,#ff2e63)!important}
+html body .mvrec b:nth-child(4n+2){background:linear-gradient(135deg,#ffb100,#ff6a00)!important}
+html body .mvrec b:nth-child(4n+3){background:linear-gradient(135deg,#8a5cff,#2f7bff)!important}
+html body .mvrec b:nth-child(4n){background:linear-gradient(135deg,#00c6a7,#1d9bf0)!important}
+.mvrec b:nth-child(2){animation-delay:.05s}.mvrec b:nth-child(3){animation-delay:.1s}.mvrec b:nth-child(4){animation-delay:.15s}.mvrec b:nth-child(5){animation-delay:.2s}.mvrec b:nth-child(n+6){animation-delay:.25s}
+.mvrec b:active{transform:scale(.94)}
+@keyframes mvRecIn{from{opacity:0;transform:translateY(10px) scale(.85)}to{opacity:1;transform:none}}
+.mvcp .mvrc{padding:0 2px 8px}
+.mvcp .ib:has(.rt:not([style*="none"])) .mvrc{display:none}
+</style>
+<script id="v43js">(function(){
+const bn=()=>{try{return S.lang==="bn"}catch(e){return true}};
+const BN=["দারুণ!","খুব সুন্দর","অসাধারণ","দুর্দান্ত লাগছে","দারুণ ছবি","চমৎকার","ফাটাফাটি","অপূর্ব","খুব কিউট","দারুণ স্টাইল","মারাত্মক সুন্দর","এগিয়ে যাও","চালিয়ে যাও","ভালো লাগলো","দারুণ ভাইব","পারফেক্ট","ওয়াও!","সেরা","দারুণ হাসি","দারুণ ক্লিক","সুন্দর মুহূর্ত","খুব স্মার্ট","দারুণ লাগছে","ভীষণ সুন্দর","মন ভালো হয়ে গেল","অনেক সুন্দর","দারুণ কালেকশন","কী সুন্দর!","একদম পারফেক্ট","দুর্দান্ত ছবি","অনেক ভালো","দারুণ ফটোগ্রাফি","মুগ্ধ হলাম","শুভেচ্ছা রইল","ভালোবাসা রইল","দারুণ প্রতিভা","অসাধারণ লাগছে","জাস্ট ওয়াও","সুন্দর হাসি","দারুণ এনার্জি"];
+const EN=["So cool","So beautiful","Nice pic","Awesome","Looking great","Stunning","Love this","Gorgeous","Amazing shot","Superb","Wow!","Perfect","Fantastic","So cute","Lovely","Handsome","Classy","Great vibes","Epic","Next level","Mind-blowing","Beautiful smile","Great click","Keep it up","Well done","Too good","Super stylish","Legend","Masterpiece","So pretty","Absolutely love it","Best one yet","Totally in love","Goals!","Pure magic","Great energy","Simply wow","Sweet moment","Nicely captured","Love the vibe"];
+const EM=["🔥","😍","❤️","👏","✨","😎","💯","🥰","🙌","😮","💫","🌸","👌","🤩","💖","🌟"];
+let last=[];
+window.mvRec=function(n){const P=(bn()?BN:EN).filter(x=>!last.includes(x));const a=P.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+ const o=a.slice(0,n||8);last=o.slice();return o.map(x=>Math.random()<.7?x+" "+EM[Math.floor(Math.random()*EM.length)]:x)};
+const fill=el=>{el.innerHTML=mvRec(8).map(t=>`<b>${t}</b>`).join("");el.scrollLeft=0};
+const hold=e=>{const r=e.target.closest&&e.target.closest(".mvrec");if(r)r.dataset.hold=Date.now()};
+document.addEventListener("pointerdown",hold,true);document.addEventListener("touchmove",hold,true);
+function setup(){
+ const sc=document.querySelector("#sv8 .mvchips:not([data-rec])");
+ if(sc){sc.dataset.rec=1;sc.classList.add("mvrec");fill(sc)}
+ const ib=document.querySelector("#mvcpw .ib");
+ if(ib&&!ib.querySelector(".mvrc")){const ir=ib.querySelector(".ir");if(ir){const d=document.createElement("div");d.className="mvrec mvrc";d.dataset.rec=1;fill(d);
+  d.onclick=e=>{const b=e.target.closest("b");if(!b)return;const i=document.getElementById("mvcpi");if(!i||typeof window.mvCS!=="function")return;i.value=b.textContent;window.mvCS()};
+  ir.before(d)}}
+}
+function rotate(){document.querySelectorAll(".mvrec[data-rec]").forEach(el=>{if(!el.isConnected||document.hidden)return;if(Date.now()-(+el.dataset.hold||0)<7000)return;el.classList.add("out");setTimeout(()=>{if(el.isConnected){fill(el);el.classList.remove("out")}},230)})}
+setInterval(setup,400);setInterval(rotate,3800);
+})();</script>
 </body>
 </html>
