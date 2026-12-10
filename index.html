@@ -4430,7 +4430,7 @@ const{getFirestore,doc,getDoc,setDoc,updateDoc,deleteDoc,collection,onSnapshot,a
 const app=getApp(),auth=getAuth(app),db=getFirestore(app),MAXB=700000;
 let uid=null,unsubs=[],pulling=0,timer=null,sent={},mine={},lastProf="",warned=0;
 /* ---- v23: auto-fit big photo/video so it fits Firestore (no Storage needed) ---- */
-const FIT=650000,fitting={},failedFit={};
+const FIT=650000,fitting={},failedFit={},cldFail={};
 const loadImg=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
 async function fitImg(u,lim){const i=await loadImg(u);if(!i)return null;const mx=Math.max(i.width,i.height);let pk=0;
  for(const side of [2560,2048,1600,1280,1024,800,640,480]){const k=Math.min(1,side/mx);if(k===1&&pk===1)continue;pk=k;
@@ -4460,6 +4460,17 @@ async function fitVid(u,lim){if(!window.MediaRecorder)return null;let b;try{b=aw
  return null}
 window.__fit=async(u,lim)=>{lim=lim||FIT;if(typeof u!=="string"||u.length<=lim)return u;
  if(u.startsWith("data:image"))return fitImg(u,lim);if(u.startsWith("data:video"))return fitVid(u,lim);return null};
+
+/* ---- v54: Cloudinary upload (photo/video/voice go to Cloudinary; only the link is kept in Firebase) ---- */
+const CLD_NAME="sus3ssca",CLD_PRESET="mirvo_unsigned";
+window.__cld=async u=>{
+ if(typeof u!=="string"||!u.startsWith("data:"))return u;
+ if(u.startsWith("data:image")&&u.length>1500000&&window.__fit){try{const r=await window.__fit(u,1500000);if(r)u=r}catch(e){}}
+ const b=await(await fetch(u)).blob(),fd=new FormData();fd.append("file",b,"mirvo");fd.append("upload_preset",CLD_PRESET);
+ const r=await fetch("https://api.cloudinary.com/v1_1/"+CLD_NAME+"/auto/upload",{method:"POST",body:fd});
+ let j={};try{j=await r.json()}catch(e){}
+ if(!r.ok||!j.secure_url)throw new Error((j&&j.error&&j.error.message)||("cloudinary "+r.status));
+ return j.secure_url};
 
 const key=u=>u===uid?"me":u,toU=u=>u==="me"?uid:u,big=v=>typeof v==="string"&&v.length>MAXB;
 const sig=c=>(c.t||"")+"|"+(c.s||0)+"|"+(c.ts||0),clean=o=>JSON.parse(JSON.stringify(o));
@@ -4504,6 +4515,9 @@ function pushChats(){
    if(!m.cid){
     if(m.x)continue;
     const body=clean({...m});delete body.h;delete body.f;delete body.cid;
+    const fk0=k+":"+(m.ts||0),isD=v=>typeof v==="string"&&v.startsWith("data:");
+    if(!cldFail[fk0]&&(isD(m.m)||isD(m.a))){if(fitting[fk0])continue;fitting[fk0]=1;try{toast("⏳ আপলোড হচ্ছে…")}catch(e){}
+     (async()=>{try{const cur=(DB.chats[k]||[]).find(z=>z.ts===m.ts&&z.f==="me"&&!z.cid)||m;const nm=isD(cur.m)?await window.__cld(cur.m):null,na=isD(cur.a)?await window.__cld(cur.a):null;quiet(()=>{if(nm)cur.m=nm;if(na)cur.a=na;save()})}catch(e){cldFail[fk0]=1;warn(e)}finally{delete fitting[fk0];window.__sync()}})();continue}
     if(JSON.stringify(body).length>MAXB){const fk=k+":"+(m.ts||0);if(typeof m.m==="string"&&!fitting[fk]&&!failedFit[fk]){fitting[fk]=1;try{toast("⏳ বড় ফাইল ছোট করা হচ্ছে…")}catch(e){}
       (async()=>{try{const r=await window.__fit(m.m),cur=(DB.chats[k]||[]).find(z=>z.ts===m.ts&&z.f==="me"&&!z.cid)||m;if(r){quiet(()=>{cur.m=r;save()})}else{failedFit[fk]=1;try{toast("ফাইলটা খুব বড়/লম্বা, ছোট বা কম সময়ের দিন")}catch(e){}}}catch(e){failedFit[fk]=1;warn(e)}finally{delete fitting[fk];window.__sync()}})()}
      else if(failedFit[fk]&&!warned++)try{toast("বড় ফাইল ক্লাউডে যায়নি")}catch(e){}
@@ -4521,17 +4535,20 @@ function pushChats(){
 async function push(){
  if(!uid||pulling||!window.DB)return;
  const me=DB.users&&DB.users.me;
- if(me){try{if(!me.id)me.id=genId()}catch(e){}let prof=clean({...me,fol:DB.fol||[],blk:DB.blk||[],note:DB.mynote||""}),s=JSON.stringify(prof);
+ if(me){try{if(!me.id)me.id=genId()}catch(e){}
+  let pend=false;for(const f of["ph","cv"]){if(typeof me[f]==="string"&&me[f].startsWith("data:image")&&!cldFail["P"+f]){pend=true;if(!fitting["P"+f]){fitting["P"+f]=1;(async()=>{try{const r=await window.__cld(me[f]);quiet(()=>{me[f]=r;save()})}catch(e){cldFail["P"+f]=1;warn(e)}finally{delete fitting["P"+f];window.__sync()}})()}}}let prof=clean({...me,fol:DB.fol||[],blk:DB.blk||[],note:DB.mynote||""}),s=JSON.stringify(prof);
   if(s.length>=MAXB){const sh=(u,m,q)=>new Promise(r=>{const i=new Image();i.onload=()=>{const k=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));c.getContext("2d").drawImage(i,0,0,c.width,c.height);r(c.toDataURL("image/jpeg",q))};i.onerror=()=>r(null);i.src=u});
    for(const f of ["ph","cv"]){if(s.length>=MAXB&&typeof prof[f]==="string"&&prof[f].startsWith("data:image")){const r=await sh(prof[f],f==="ph"?256:640,.6);if(r){prof[f]=r;s=JSON.stringify(prof)}}}
    if(s.length>=MAXB&&prof.cv){delete prof.cv;s=JSON.stringify(prof)}
    if(s.length>=MAXB){try{toast("প্রোফাইল ডাটা খুব বড়, ছোট ছবি দিন")}catch(x){}}}
-  if(s!==lastProf&&s.length<MAXB){lastProf=s;setDoc(doc(db,"users",uid),{prof},{merge:true}).then(()=>{if(!okShown){okShown=1;try{toast("☁️ প্রোফাইল ক্লাউডে সেভ হয়েছে")}catch(x){}}}).catch(e=>{lastProf="";warn(e)})}}
+  if(s!==lastProf&&s.length<MAXB&&!pend){lastProf=s;setDoc(doc(db,"users",uid),{prof},{merge:true}).then(()=>{if(!okShown){okShown=1;try{toast("☁️ প্রোফাইল ক্লাউডে সেভ হয়েছে")}catch(x){}}}).catch(e=>{lastProf="";warn(e)})}}
  const cur={};
  for(const p of DB.posts){
   const own=p.u==="me";if(own&&!p.pk)p.pk=uid+"_"+p.id;
   const pk=p.pk;if(!pk)continue;cur[pk]=1;const ref=doc(db,"posts",pk);
   if(own&&!sent[pk]){
+   if(typeof p.m==="string"&&p.m.startsWith("data:")&&!cldFail[pk]){if(fitting[pk])continue;fitting[pk]=1;try{toast("⏳ আপলোড হচ্ছে…")}catch(e){}
+     (async()=>{try{const r=await window.__cld(p.m);quiet(()=>{p.m=r;save()})}catch(e){cldFail[pk]=1;warn(e)}finally{delete fitting[pk];window.__sync()}})();continue}
    if(big(p.m)){if(fitting[pk]||failedFit[pk])continue;fitting[pk]=1;try{toast("⏳ "+(String(p.m).startsWith("data:video")?"ভিডিও ছোট করা হচ্ছে, অপেক্ষা করুন…":"ছবি ছোট করা হচ্ছে…"))}catch(e){}
      (async()=>{try{const r=await window.__fit(p.m);if(r){quiet(()=>{p.m=r;save()})}else{failedFit[pk]=1;try{toast("ফাইলটা খুব বড়/লম্বা, ছোট বা কম সময়ের দিন")}catch(e){}}}catch(e){failedFit[pk]=1;warn(e)}finally{delete fitting[pk];window.__sync()}})();continue}
    const myc=(p.c||[]).filter(c=>c.u==="me");myc.forEach(c=>{if(!c.ts)c.ts=Date.now()});
@@ -4684,7 +4701,8 @@ function syncStories(){if(!stReady)return;const cur=new Set();
  for(const s of DB.stories){if(s.u!=="me")continue;const id=uid+"_"+s.ts;cur.add(id);if(sentS.has(id)||cloudOwn.has(id))continue;sentS.add(id);
   let o=JSON.parse(JSON.stringify(s));delete o.u;delete o.cl;delete o.pk;delete o.vs;o.uid=uid;
   o.l=(o.l||[]).map(tu);o.c=(o.c||[]).map(c=>({...c,u:tu(c.u)}));o.v=(o.v||[]).map(tu);
-  (async()=>{try{for(const f of["img","med","vid"])if(typeof o[f]==="string"&&o[f].length>650000&&window.__fit){const r=await window.__fit(o[f]);if(r)o[f]=r;else delete o[f]}}catch(e){warn(e)}
+  (async()=>{for(const f of["img","med","vid"])if(typeof o[f]==="string"&&o[f].startsWith("data:")&&window.__cld){try{o[f]=await window.__cld(o[f])}catch(e){warn(e)}}
+  try{for(const f of["img","med","vid"])if(typeof o[f]==="string"&&o[f].length>650000&&window.__fit){const r=await window.__fit(o[f]);if(r)o[f]=r;else delete o[f]}}catch(e){warn(e)}
    if(JSON.stringify(o).length>MAXB){delete o.img;delete o.med;delete o.vid;o.big=1}
    setDoc(doc(db,"stories",id),o).catch(e=>{sentS.delete(id);warn(e)})})()}
  sentS.forEach(id=>{if(!cur.has(id)){sentS.delete(id);deleteDoc(doc(db,"stories",id)).catch(warn)}})}
