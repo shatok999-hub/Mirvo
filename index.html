@@ -2489,73 +2489,40 @@ new MutationObserver(dom).observe(document.body,{childList:true,subtree:true});
 try{refresh()}catch(e){}dom();
 })();
 </script>
+<style id="avxcss">
+/* photo avatars: Boys / Girls tabs, sharp circular crops */
+#spe{display:block!important;margin:10px 0}
+.avp .avt{display:flex;gap:8px;margin:0 0 10px}
+.avp .avt b{flex:1;text-align:center;padding:9px 6px;border-radius:99px;border:1.5px solid #d6dae4;background:#fff;color:#222;font-size:14px;font-weight:800;cursor:pointer;user-select:none}
+.avp .avt b.on{background:#2f66c8;border-color:#2f66c8;color:#fff}
+.avp .cavg{display:grid!important;grid-template-columns:repeat(4,1fr);gap:10px;justify-items:center;max-height:250px;overflow-y:auto;padding:4px 2px;margin:0;-webkit-overflow-scrolling:touch}
+html body .avp .cav{width:72px!important;height:72px!important;background:#fff!important}
+html body img[src^="avatars/"]{object-fit:cover!important;object-position:50% 20%!important;image-rendering:auto;background:#fff}
+</style>
 <script id="v11av">
-/* ===== v11 : original cartoon people avatars (white background) ===== */
+/* ===== photo avatars (Boys / Girls). Old cartoon avatars removed. ===== */
 (function(){
-const g=id=>document.getElementById(id),L="#2b2220";
-const el=(x,y,rx,ry,f)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}"/>`,pa=(d,f,x)=>`<path d="${d}" fill="${f}" ${x||""}/>`,ln=(d,w,c)=>`<path d="${d}" fill="none" stroke="${c||L}" stroke-width="${w||2}" stroke-linecap="round"/>`;
-function draw(o){const s=o.skin,h=o.hair;let back="",front="",extra="";
- if(o.st=="long")back=pa("M24 52C20 14 80 14 76 52L80 88Q66 94 62 74L38 74Q34 94 20 88Z",h);
- if(o.st=="bob")back=pa("M25 50C20 13 80 13 75 50L77 70Q68 76 63 66L37 66Q32 76 23 70Z",h);
- if(o.st=="bun")back=el(50,19,12,9,h);
- if(o.st=="pony")back=pa("M68 30Q92 38 82 74Q74 66 70 52Z",h);
- if(o.st=="hijab")back=pa("M50 12C26 12 21 34 23 54C24 70 16 80 12 92L88 92C84 80 76 70 77 54C79 34 74 12 50 12Z",h);
- const body=pa("M14 100C16 80 32 74 50 74S84 80 86 100Z",o.shirt)+pa("M43 62h14v14q-7 7-14 0Z",s)+ln("M43 75q7 7 14 0",1.5,"#0002");
- const head=(o.st=="hijab"?"":el(29,48,4,6,s)+el(71,48,4,6,s))+el(50,45,o.st=="hijab"?19:21,o.st=="hijab"?22:24,s);
- if(o.st=="short")front=pa("M29 44C25 17 52 14 63 20C74 22 75 33 71 45Q68 31 60 29Q47 37 33 33Q30 37 29 44Z",h);
- if(o.st=="side")front=pa("M28 46C24 18 48 12 66 20Q77 28 72 46Q69 32 62 28Q52 40 30 38Z",h);
- if(o.st=="curly")front=[[32,33],[36,24],[45,20],[55,20],[64,24],[69,33],[41,27],[51,26],[60,28]].map(([x,y])=>el(x,y,8,8,h)).join("");
- if(o.st=="old")front=pa("M29 46Q25 28 36 24Q31 34 31 46ZM71 46Q75 28 64 24Q69 34 69 46Z",h);
- if(o.st=="cap")front=pa("M28 36C28 12 72 12 72 36Z",o.cap)+pa("M28 33H82q0 7-10 6L28 38Z",o.cap)+pa("M29 38l3 9v-9ZM71 38l-3 9v-9Z",h);
- if(["long","bob","bun","pony"].includes(o.st))front=pa("M29 46C25 16 75 16 71 46Q66 30 56 28Q46 40 30 38Z",h);
- if(o.st=="hijab")front=pa("M31 45C28 17 72 17 69 45Q65 27 50 27T31 45Z",h)+pa("M32 56Q50 76 68 56Q66 74 50 76Q34 74 32 56Z",h);
- const eyes=[41,59].map(x=>el(x,46,4.2,3.6,"#fff")+el(x+.4,46.3,2.4,2.8,o.eye||L)+el(x+1.3,45,.8,.8,"#fff")).join("")+ln("M36 39.5q5-3 10-.5M54 39q5-2.5 10 .5",1.8)+(o.f?ln("M36.6 44.4l-2.2-1.6M63.4 44.4l2.2-1.6",1.3):"");
- if(o.beard)extra+=pa("M31 50Q33 72 50 72T69 50Q65 62 58 59Q50 55 42 59Q35 62 31 50Z",o.beard);
- const mouth=pa("M43 58.5Q50 67 57 58.5Z","#fff",`stroke="${o.f?"#c2415b":"#8a3b34"}" stroke-width="1.8" stroke-linejoin="round"`);
- const nose=ln("M50 49q-2.5 5 .5 5.5",1.4,"#0003"),blush=el(36,55,3.6,2.2,"#ff7a8a55")+el(64,55,3.6,2.2,"#ff7a8a55");
- if(o.glass)extra+=[41,59].map(x=>`<rect x="${x-7.5}" y="40.500" width="15" height="12" rx="5" fill="none" stroke="${L}" stroke-width="1.8"/>`).join("")+ln("M48.500 45h3",1.8);
- if(o.tip)extra+=el(50,36,1.5,1.5,"#c1121f");
- if(o.ear)extra+=el(29,56,2,2,"#f4b400")+el(71,56,2,2,"#f4b400");
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="13 9 74 74" width="300" height="300"><rect width="100" height="100" fill="#fff"/>${back}${body}${head}${extra&&o.beard?extra:""}${front}${eyes}${nose}${blush}${mouth}${o.beard?"":extra}</svg>`}
-const A=[
-{st:"short",skin:"#f2c29b",hair:"#2b1d16",shirt:"#2563eb"},
-{st:"long",f:1,skin:"#f5cba7",hair:"#3b2219",shirt:"#e8497f",ear:1},
-{st:"side",skin:"#c98e66",hair:"#17120f",shirt:"#0f766e",beard:"#2a1c15"},
-{st:"hijab",f:1,skin:"#eebd95",hair:"#7c3aed",shirt:"#6d28d9"},
-{st:"curly",skin:"#8d5a3b",hair:"#1c1310",shirt:"#f59e0b"},
-{st:"bun",f:1,skin:"#d9a076",hair:"#1f140f",shirt:"#dc2626",tip:1,ear:1},
-{st:"short",skin:"#f7d3b3",hair:"#8a4b1f",shirt:"#374151",glass:1},
-{st:"bob",f:1,skin:"#f8d5b8",hair:"#a4551f",shirt:"#0ea5e9",glass:1},
-{st:"cap",skin:"#e0aa80",hair:"#2b1d16",cap:"#ef4444",shirt:"#16a34a"},
-{st:"pony",f:1,skin:"#a86f4c",hair:"#140e0c",shirt:"#f472b6",ear:1},
-{st:"old",skin:"#e8b690",hair:"#b8bec6",beard:"#d3d8de",shirt:"#475569",glass:0},
-{st:"hijab",f:1,skin:"#c8906a",hair:"#0f766e",shirt:"#115e59"}];
-const C=(()=>{const B=[["#cfd4e2","#b3b9cc"],["#e3d3dc","#c9b3c2"],["#d2dde6","#b0c0cf"],["#ded8ea","#bfb5d6"],["#d6e2dc","#b3c7bd"],["#e6dccf","#cbbca9"]];
-const HM=['M66,86C60,52 78,34 104,34C126,34 142,48 136,72C134,60 124,54 112,56C100,50 84,52 76,62C70,68 68,78 66,86Z','M68,84C62,50 84,38 106,40C124,40 138,52 134,80C128,66 116,58 96,62C86,64 76,70 68,84ZM70,72C84,48 122,50 130,64C110,58 90,60 70,72Z','<g><circle cx="74" cy="58" r="12"/><circle cx="86" cy="46" r="13"/><circle cx="101" cy="41" r="13"/><circle cx="116" cy="45" r="13"/><circle cx="127" cy="57" r="12"/></g>'];
-const HF=[['M66,80C62,40 138,40 134,80C138,110 142,140 150,166L50,166C58,140 62,110 66,80Z','M68,78C70,50 96,40 116,44C130,48 136,62 134,80C124,62 104,56 90,62C80,66 72,72 68,78Z'],['','M68,80C66,52 88,44 104,44C122,44 136,56 132,80C124,64 108,58 94,62C82,66 74,72 68,80Z<c>'],['M66,80C60,44 140,44 134,80C140,100 150,112 140,128C148,140 130,148 122,136L78,136C70,148 52,140 60,128C50,112 60,100 66,80Z','M66,80C70,50 92,42 110,44C128,46 138,60 134,82C128,64 118,56 108,58C96,66 80,70 66,80Z']];
-const P=(d,f)=>d.startsWith("<")?d.replace("<g>",`<g fill="${f}">`):d?`<path fill="${f}" d="${d}"/>`:"";
-const HD='M100,46C130,46 136,70 134,82L142,93L134,97C134,109 126,118 112,118L100,118C80,116 70,100 70,82C70,60 82,46 100,46Z';
-const PM='M70,84C64,50 90,38 112,42C128,44 136,56 132,70C122,60 104,58 92,62C84,66 78,76 76,92Z',PF='M72,72C70,44 120,40 130,62C120,56 100,58 92,66C80,92 86,132 66,166L42,166C64,130 60,96 72,72Z';
-const ARM='M128,200C130,172 128,150 118,133C114,127 104,123 97,125C95,118 104,112 113,114C125,117 135,129 141,147C147,167 149,187 151,200Z';
-const S=[[0,0,0,0],[1,0,0,0],[0,-9,0,1],[1,10,0,1],[0,0,1,0],[1,0,-1,0],[0,4,0,2,1],[1,-6,0,2,1],[0,8,0,2],[1,0,0,2],[0,0,-1,1],[1,-9,0,1,1]];
-return S.map(([f,r,sd,h,hand],i)=>{const W="#fff",H="#eaedf4",b=B[i%6];let back="",front="",head;
- if(sd){head=`<path fill="${W}" d="${HD}"/>`;if(f)back=P(PF,H);else front=P(PM,H)}
- else{head=`<ellipse fill="${W}" cx="100" cy="82" rx="30" ry="36"/>`;if(f){const x=HF[h];back=P(x[0],H);front=x[1].includes("<c>")?P(x[1].replace("<c>",""),H)+`<circle fill="${H}" cx="100" cy="36" r="15"/>`:P(x[1],H)}else front=P(HM[h],H)}
- const g=`<g transform="${sd<0?"translate(200,0) scale(-1,1) ":""}rotate(${r} 100 125)">${back}<path fill="${W}" d="M88,104L112,104L115,142L85,142Z"/>${head}${front}</g>`;
- const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${b[0]}"/><stop offset="1" stop-color="${b[1]}"/></linearGradient><filter id="d"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity=".18"/></filter></defs><rect width="200" height="200" fill="url(#g)"/><g filter="url(#d)"><path fill="${W}" d="M18,200C22,${f?156:150} ${f?62:56},${f?140:136} 100,${f?139:135}C${f?138:144},${f?140:136} 178,${f?156:150} 182,200Z"/>${g}${hand?`<path fill="${W}" d="${ARM}"/>`:""}</g></svg>`;
- return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s).replace(/'/g,"%27").replace(/\(/g,"%28").replace(/\)/g,"%29")})})();
-window.CARTOONS=C;
-const MAP={"😊":0,"😎":6,"🥰":1,"🧑":2,"👩":1,"👨":0,"🧕":3,"🦸":4,"🐱":7,"🦊":8,"👧":9,"🧔":2};
-const fill=()=>{let n=0;Object.entries(DB.users).forEach(([k,u],i)=>{if(u&&(!u.ph||(/^data:image\/svg/.test(u.ph)&&!C.includes(u.ph)))){const j=u.g=="f"?1+2*(i%6):u.g=="m"?2*(i%6):MAP[u.a];u.ph=C[j===undefined?i%C.length:j];n++}});if(n)save()};
-const grid=fn=>C.map((u,i)=>`<span class="cav" data-c="${i}" onclick="${fn}(${i})"><img src="${u}" alt="avatar ${i+1}"></span>`).join("");
-const mark=(sel,u)=>document.querySelectorAll(sel+" .cav").forEach(s=>s.classList.toggle("on",C[+s.dataset.c]==u));
-const _sa=window.spAv;window.spAv=function(){if(!g("spa"))return;g("spa").innerHTML=`<img src="${window.__SP}" alt=""><span class="spc">📷</span>`;mark("#spe",window.__SP)};
-window.cavPick=i=>{window.__SP=C[i];spAv()};
-const _ls=window.lgSetup;window.lgSetup=function(){_ls.apply(this,arguments);const e=g("spe");if(!e)return;if(!window.__SP)window.__SP=C[0];e.innerHTML=grid("cavPick");spAv();const s=e.previousElementSibling;if(s&&s.tagName=="SMALL")s.textContent=S.lang=="bn"?"ছবি দিতে ট্যাপ করুন, অথবা একটি কার্টুন ছবি বেছে নিন":"Tap to add a photo, or pick a cartoon picture"};
-const _ep=window.editP;window.editP=function(){_ep.apply(this,arguments);const i=g("en");if(i&&!g("cavE")){i.insertAdjacentHTML("beforebegin",`<div class="cavg" id="cavE">${grid("cavSet")}</div>`);mark("#cavE",U("me").ph)}};
-window.cavSet=i=>{U("me").ph=C[i];save();mark("#cavE",C[i]);document.querySelectorAll("#profBox .dp img").forEach(m=>m.src=C[i]);toast(S.lang=="bn"?"প্রোফাইল ছবি বদলেছে":"Profile picture updated")};
-const rings=()=>{if(DB.me&&Object.values(DB.users).some(u=>u&&!u.ph))fill();document.querySelectorAll("#feedBox .stories .st[onclick^='viewStory']:not([data-av])").forEach(s=>{s.dataset.av=1;const m=/viewStory\((\d+)\)/.exec(s.getAttribute("onclick")),st=m&&DB.stories[+m[1]],r=s.querySelector(".sr"),u=st&&U(st.u);if(r&&u&&u.ph){const i=document.createElement("img");i.src=u.ph;r.replaceChildren(i)}})};
-Object.entries(DB.users).forEach(([k,u])=>{if(k!="me"&&u&&(!u.ph||(/^data:image\/svg/.test(u.ph)&&!C.includes(u.ph)))){const j=u.g=="f"?1:u.g=="m"?0:MAP[u.a];u.ph=C[j===undefined?0:j]}});save();fill();
+const g=id=>document.getElementById(id),P="avatars/";
+const BOYS=['b01.jpg', 'b02.jpg', 'b03.jpg', 'b04.jpg', 'b05.jpg', 'b06.jpg', 'b07.jpg', 'b08.jpg', 'b09.jpg', 'b10.jpg', 'b11.jpg', 'b12.jpg', 'b13.jpg', 'b14.jpg'].map(f=>P+f),GIRLS=['g01.jpg', 'g02.jpg', 'g03.jpg', 'g04.jpg', 'g05.jpg', 'g06.jpg', 'g07.jpg', 'g08.jpg', 'g09.jpg', 'g10.jpg', 'g11.jpg', 'g12.jpg'].map(f=>P+f),C=BOYS.concat(GIRLS);
+window.CARTOONS=C;window.MV_AV={b:BOYS,g:GIRLS};
+const bn=()=>S.lang=="bn",isF=u=>/^avatars\/g/.test(u||"");
+const MAPF={"🥰":1,"👩":1,"🧕":1,"👧":1};
+const legacy=p=>!p||/^data:image\/svg/.test(p);
+const fill=()=>{let n=0;Object.entries(DB.users).forEach(([k,u],i)=>{if(!u||!legacy(u.ph))return;const f=u.g=="f"||(u.g!="m"&&MAPF[u.a]);u.ph=f?GIRLS[i%GIRLS.length]:BOYS[i%BOYS.length];n++});if(n)save()};
+const grid=(fn,t,cur)=>(t=="g"?GIRLS:BOYS).map(u=>`<span class="cav${u==cur?" on":""}" data-s="${u}" onclick="${fn}('${u}')"><img src="${u}" alt="" loading="lazy" decoding="async"></span>`).join("");
+const panel=(id,fn,t,cur)=>`<div class="avp" id="${id}" data-fn="${fn}"><div class="avt"><b data-t="b" class="${t=="b"?"on":""}" onclick="avTab(this,'b')">👦 ${bn()?"ছেলে":"Boys"}</b><b data-t="g" class="${t=="g"?"on":""}" onclick="avTab(this,'g')">👧 ${bn()?"মেয়ে":"Girls"}</b></div><div class="cavg">${grid(fn,t,cur)}</div></div>`;
+const mark=(sel,u)=>document.querySelectorAll(sel+" .cav").forEach(s=>s.classList.toggle("on",s.dataset.s==u));
+window.avTab=(b,t,keep)=>{const p=b.closest?b.closest(".avp"):b;if(!p)return;const fn=p.dataset.fn;p.querySelectorAll(".avt b").forEach(x=>x.classList.toggle("on",x.dataset.t==t));const cur=fn=="cavSet"?U("me").ph:window.__SP;p.querySelector(".cavg").innerHTML=grid(fn,t,cur)};
+const setTab=(p,t)=>{const b=p&&p.querySelector('.avt b[data-t="'+t+'"]');if(b)avTab(b,t)};
+window.spAv=function(){if(!g("spa"))return;g("spa").innerHTML=`<img src="${window.__SP}" alt=""><span class="spc">📷</span>`;mark("#spe",window.__SP)};
+window.cavPick=u=>{window.__SP=u;spAv()};
+const _ls=window.lgSetup;window.lgSetup=function(){_ls.apply(this,arguments);const e=g("spe");if(!e)return;if(!window.__SP||legacy(window.__SP))window.__SP=BOYS[0];const t=isF(window.__SP)?"g":"b";e.innerHTML=panel("spp","cavPick",t,window.__SP);spAv();const s=e.previousElementSibling;if(s&&s.tagName=="SMALL")s.textContent=bn()?"ছবি দিতে ট্যাপ করুন, অথবা ছেলে/মেয়ে ছবি বেছে নিন":"Tap to add a photo, or pick a Boys/Girls picture"};
+const _ep=window.editP;window.editP=function(){_ep.apply(this,arguments);const i=g("en");if(i&&!g("cavE")){const me=U("me"),t=me.g=="f"||isF(me.ph)?"g":"b";i.insertAdjacentHTML("beforebegin",panel("cavE","cavSet",t,me.ph))}};
+window.cavSet=u=>{U("me").ph=u;save();mark("#cavE",u);document.querySelectorAll("#profBox .dp img").forEach(m=>m.src=u);toast(bn()?"প্রোফাইল ছবি বদলেছে":"Profile picture updated")};
+/* picking Male/Female switches the tab (and, on sign-up, the default photo) */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#mvsg b,.v16gen b");if(!b)return;const t=b.dataset.g=="f"?"g":b.dataset.g=="m"?"b":"";if(!t)return;setTimeout(()=>{const p=g("spp")||g("cavE");if(!p)return;setTab(p,t);if(p.id=="spp"&&C.includes(window.__SP)&&isF(window.__SP)!=(t=="g")){window.__SP=(t=="g"?GIRLS:BOYS)[0];spAv();setTab(p,t)}},30)},true);
+const rings=()=>{if(DB.me&&Object.values(DB.users).some(u=>u&&legacy(u.ph)))fill();document.querySelectorAll("#feedBox .stories .st[onclick^='viewStory']:not([data-av])").forEach(s=>{s.dataset.av=1;const m=/viewStory\((\d+)\)/.exec(s.getAttribute("onclick")),st=m&&DB.stories[+m[1]],r=s.querySelector(".sr"),u=st&&U(st.u);if(r&&u&&u.ph){const i=document.createElement("img");i.src=u.ph;r.replaceChildren(i)}})};
+fill();
 new MutationObserver(rings).observe(document.body,{childList:true,subtree:true});
 try{refresh()}catch(e){}rings();
 if(g("spe"))lgSetup();
