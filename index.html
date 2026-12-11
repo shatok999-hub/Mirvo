@@ -2398,14 +2398,14 @@ window.attach=function(){const a=AP(),it=(k,i,l)=>`<div onclick="clipDo('${k}')"
 
 /* ---------- messages: reply, forward, copy, search, lock ---------- */
 let REPLY=null;
-const snip=m=>m.x?"মুছে ফেলা মেসেজ":m.a?"ভয়েস মেসেজ":m.t?m.t.slice(0,70):"ছবি / ভিডিও";
+const snip=m=>m.x?"মুছে ফেলা মেসেজ":m.cl?(m.cl.v?"🎥 ভিডিও কল":"📞 ভয়েস কল"):m.a?"🎤 ভয়েস মেসেজ":m.loc?"📍 লোকেশন":m.file?"📄 ফাইল":m.t?"💬 "+m.t.slice(0,70):m.v?"🎬 ভিডিও":"📷 ছবি";
 const _mh=window.msgH;window.msgH=function(m,i){let h=_mh(m,i);if(m.x)return h;const open=h.indexOf(">",h.indexOf('onpointercancel="mLE()"'))+1;let body=h.slice(open,h.lastIndexOf("</div>"));
  if(m.file&&/^data:[\w.+\/-]*;base64,[A-Za-z0-9+\/=]*$/.test(m.file))body=`<a class="v11f" href="${m.file}" download="${esc(m.name)}" onclick="event.stopPropagation()">📄 ${esc(m.name)}</a>`;
  if(m.loc)body=`<a class="v11f" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${+m.loc[0]},${+m.loc[1]}" onclick="event.stopPropagation()">📍 লোকেশন দেখুন<br><small>${+m.loc[0]}, ${+m.loc[1]}</small></a>`;
  if(m.card)body=`<span class="v11f">👤 <b>${esc(m.card.n)}</b></span>`;
  return h.slice(0,open)+(m.fw?'<small class="v11fw">↪ ফরওয়ার্ড করা</small>':"")+(m.re?`<div class="v11q">${esc(m.re)}</div>`:"")+body+"</div>"};
 const _sel=window.selBar;window.selBar=function(){let h=_sel();if(!SEL||!SEL.size)return h;const one=SEL.size==1;return h.replace("</b>",`</b>${one?'<button class="btn alt sm" onclick="mReply()">↩️ রিপ্লাই</button><button class="btn alt sm" onclick="mCopy()">📋 কপি</button>':""}<button class="btn alt sm" onclick="mFwd()">↗️ ফরওয়ার্ড</button>`)};
-window.mReply=()=>{const m=DB.chats[CHAT][[...SEL][0]];if(!m||m.x)return;REPLY={c:CHAT,t:snip(m)};SEL=null;openChat(CHAT);setTimeout(()=>g("mi")&&g("mi").focus(),50)};
+window.mReply=()=>{const m=DB.chats[CHAT][[...SEL][0]];if(!m||m.x)return;REPLY={c:CHAT,t:snip(m),th:m.m&&!m.v&&!m.o?m.m:""};SEL=null;openChat(CHAT);setTimeout(()=>g("mi")&&g("mi").focus(),50)};
 window.mCopy=()=>{const m=DB.chats[CHAT][[...SEL][0]];try{navigator.clipboard.writeText(m.t||"").then(()=>toast("কপি হয়েছে"),()=>toast("কপি করা গেল না"))}catch(e){toast("কপি করা গেল না")}SEL=null;openChat(CHAT)};
 window.mFwd=()=>{window.__fw=[...SEL].sort((a,b)=>a-b).map(i=>DB.chats[CHAT][i]).filter(m=>m&&!m.x&&!m.o);if(!__fw.length)return toast("এই মেসেজ ফরওয়ার্ড করা যায় না");sheet("<h3>কাকে পাঠাবেন?</h3>"+Object.keys(DB.users).filter(i=>i!="me"&&!DB.blk.includes(i)).map(i=>`<div class="li" onclick="mFwdTo('${i}')">${avH(i)}<b>${esc(U(i).n)}</b></div>`).join(""))};
 window.mFwdTo=i=>{let ok=1;__fw.forEach(m=>{const c=Object.assign({},m,{fw:1});delete c.re;delete c.h;delete c.f;delete c.ts;delete c.rx;ok=pushMsg(i,c)&&ok});SEL=null;closeSheet();openChat(CHAT);if(ok)toast("ফরওয়ার্ড হয়েছে")};
@@ -2413,7 +2413,7 @@ const _send=window.sendM;window.sendM=function(){const t=(g("mi")||{value:""}).v
 window.mNoReply=()=>{REPLY=null;const e=g("v11rp");e&&e.remove()};
 const UNL=new Set(),locked=i=>arr("lock").includes(i);
 const _oc=window.openChat;window.openChat=function(id){if(DB.me&&locked(id)&&!UNL.has(id)){closeSheet();return pinAsk("চ্যাট লক করা আছে",()=>{UNL.add(id);openChat(id)})}const r=_oc.apply(this,arguments);
- const c=g("cbar");if(c&&REPLY&&REPLY.c==id&&!SEL&&!g("v11rp"))c.insertAdjacentHTML("afterbegin",`<div id="v11rp" class="v11q">↩️ ${esc(REPLY.t)}<b onclick="mNoReply()">✕</b></div>`);return r};
+ const c=g("cbar");if(c&&REPLY&&REPLY.c==id&&!SEL&&!g("v11rp"))c.insertAdjacentHTML("afterbegin",`<div id="v11rp" class="v11q">↩️ ${REPLY.th?`<img src="${esc(REPLY.th)}" style="width:34px;height:34px;object-fit:cover;border-radius:6px;vertical-align:middle"> `:""}${esc(REPLY.t)}<b onclick="mNoReply()">✕</b></div>`);return r};
 function pinAsk(title,cb){if(!DB.pin)return setPin(cb);window.__pk=cb;sheet(`<h3>🔒 ${title}</h3><input id="pk" type="password" inputmode="numeric" maxlength="8" placeholder="PIN"><button class="btn" style="margin-top:10px" onclick="pinOk()">খুলুন</button>`)}
 window.pinOk=()=>{if(btoa(g("pk").value.trim())!=DB.pin)return toast("ভুল PIN");closeSheet();__pk()};
 const _go=window.go;window.go=function(){UNL.clear();REPLY=null;return _go.apply(this,arguments)};
@@ -4615,6 +4615,7 @@ async function push(){
  }
  for(const pk of Object.keys(sent))if(!cur[pk]){delete sent[pk];deleteDoc(doc(db,"posts",pk)).catch(warn)}
 }
+const marked=new Set();setInterval(()=>{try{if(!uid)return;for(const k of cuids)for(const m of DB.chats[k]||[]){if(m.f!=="them"||!m.cid||m.x)continue;const u={};if(!m.dl)u.dl=1;if(!m.sn&&PG==="chat"&&CHAT===k&&!document.hidden)u.sn=1;const key=m.cid+Object.keys(u);if(key===m.cid||marked.has(key))continue;marked.add(key);updateDoc(doc(db,"messages",m.cid),u).catch(warn)}}catch(e){}},1500);
 async function pushAll(){try{await push()}catch(e){warn(e)}try{pushChats()}catch(e){warn(e)}}
 window.__sync=()=>{if(pulling)return;clearTimeout(timer);timer=setTimeout(pushAll,700)};
 onAuthStateChanged(auth,async u=>{
@@ -5115,7 +5116,7 @@ function finish(note){const c=CC;if(!c)return;CC=null;ring(0);[c.tm].forEach(cle
  try{c.stream&&c.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{c.call&&c.call.close()}catch(e){}
  setTimeout(()=>{try{c.dc&&c.dc.close()}catch(e){}try{c.peer&&c.peer.destroy()}catch(e){}},1200);
  g("ccr").srcObject=null;g("ccl").srcObject=null;cc.className="";bar.classList.remove("on");
- if(c.out||c.in)log(c,note);toast(c.t0?TX("কল শেষ","Call ended")+" · "+fmt((Date.now()-c.t0)/1000):(note?nm(c.k)+" "+note:TX("কল শেষ","Call ended")))}
+ if(c.out)log(c,note);toast(c.t0?TX("কল শেষ","Call ended")+" · "+fmt((Date.now()-c.t0)/1000):(note?nm(c.k)+" "+note:TX("কল শেষ","Call ended")))}
 function hang(){const c=CC;if(!c)return;if(c.in&&!c.t0&&!c.stream){sig(c.call.peer,{t:"dec"});c.dec=1;finish();return}try{c.dc&&c.dc.open&&c.dc.send({t:"end"})}catch(e){}finish()}
 
 /* ---- কল করা ---- */
@@ -8732,7 +8733,7 @@ function card(c){const kd=c.v?T("ভিডিও কল","video call"):T("ভয
  sub=c.s==="ok"?T("কথা হয়েছে ","Duration ")+dur(c.d||0):miss?T("কলটি ধরা হয়নি","Not answered"):c.in?T("আপনি কেটে দিয়েছেন","You declined"):esc(c.n||T("ধরেনি","No answer")),
  arrow=miss?"M6 6l12 12M18 6 6 18":c.in?"M18 6 7 17M7 8v9h9":"M6 18 17 7M8 7h9v9";
  return `<span class="mvcl"><span class="mvcl-i" style="--k:${col}">${c.v?V:P}${A(arrow)}</span><span><b>${title}</b><small>${sub}</small></span></span>`}
-const _m=window.msgH;window.msgH=function(m,i){const h=_m(m,i);if(m.x||!m.cl||!m.t)return h;const t=esc(m.t);return h.includes(t)?h.replace(t,()=>card(m.cl)):h};
+const _m=window.msgH;window.msgH=function(m,i){const h=_m(m,i);if(m.x||!m.cl||!m.t)return h;const t=esc(m.t);return h.includes(t)?h.replace(t,()=>card(m.f==="them"?{...m.cl,in:1,s:m.cl.s==="ok"?"ok":"miss"}:m.cl)):h};
 try{msgH=window.msgH}catch(e){}
 })();</script>
 <style id="v63css">
@@ -8792,6 +8793,27 @@ const open0=window.v60Open;window.v60Open=function(i){
  ac.style.top=Math.min(c.top,innerHeight-ac.offsetHeight)+"px";
  if(rb){let t=r.top-rb.offsetHeight-8;if(t<70)t=Math.min(r.bottom+8,c.top-rb.offsetHeight-8);rb.style.top=Math.max(70,t)+"px"}
 };
+})();</script>
+<style id="v65css">
+body:has(#chat.on) #appbar{display:none!important}
+#ms .mvcl{overflow:visible;padding:3px 4px 4px 0}
+#ms .mvcl-i{box-shadow:none!important;width:38px;height:38px;min-height:38px;overflow:visible}
+#ms .mvcl small{color:inherit!important}
+html:root:root:root:root body #chat #ms .m .v60t{font-size:9px!important;opacity:1!important;color:color-mix(in srgb,currentColor 55%,#ffc83d)!important}
+#ms .v60t b{margin-left:5px;font-weight:700}#ms .v60t b.sn{color:#7dd3fc}
+#ms .v61p svg{margin:0!important}
+html body #chat #chatBox>.row:first-child:not(:has(.mvhbar)) button:not([onclick*="go("]),html body #chat #cbar button[aria-label="Attach"],html body #chat #cbar .row>button:last-child,html body #v60ov.mvhold .v60ac i{position:relative;box-shadow:inset 0 -4px 7px rgba(0,0,0,.28),inset 0 0 0 2px rgba(255,255,255,.35),0 0 0 4px rgba(139,92,246,.22),0 6px 14px rgba(80,60,200,.45)!important}
+html body #chat #chatBox>.row:first-child:not(:has(.mvhbar)) button:not([onclick*="go("])::before,html body #chat #cbar button[aria-label="Attach"]::before,html body #chat #cbar .row>button:last-child::before,html body #v60ov.mvhold .v60ac i::before{content:"";position:absolute;left:17%;right:17%;top:5%;height:44%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,0));pointer-events:none}
+</style>
+<script id="v65">(function(){
+const _m=window.msgH;window.msgH=function(m,i){const h=_m(m,i);if(m.x||m.cl||m.f!=="me"||!(window.__cloud&&window.__cloud(CHAT)))return h;
+ const bn=S.lang==="bn",st=m.sn?["sn","✓✓ "+(bn?"সিন":"Seen")]:m.dl?["","✓✓ "+(bn?"ডেলিভার্ড":"Delivered")]:m.cid?["","✓ "+(bn?"সেন্ড":"Sent")]:["","◷"];
+ return h.replace(/(<span class="v60t">[^<]*)/,'$1<b class="'+st[0]+'">'+st[1]+'</b>')};
+try{msgH=window.msgH}catch(e){}
+/* reactions appear next to the finger */
+let fy=0;document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("#ms"))fy=e.clientY},true);
+const o0=window.v60Open;window.v60Open=function(i){o0(i);const rb=document.querySelector("#v60ov.mvhold .v60rb"),ac=document.querySelector("#v60ov.mvhold .v60ac");if(!rb||!ac||!fy)return;
+ const h=rb.offsetHeight,t=fy>innerHeight/2?fy-h-28:fy+28;rb.style.top=Math.max(8,Math.min(t,ac.getBoundingClientRect().top-h-8))+"px"};
 })();</script>
 </body>
 </html>
