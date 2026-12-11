@@ -1887,7 +1887,7 @@ window.selMode=()=>{SM=1;SS.clear();exitBar();const d=document.createElement("di
 function exitBar(){const b=$("selbar");b&&b.remove()}
 window.exitSel=()=>{SM=0;SS.clear();exitBar();document.querySelectorAll("#il .csel").forEach(r=>r.classList.remove("csel"))};
 window.selDel=()=>{if(!SS.size)return toast("Select a chat first");sheet(`<h3>Delete ${SS.size} chat(s)?</h3><small>Messages are deleted from this device.</small><button class="btn" style="background:#dc2626!important" onclick="selDel2()">Delete</button><button class="btn alt" onclick="closeSheet()">Cancel</button>`)};
-window.selDel2=()=>{SS.forEach(i=>{DB.chats[i]=[];gone().push(i)});save();closeSheet();exitSel();fillI();toast("Deleted ✓")};
+window.selDel2=()=>{SS.forEach(i=>{window.mvGone(i);gone().push(i)});save();closeSheet();exitSel();fillI();toast("Deleted ✓")};
 window.selHide=()=>{if(!SS.size)return toast("Select a chat first");if(!DB.pin)return setPin(selHide);SS.forEach(i=>{hid().includes(i)||hid().push(i)});save();exitSel();fillI();toast("Chats hidden 🔒")};
 window.setPin=cb=>{window.__pcb=cb;sheet(`<h3>Create secret PIN</h3><small>This PIN protects your hidden chats (min 4 digits)</small><input id="pin1" type="password" inputmode="numeric" maxlength="8" placeholder="PIN"><button class="btn" style="margin-top:10px" onclick="pinSave()">Save PIN</button>`)};
 window.pinSave=()=>{const v=$("pin1").value.trim();if(v.length<4)return toast("PIN must be at least 4 digits");DB.pin=btoa(v);save();closeSheet();window.__pcb&&window.__pcb()};
@@ -2152,7 +2152,7 @@ document.addEventListener("pointerdown",e=>{const r=e.target.closest&&e.target.c
 ["pointerup","pointercancel","pointermove"].forEach(n=>document.addEventListener(n,()=>clearTimeout(lp),true));
 document.addEventListener("click",e=>{const r=e.target.closest&&e.target.closest("#il .li");if(!r)return;if(held){held=0;e.stopPropagation();e.preventDefault();return}if(IBS){e.stopPropagation();e.preventDefault();const i=idOf(r);IBS.has(i)?IBS.delete(i):IBS.add(i);paint()}},true);
 g("v10c").onclick=()=>{IBS=null;paint()};
-g("v10d").onclick=()=>{if(!IBS||!confirm("নির্বাচিত চ্যাট মুছবেন?"))return;IBS.forEach(i=>{DB.chats[i]=[]});save();IBS=null;paint();fillI()};
+g("v10d").onclick=()=>{if(!IBS||!confirm("নির্বাচিত চ্যাট মুছবেন?"))return;IBS.forEach(i=>window.mvGone(i));save();IBS=null;paint();fillI()};
 g("v10b").onclick=()=>{if(!IBS||!confirm("নির্বাচিতদের ব্লক করবেন?"))return;IBS.forEach(i=>{if(!DB.blk.includes(i))DB.blk.push(i);DB.fol=DB.fol.filter(x=>x!=i)});save();IBS=null;paint();fillI();toast("ব্লক করা হয়েছে")};
 g("v10h").onclick=()=>{if(!IBS)return;const go=()=>{const h=HID();IBS.forEach(i=>{if(!h.includes(i))h.push(i)});W("mv_hid",JSON.stringify(h));IBS=null;paint();fillI();toast("হাইড হয়েছে")};if(!L("mv_hpw",""))mvPwSet(pw=>{W("mv_hpw",pw);go()});else go()};
 window.showHidden=function(){const pw=L("mv_hpw","");if(!pw)return mvPwSet(p=>{W("mv_hpw",p);window.showHidden()});return mvPwAsk(pw,()=>{const h=HID();sheet("<h3>Hidden chats</h3>"+(h.map(i=>U(i)?`<div class="li" style="display:flex;gap:10px;align-items:center;margin:8px 0">${avH(i)}<b style="flex:1">${esc(U(i).n)}</b><button class="btn sm" onclick="unHide('${i}')">Unhide</button></div>`:"").join("")||"<small>খালি</small>"))})};
@@ -2767,7 +2767,7 @@ function paint(){document.querySelectorAll("#il .li").forEach(r=>r.classList.tog
 window.mvEnd=()=>{MS=null;closePop();paint()};
 const after=m=>{MS=null;closePop();try{save()}catch(e){}paint();try{fillI()}catch(e){}mvDone(m)};
 window.mvA=k=>{const L=ids();if(!L.length)return toast(T2("আগে চ্যাট সিলেক্ট করুন","Select a chat first"));
- if(k=="del")mvConfirm({t:T2("চ্যাট মুছবেন?","Delete chats?"),m:T2("মুছে ফেললে আর ফেরত আনা যাবে না।","This cannot be undone."),ok:T2("ডিলিট","Delete"),red:1},()=>{L.forEach(i=>{DB.chats[i]=[]});after(T2("চ্যাট মুছে ফেলা হয়েছে","Chats deleted"))});
+ if(k=="del")mvConfirm({t:T2("চ্যাট মুছবেন?","Delete chats?"),m:T2("মুছে ফেললে আর ফেরত আনা যাবে না।","This cannot be undone."),ok:T2("ডিলিট","Delete"),red:1},()=>{L.forEach(i=>window.mvGone(i));after(T2("চ্যাট মুছে ফেলা হয়েছে","Chats deleted"))});
  else if(k=="blk")mvConfirm({t:T2("ব্লক করবেন?","Block?"),m:T2("ব্লক করলে মেসেজ ও ফলো বন্ধ হবে।","They won't be able to message you."),ok:T2("ব্লক","Block"),red:1},()=>{L.forEach(i=>{if(!DB.blk.includes(i))DB.blk.push(i);DB.fol=(DB.fol||[]).filter(x=>x!=i)});after(T2("ব্লক করা হয়েছে","Blocked"))});
  else if(k=="rm")mvConfirm({t:T2("লিস্ট থেকে রিমুভ করবেন?","Remove from list?"),m:T2("মেসেজ মুছবে না। আবার মেসেজ করলে বা সার্চ করলে চ্যাট ফিরে পাবেন।","Messages are kept. The chat comes back when you message again or search."),ok:T2("রিমুভ","Remove")},()=>{DB.rm=DB.rm||{};L.forEach(i=>DB.rm[i]=Date.now());after(T2("লিস্ট থেকে রিমুভ হয়েছে","Removed from list"))});
  else if(k=="hide")mvConfirm({t:T2("চ্যাট হাইড করবেন?","Hide chats?"),m:T2("হাইড করা চ্যাট পাসওয়ার্ড ছাড়া দেখা যাবে না।","Hidden chats need your password."),ok:T2("হাইড","Hide")},()=>{const go=()=>{let h=[];try{h=JSON.parse(LS_("mv_hid","[]"))}catch(e){}L.forEach(i=>{if(!h.includes(i))h.push(i)});WS("mv_hid",JSON.stringify(h));after(T2("চ্যাট হাইড হয়েছে","Chats hidden"))};if(!LS_("mv_hpw",""))mvPwSet(p=>{WS("mv_hpw",p);go()});else go()})};
@@ -4544,7 +4544,7 @@ function applyMsgs(){
       if(old&&ps!==undefined&&lo!==ps){if(lo)r.me=lo;else delete r.me}else rxs[x.cid]=r.me||"";
       if(r.me||r.them)m.rx=r;else delete m.rx}
     msent[x.cid]={x:x.x?1:0,h:hd?1:0,vw:x.vw?1:0};tsCid[k+":"+x.ts]=x.cid;return m});
-   DB.chats[k]=arr.concat(keep);chatCids[k]=new Set(arr.map(m=>m.cid));touched.push(k)});
+   DB.chats[k]=arr.filter(m=>!(m.ts<=((DB.cut||{})[k]||0))).concat(keep);chatCids[k]=new Set(arr.map(m=>m.cid));touched.push(k)});
   save()});
  touched.forEach(paintChat);redraw()}
 function pushChats(){
@@ -8814,6 +8814,28 @@ try{msgH=window.msgH}catch(e){}
 let fy=0;document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("#ms"))fy=e.clientY},true);
 const o0=window.v60Open;window.v60Open=function(i){o0(i);const rb=document.querySelector("#v60ov.mvhold .v60rb"),ac=document.querySelector("#v60ov.mvhold .v60ac");if(!rb||!ac||!fy)return;
  const h=rb.offsetHeight,t=fy>innerHeight/2?fy-h-28:fy+28;rb.style.top=Math.max(8,Math.min(t,ac.getBoundingClientRect().top-h-8))+"px"};
+})();</script>
+<style id="v66css">
+html body #chat #chatBox>.row:first-child:not(:has(.mvhbar))>button{position:relative;box-shadow:inset 0 -4px 7px rgba(0,0,0,.28),inset 0 0 0 2px rgba(255,255,255,.35),0 0 0 4px rgba(139,92,246,.22),0 6px 14px rgba(80,60,200,.45)!important}
+html body #chat #chatBox>.row:first-child:not(:has(.mvhbar))>button::before{content:"";position:absolute;left:17%;right:17%;top:5%;height:44%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,0));pointer-events:none}
+html body #chat #ms .m .v60t b.sn{color:#38f5ff!important;text-shadow:0 0 4px rgba(0,0,0,.4)}
+#mvsg{display:flex;gap:8px;overflow-x:auto;padding:8px 0;flex:none;scrollbar-width:none}
+#mvsg button{flex:none;border:0;border-radius:99px;padding:9px 14px;font:700 13px system-ui;color:#fff;background:linear-gradient(135deg,#8b5cf6,#ec4899);box-shadow:inset 0 -3px 4px #0003,0 4px 10px #0003;animation:mvsg 2s ease-in-out infinite}
+#mvsg button.e{font-size:22px;padding:4px 10px;background:var(--cd,#fff)}
+#mvsg button:nth-child(even){animation-delay:.4s}
+@keyframes mvsg{50%{transform:translateY(-4px) scale(1.05)}}
+</style>
+<script id="v66">(function(){
+/* deleted chats leave the list and stay deleted until a new message */
+window.mvGone=i=>{DB.chats[i]=[];(DB.cut=DB.cut||{})[i]=Date.now();(DB.rm=DB.rm||{})[i]=Date.now()};
+/* first-message suggestions */
+setInterval(()=>{const old=document.getElementById("mvsg"),cb=document.getElementById("cbar"),mi=document.getElementById("mi");
+ const show=PG==="chat"&&cb&&mi&&!mi.disabled&&!mi.value&&!(DB.chats[CHAT]||[]).some(m=>m.f==="me");
+ if(!show){old&&old.remove();return}if(old&&old.dataset.c===String(CHAT))return;old&&old.remove();
+ const d=document.createElement("div");d.id="mvsg";d.dataset.c=CHAT;
+ const L=S.lang==="bn"?["👋 হাই","হ্যালো! 😊","আসসালামু আলাইকুম","কেমন আছেন?","পরিচিত হতে পারি? 🤝"]:["👋 Hi","Hello! 😊","How are you?","Nice to meet you 🤝","Can we be friends?"];
+ L.concat(["❤️","😍","🔥","👍","🌹"]).forEach(t=>{const b=document.createElement("button");b.textContent=t;if(t.length<3)b.className="e";b.onclick=()=>{const x=document.getElementById("mi");x.value=t;d.remove();sendM()};d.appendChild(b)});
+ cb.before(d)},600);
 })();</script>
 </body>
 </html>
