@@ -8086,7 +8086,7 @@ let st=null,el=null;
 async function begin(e){
  if(st){if(st.phase==="starting"&&st.released)st=null;else return}
  const s=st={phase:"starting",id:CHAT,x0:e.clientX,y0:e.clientY,dx:0,dy:0,released:false,pid:e.pointerId,chunks:[],hist:[],lvl:0,pos:{}};
- try{const a=document.activeElement;a&&a.blur&&a.blur()}catch(_){}
+ 
  let stream;
  try{
   if(!navigator.mediaDevices||!window.MediaRecorder)throw new Error("x");
@@ -8734,6 +8734,64 @@ function card(c){const kd=c.v?T("ভিডিও কল","video call"):T("ভয
  return `<span class="mvcl"><span class="mvcl-i" style="--k:${col}">${c.v?V:P}${A(arrow)}</span><span><b>${title}</b><small>${sub}</small></span></span>`}
 const _m=window.msgH;window.msgH=function(m,i){const h=_m(m,i);if(m.x||!m.cl||!m.t)return h;const t=esc(m.t);return h.includes(t)?h.replace(t,()=>card(m.cl)):h};
 try{msgH=window.msgH}catch(e){}
+})();</script>
+<style id="v63css">
+html body #chat{padding-top:0!important}
+html body #chat #chatBox>.row:first-child:not(:has(.mvhbar)){margin:0 -12px!important;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 8px!important}
+html body #chat #chatBox>.row:first-child:not(:has(.mvhbar)),html body #chat #cbar{border-radius:0!important;border:0!important;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(0,0,0,.07)),var(--mvbar,#fff)!important}
+html body #chat #chatBox>.row:first-child:not(:has(.mvhbar)){box-shadow:inset 0 -3px 0 rgba(0,0,0,.14),0 5px 10px -3px rgba(0,0,0,.35)!important}
+html body #chat #cbar{box-shadow:inset 0 3px 0 rgba(255,255,255,.18),0 -5px 10px -3px rgba(0,0,0,.3)!important}
+html body #chat #chatBox>.row:first-child:not(:has(.mvhbar))>button,html body #chat #chatBox>.row:first-child:not(:has(.mvhbar)) span>button,html body #chat #cbar button[aria-label="Attach"],html body #chat #cbar .row>button:last-child{--g:#8b5cf6,#6d28d9;flex:none;width:40px!important;height:40px!important;min-width:40px!important;padding:0!important;border:0!important;border-radius:50%!important;display:grid!important;place-items:center;color:#fff!important;background:linear-gradient(180deg,var(--g))!important;box-shadow:inset 0 2px 2px rgba(255,255,255,.55),inset 0 -3px 4px rgba(0,0,0,.25),0 4px 8px rgba(0,0,0,.28)!important}
+html body #chat #chatBox>.row:first-child:not(:has(.mvhbar)) button[aria-label="Audio call"]{--g:#34e070,#0f9f45}
+html body #chat #chatBox>.row:first-child:not(:has(.mvhbar)) button[aria-label="Video call"],html body #chat #cbar .row>button:last-child{--g:#4db2ff,#1d5fe0}
+html body #chat #cbar button[aria-label="Attach"]{--g:#ffb347,#f4511e}
+html body #chat #cbar .v61iw #mi{margin:0!important}
+html body #chat #cbar .v61g{top:0!important;bottom:0!important;margin:auto 0!important;transform:none!important}
+html:root:root:root body #chat #ms .m .v60t{float:none!important;display:block!important;text-align:right;margin:3px 0 0!important}
+html:root:root:root body #chat #ms .m.v61vc{width:min(66%,220px)!important;min-width:190px!important;padding:6px 10px 5px!important}
+#ms .v61a{gap:8px}#ms .v61p{width:32px;height:32px}#ms .v61p svg{width:17px;height:17px}#ms .v61w{height:20px}#ms .v61r{margin-top:2px;font-size:10.5px}
+#ms .m{touch-action:pan-y}
+</style>
+<script id="v63">(function(){
+const _m=window.msgH;window.msgH=function(m,i){const h=_m(m,i);return m.x?h:h.replace('class="m ','data-mi="'+i+'" class="m ')};
+try{msgH=window.msgH}catch(e){}
+/* keyboard stays open while using the mic */
+const keep=e=>{if(document.activeElement&&document.activeElement.id==="mi"&&e.target.closest&&e.target.closest("#mic,#mvv"))e.preventDefault()};
+document.addEventListener("mousedown",keep,true);document.addEventListener("touchstart",keep,{capture:true,passive:false});
+/* swipe a message to the right to reply */
+let w=null;
+document.addEventListener("touchstart",e=>{const m=e.target.closest&&e.target.closest("#ms .m[data-mi]");w=m&&!e.target.closest(".v61w")?{m,x:e.touches[0].clientX,y:e.touches[0].clientY,d:0}:null},{passive:true});
+document.addEventListener("touchmove",e=>{if(!w)return;const x=e.touches[0].clientX-w.x,y=Math.abs(e.touches[0].clientY-w.y);
+ if(!w.d&&y>12&&y>Math.abs(x)){w=null;return}if(x>12&&x>y){if(!w.d)try{mLE()}catch(_){}w.d=Math.min(x,80);w.m.style.transform="translateX("+w.d+"px)"}},{passive:true});
+const end=e=>{const c=w;w=null;if(!c||!c.d)return;c.m.style.transform="";if(c.d>55&&e.type==="touchend"){if(e.cancelable)e.preventDefault();SEL=new Set([+c.m.dataset.mi]);mReply()}};
+document.addEventListener("touchend",end,{passive:false});document.addEventListener("touchcancel",end);
+})();</script>
+<style id="v64css">
+html body #v60ov.mvhold{display:block;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:0!important}
+html body #v60ov.mvhold .v60rb{position:fixed;margin:0;left:50%;transform:translateX(-50%);max-width:96vw;animation:none}
+html body #v60ov.mvhold .v60ac{position:fixed!important;left:0;right:0;bottom:auto;width:100%!important;max-width:none!important;margin:0!important;display:flex!important;flex-direction:row!important;gap:0;padding:6px 4px!important;border-radius:0!important;background:var(--mvbar,#fff)!important;box-shadow:0 -5px 12px rgba(0,0,0,.3)!important;overflow:visible!important}
+html body #v60ov.mvhold .v60ac button{flex:1;display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;gap:4px;border:0!important;background:none!important;padding:2px!important;color:var(--mvtx,#111)!important;font:700 11.5px system-ui!important}
+html body #v60ov.mvhold .v60ac i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-style:normal;color:#fff;font-size:18px;background:linear-gradient(180deg,var(--g1),var(--g2));box-shadow:inset 0 2px 2px #fff8,inset 0 -3px 4px #0004,0 4px 8px #0004}
+html body #v60ov.mvhold .v60ac i svg{width:20px;height:20px;color:#fff}
+html body #v60ov.mvhold .mvmore{display:none;position:absolute;right:6px;bottom:calc(100% + 6px);min-width:170px;padding:6px;border-radius:14px;background:var(--cd,#fff);box-shadow:0 10px 28px #0006}
+html body #v60ov.mvhold .mvmore.on{display:block}
+html body #v60ov.mvhold .mvmore button{flex-direction:row!important;justify-content:flex-start;width:100%;gap:10px;padding:10px!important;font-size:14px!important;color:var(--tx,#111)!important}
+html body #v60ov.mvhold .mvmore i{width:30px;height:30px}
+</style>
+<script id="v64">(function(){
+const open0=window.v60Open;window.v60Open=function(i){
+ const el=document.querySelector('#ms .m[data-mi="'+i+'"]'),r=el&&el.getBoundingClientRect(),cb=document.getElementById("cbar"),c=cb&&cb.getBoundingClientRect();
+ open0(i);const o=document.getElementById("v60ov"),m=(DB.chats[CHAT]||[])[i];if(!o||!r||!c)return;
+ const ac=o.querySelector(".v60ac"),rb=o.querySelector(".v60rb"),pw=o.querySelector(".v60pw");if(!ac)return;o.classList.add("mvhold");pw&&pw.remove();
+ const bn=S.lang==="bn",T=(a,b)=>bn?a:b,all=[...ac.querySelectorAll("button")],red=all.filter(b=>b.classList.contains("red")),rest=all.filter(b=>!b.classList.contains("red")),sel=rest.pop(),fwd=m.x?null:rest.pop();
+ const paint=(b,a,z,label)=>{if(!b)return;const ic=document.createElement("i"),sv=b.querySelector("svg");ic.style.cssText="--g1:"+a+";--g2:"+z;sv&&ic.appendChild(sv);b.prepend(ic);if(label)b.querySelector("span").textContent=label};
+ paint(fwd,"#4db2ff","#1d5fe0",T("ফরওয়ার্ড","Forward"));paint(red[0],"#ffb347","#ea580c",T("আমার জন্য ডিলিট","Delete for me"));paint(red[1],"#ff6b6b","#c81e1e",T("সবার জন্য ডিলিট","For everyone"));
+ const box=document.createElement("div");box.className="mvmore";rest.concat(sel).forEach(b=>{paint(b,"#a78bfa","#6d28d9");box.appendChild(b)});
+ const more=document.createElement("button");more.innerHTML='<i style="--g1:#34e070;--g2:#0f9f45">☰</i><span>'+T("আরও","More")+'</span>';more.onclick=e=>{e.stopPropagation();box.classList.toggle("on")};
+ [fwd,red[0],red[1],more].forEach(b=>b&&ac.appendChild(b));ac.appendChild(box);
+ ac.style.top=Math.min(c.top,innerHeight-ac.offsetHeight)+"px";
+ if(rb){let t=r.top-rb.offsetHeight-8;if(t<70)t=Math.min(r.bottom+8,c.top-rb.offsetHeight-8);rb.style.top=Math.max(70,t)+"px"}
+};
 })();</script>
 </body>
 </html>
