@@ -917,9 +917,9 @@ function ensureMe(cb){if(DB.me)return cb();ME_CB=cb;sheet('<h3>স্বাগ�
 function mkMe(){const n=$("nm").value.trim();if(!n)return toast("নাম লিখুন");const id=$("nid").value.trim().toLowerCase().replace(/^@/,"");if(!idOk(id))return toast("আইডি ৪-২০ অক্ষর: a-z, 0-9, _");if(!idFree(id,"me"))return toast("এই আইডি আগে থেকেই আছে, অন্য আইডি দিন");DB.users.me={n,id,a:"",b:"",on:1,j:Date.now(),fg:[],act:0};DB.me=1;save();closeSheet();chime();burst(20);toast("স্বাগতম! আপনি নতুন সদস্য 🆕");listen();ME_CB&&ME_CB()}
 
 /* feed */
-const postH=p=>{const u=U(p.u),lk=p.l.includes("me");return `<div class="post"><div class="ph">${avH(p.u,1)}<div><span class="nmr"><b onclick="pf('${p.u}')">${esc(u.n)}</b>${badge(p.u)}</span><small class="uid">@${esc(u.id)}</small><small>${ago(p.ts)} ${{fol:"· Followers",fri:"· Friends",me:"· Only me"}[p.vis]||""}</small></div><button class="dots" onclick="menu('${p.u}',${p.id})">⋯</button></div>${postBody(p)}<div class="pa"><button class="${lk?"lk":""}" onclick="like(${p.id})" onpointerdown="rxStart(${p.id},this)" onpointerup="rxEnd()" onpointerleave="rxEnd()" onpointercancel="rxEnd()" oncontextmenu="return false">${p.rx&&p.rx.me?`<span style="font-size:19px">${p.rx.me}</span>`:ic("heart",20)} ${p.l.length}</button><button onclick="cmt(${p.id})">${ic("chat",20)} ${p.c.length}</button></div></div>`};
+const postH=p=>{const u=U(p.u),lk=p.l.includes("me");return `${window.__mvLbl?window.__mvLbl(p):""}<div class="post" data-pk="${p.pk||""}"><div class="ph">${avH(p.u,1)}<div><span class="nmr"><b onclick="pf('${p.u}')">${esc(u.n)}</b>${badge(p.u)}</span><small class="uid">@${esc(u.id)}</small><small>${ago(p.ts)} ${{fol:"· Followers",fri:"· Friends",me:"· Only me"}[p.vis]||""}</small></div><button class="dots" onclick="menu('${p.u}',${p.id})">⋯</button></div>${postBody(p)}<div class="pa"><button class="${lk?"lk":""}" onclick="like(${p.id})" onpointerdown="rxStart(${p.id},this)" onpointerup="rxEnd()" onpointerleave="rxEnd()" onpointercancel="rxEnd()" oncontextmenu="return false">${p.rx&&p.rx.me?`<span style="font-size:19px">${p.rx.me}</span>`:ic("heart",20)} ${p.l.length}</button><button onclick="cmt(${p.id})">${ic("chat",20)} ${p.c.length}</button></div></div>`};
 function rFeed(){PG="feed";const st=DB.stories.map((s,i)=>Date.now()-s.ts<day&&!DB.blk.includes(s.u)?`<div class="st" onclick="viewStory(${i})"><div class="sr">${U(s.u).a}</div><small>${esc(U(s.u).n)}</small></div>`:"").join("");
- $("feedBox").innerHTML=`<div class="stories"><div class="st" onclick="addStory()"><div class="sr add">＋</div><small>স্টোরি</small></div>${st}</div><div class="card"><b onclick="newPost(1)">🖼️ কিছু শেয়ার করুন...</b> <span onclick="newPost(1)" style="font-size:24px;margin-left:8px">📷</span> <span onclick="newPost(2)" style="font-size:24px">🎬</span> <span onclick="newPost(0)" style="font-size:20px;margin-left:6px;font-weight:900">Aa</span></div>`+(DB.posts.filter(p=>!DB.blk.includes(p.u)&&vp(p)).map(postH).join("")||"<small>কোনো পোস্ট নেই</small>")}
+ $("feedBox").innerHTML=`<div class="stories"><div class="st" onclick="addStory()"><div class="sr add">＋</div><small>স্টোরি</small></div>${st}</div><div class="card"><b onclick="newPost(1)">🖼️ কিছু শেয়ার করুন...</b> <span onclick="newPost(1)" style="font-size:24px;margin-left:8px">📷</span> <span onclick="newPost(2)" style="font-size:24px">🎬</span> <span onclick="newPost(0)" style="font-size:20px;margin-left:6px;font-weight:900">Aa</span></div>`+((window.__mvRank||(x=>x))(DB.posts.filter(p=>!DB.blk.includes(p.u)&&vp(p))).map(postH).join("")||"<small>কোনো পোস্ট নেই</small>")}
 function like(id){const p=DB.posts.find(x=>x.id==id),i=p.l.indexOf("me");i<0?p.l.push("me"):p.l.splice(i,1);if(i<0)act(1);save();if(i<0)burst(5);refresh()}
 function cmt(id){const p=DB.posts.find(x=>x.id==id);sheet(`<h3>কমেন্ট</h3>${p.c.map(c=>`<p><b>${esc(U(c.u).n)}</b> ${esc(c.t)}</p>`).join("")||"<small>এখনো কমেন্ট নেই</small>"}<div class="row"><input id="ci" placeholder="কমেন্ট লিখুন"><button class="btn sm" onclick="addC(${id})">পাঠান</button></div>`)}
 function addC(id){const t=$("ci").value.trim();if(!t)return;DB.posts.find(x=>x.id==id).c.push({u:"me",t});act(1);save();cmt(id);refresh()}
@@ -992,7 +992,7 @@ function pSheet(){const f=window.PF,st='style="width:100%;aspect-ratio:3/4;objec
 newPost=function(m){window.PF=null;window.PV="all";window.PS=0;ensureMe(()=>{if(!m)return pSheet();pickFile(m==2?"video/*":"image/*",f=>{window.PF=f;pSheet()})})};
 function whoV(){const a=(DB.vis&&DB.vis.me)||[];sheet('<h3>Who Viewed Me</h3>'+(a.map(x=>`<div class="li" onclick="closeSheet();pf('${x.u}')">${avH(x.u)}<div><span class="nmr"><b>${esc(U(x.u).n)}</b>${badge(x.u)}</span><small>${ago(x.ts)}</small></div></div>`).join("")||"<small>No viewers yet</small>"))}
 function moreM(){sheet('<h3>More</h3><small>Mirvo v3</small><button class="btn alt" onclick="closeSheet();openSet()">Settings</button><button class="btn alt" onclick="if(confirm(\'Delete all data?\'))wipe()">Delete all data</button>')}
-function helpM(){sheet('<h3>Help & Support</h3><small>সমস্যা বা অপব্যবহার রিপোর্ট করুন</small><button class="btn alt" onclick="closeSheet();repSheet()">Report a problem</button>')}
+function helpM(){sheet('<h3>Help & Support</h3><small>সমস্যা বা অপব্যবহার রিপোর্ট করুন</small><button class="btn alt" onclick="closeSheet();repSheet()">Report a problem</button><button class="btn alt" onclick="closeSheet();mvPromoApply()">📣 প্রচারের আবেদন (Promote)</button>')}
 rProfile=function(id){PG="prof";PID=id;const u=U(id),me=id=="me",f=FR(id).length,g=FG(id).length,on=u.on||me,ph=DB.posts.filter(p=>p.u==id&&p.m&&!p.v).length;
 const cv=u.cv?`url(${u.cv}) center/cover`:"linear-gradient(135deg,#ff9a3c,#ff5fa2 45%,#9b5cff 75%,#22d3ee)",pl=(i,l,fn)=>`<div class="pill" onclick="${fn}">${i}<b>${l}</b></div>`;
 $("profBox").innerHTML=`<div class="cvr" style="background:${cv}">${me?'<button class="cvb" onclick="pickImg(\'cv\')">🖼</button><button class="wv" onclick="whoV()">👁 Who Viewed Me</button>':""}<div class="dpw"><div class="dp">${u.ph?`<img src="${u.ph}">`:u.a}</div>${me?'<button class="dpc" onclick="pickImg(\'ph\')">📷</button>':""}</div></div>
@@ -1371,7 +1371,7 @@ window.fbGuest=async function(){try{const r=await signInAnonymously(auth);try{se
  window.lgGuest()};
 const ptype=()=>{const u=auth.currentUser;if(!u)return "";if(u.isAnonymous)return "anonymous";const i=u.providerData.map(p=>p.providerId);return i.includes("password")?"password":i[0]||"other"};
 const reauth=async pw=>{const u=auth.currentUser,t=ptype();if(t==="anonymous"||t==="phone")return;if(t==="password")return reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,pw));return reauthenticateWithPopup(u,t==="facebook.com"?new FacebookAuthProvider():new GoogleAuthProvider())};
-window.mvAcct={type:ptype,change:async(o,n)=>{await reauth(o);await updatePassword(auth.currentUser,n)},remove:async pw=>{await reauth(pw);await deleteDoc(doc(db,"users",auth.currentUser.uid)).catch(()=>alert("সার্ভারের প্রোফাইল রেকর্ড মোছা যায়নি (Firestore rules দেখুন)। লগইন অ্যাকাউন্ট ডিলিট করা হচ্ছে।"));await deleteUser(auth.currentUser)}};
+window.mvAcct={type:ptype,change:async(o,n)=>{await reauth(o);await updatePassword(auth.currentUser,n)},remove:async pw=>{await reauth(pw);await setDoc(doc(db,"track",auth.currentUser.uid),{del:Date.now()},{merge:true}).catch(()=>{});await deleteDoc(doc(db,"users",auth.currentUser.uid)).catch(()=>alert("সার্ভারের প্রোফাইল রেকর্ড মোছা যায়নি (Firestore rules দেখুন)। লগইন অ্যাকাউন্ট ডিলিট করা হচ্ছে।"));await deleteUser(auth.currentUser)}};
 window.lgHome=function(){const b=document.getElementById("lgb");if(!b)return;
  b.innerHTML=`<h2>স্বাগতম</h2><small>চালিয়ে যেতে সাইন ইন করুন</small><button class="lb" onclick="fbIn('google')"><span class="gl">G</span> Google দিয়ে চালিয়ে যান</button><button class="lb" onclick="fbIn('facebook')"><span class="gl" style="color:#1877f2;font-weight:900">f</span> Facebook দিয়ে চালিয়ে যান</button><div id="phs"><button class="lb" onclick="fbPhoneUI()"><span class="gl">📱</span> ফোন নাম্বার দিয়ে চালিয়ে যান</button></div><div id="rcp"></div><div class="lor">অথবা ইমেইল দিয়ে</div><input id="fe" type="email" placeholder="ইমেইল" autocapitalize="off" autocomplete="email"><input id="fp" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" autocomplete="current-password"><button class="lb gu" onclick="fbMail(0)">লগইন</button><button class="lb gu" onclick="fbMail(1)">নতুন অ্যাকাউন্ট খুলুন</button><small style="display:block;text-align:center;margin:8px 0;cursor:pointer;text-decoration:underline" onclick="fbForgot()">পাসওয়ার্ড ভুলে গেছেন?</small><div class="lor">অথবা</div><button class="lb gu" onclick="fbGuest()">গেস্ট হিসেবে চালিয়ে যান</button>`};const _lo=window.logout;window.logout=function(){signOut(auth).catch(()=>{}).finally(()=>_lo())};
 if(document.getElementById("lgb"))lgHome();
@@ -7854,5 +7854,128 @@ html:root body #profBox .pbtn .btn[onclick="asoNo()"]:nth-child(3){background:li
 html:root body #profBox .pbtn .btn[onclick="asoNo()"]:nth-child(4){background:linear-gradient(135deg,#f59e0b 0%,#f97316 100%)!important;box-shadow:0 6px 14px rgba(249,115,22,.33)!important}
 html:root body #profBox .pbtn .btn[onclick="asoNo()"]:nth-child(n+2) svg{color:#fff!important;stroke:#fff}
 </style>
+<style id="mvpcss">.mvspl{margin:8px 14px -6px;font-size:11px;font-weight:800;letter-spacing:.2px;background:linear-gradient(135deg,#ff9f0a,#ff5fa2);-webkit-background-clip:text;background-clip:text;color:transparent}</style>
+<script id="mvpatch">
+/* Mirvo v57+: গোল্ডেন (নির্মাতা) ব্যাজ, অ্যাডমিনের ব্যাজ বাছাই, স্মার্ট ফিড র‍্যাংকিং, প্রমোশন, ভিউ গোনা */
+(function(){
+window.__mvCfg={};window.__mvB={};window.__mvStat={};window.__mvPromos=[];window.__mvUid=null;window.__mvQ={};
+const num=(v,d)=>(v===undefined||v===null||v===""||isNaN(+v))?d:+v;
+/* ---- ব্যাজ ---- */
+try{
+ const svg="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#fff3a8'/><stop offset='.5' stop-color='#ffc928'/><stop offset='1' stop-color='#d98200'/></linearGradient></defs><circle cx='32' cy='32' r='29' fill='url(#g)' stroke='#b36b00' stroke-width='3'/><path d='M15 43 L11 23 L24 32 L32 17 L40 32 L53 23 L49 43 Z' fill='#fff' fill-opacity='.96' stroke='#b36b00' stroke-width='2.2' stroke-linejoin='round'/><rect x='16' y='45' width='32' height='5' rx='2.5' fill='#b36b00'/><circle cx='32' cy='14' r='3' fill='#fff' stroke='#b36b00' stroke-width='1.6'/></svg>";
+ BI.owner="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+ BDG.push({k:"owner",d:"👑 গোল্ডেন ব্যাজ: শুধু Mirvo অ্যাপের নির্মাতারা পান",min:1e9});
+ const _b=bdgs;
+ bdgs=function(id){try{const u=id=="me"?window.__mvUid:id,b=window.__mvB[u];if(b){if(b.owner)return["owner"];if(b.tier&&BDG.some(x=>x.k==b.tier))return[b.tier]}}catch(e){}return _b(id)};
+}catch(e){console.warn("[mvpatch badge]",e)}
+/* ---- প্রমোশন ---- */
+const stat=pk=>window.__mvStat[pk]||{v:0};
+function live(pr,now){const c=window.__mvCfg;if(c.promoOff||pr.status!="run")return false;if(pr.start&&pr.start>now)return false;if(pr.end&&pr.end<now)return false;if(pr.target&&((stat(pr.pk).v||0)-(pr.v0||0))>=pr.target)return false;return true}
+window.__mvLbl=function(p){try{const c=window.__mvCfg;if(c.lblOff||!p.pk)return"";const now=Date.now(),pr=window.__mvPromos.find(x=>x.pk==p.pk&&x.type=="brand"&&live(x,now));return pr?`<div class="mvspl">✨ প্রচারিত${pr.brand?" · "+esc(pr.brand):""}</div>`:""}catch(e){return""}};
+/* ---- স্মার্ট র‍্যাংকিং ---- */
+window.__mvRank=function(list){
+ try{
+  const c=window.__mvCfg,now=Date.now(),pr=window.__mvPromos.filter(x=>live(x,now)),on=!!c.rkOn;
+  if(!on&&!pr.length)return list;
+  const G=num(c.rkG,1.4),wl=num(c.rkWl,1),wc=num(c.rkWc,3),wx=num(c.rkWx,1),wv=num(c.rkWv,.1),tn=num(c.rkNew,3),tm=num(c.rkNewM,1.5),th=num(c.rkThr,8),mn=num(c.rkMin,30),mu=num(c.rkMult,2.5),mx=num(c.rkMax,48),fo=num(c.rkFol,1.25);
+  let a=list.map((p,i)=>{let sc=p.ts||0;
+   if(on){const v=stat(p.pk).v||0,L=(p.l||[]).length,C=(p.c||[]).length,X=p.rx?Object.keys(p.rx).length:0,age=Math.max(0,(now-p.ts)/36e5);
+    sc=(L*wl+C*wc+X*wx+v*wv+1)/Math.pow(age+2,G);
+    const er=v>=mn?(L+C+X)/v*100:0;if(c.rkAuto&&er>=th&&age<mx)sc*=mu;
+    if(age<tn)sc*=tm;if(typeof DB!="undefined"&&DB.fol&&DB.fol.includes(p.u))sc*=fo;
+    pr.filter(x=>x.pk==p.pk).forEach(x=>{sc*=num(x.mult,1)})}
+   return{p,sc,i}});
+  a.sort((x,y)=>y.sc-x.sc||x.i-y.i);
+  if(on&&c.rkDiv){const out=[],cnt={},rest=a.slice();while(rest.length){let bi=0,bs=-1;for(let k=0;k<Math.min(rest.length,12);k++){const r=rest[k],s=r.sc*Math.pow(.7,cnt[r.p.u]||0);if(s>bs){bs=s;bi=k}}const r=rest.splice(bi,1)[0];out.push(r);cnt[r.p.u]=(cnt[r.p.u]||0)+1;if(out.length>10){const o=out[out.length-11];cnt[o.p.u]=Math.max(0,(cnt[o.p.u]||1)-1)}}a=out}
+  let res=a.map(x=>x.p);
+  pr.filter(x=>num(x.pos,0)>0&&x.type!="down").sort((x,y)=>x.pos-y.pos).slice(0,3).forEach(x=>{const k=res.findIndex(p=>p.pk==x.pk);if(k<0)return;const p=res.splice(k,1)[0];res.splice(Math.min(res.length,x.pos-1),0,p)});
+  return res;
+ }catch(e){console.warn("[mvRank]",e);return list}
+};
+/* ---- ভিউ গোনা (প্রতি ডিভাইসে প্রতি পোস্টে একবার) ---- */
+try{
+ let seen=new Set();try{seen=new Set(JSON.parse(localStorage.getItem("mv_pv")||"[]"))}catch(e){}
+ const io=new IntersectionObserver(es=>es.forEach(e=>{const el=e.target;if(e.isIntersecting&&e.intersectionRatio>=.6){if(!el.__mt)el.__mt=setTimeout(()=>{const pk=el.dataset.pk;if(!pk||seen.has(pk)||!window.__mvUid||pk.indexOf(window.__mvUid+"_")==0)return;seen.add(pk);window.__mvQ[pk]=(window.__mvQ[pk]||0)+1;try{localStorage.setItem("mv_pv",JSON.stringify([...seen].slice(-3000)))}catch(x){}},1000)}else{clearTimeout(el.__mt);el.__mt=0}}),{threshold:[.6]});
+ setInterval(()=>{document.querySelectorAll('.post[data-pk]:not([data-mvo])').forEach(el=>{el.setAttribute("data-mvo","1");if(el.dataset.pk)io.observe(el)})},1500);
+}catch(e){console.warn("[mvpatch views]",e)}
+})();
+</script>
+
+<script type="module" id="mvtrack">
+/* Mirvo tracker: শেষ অনলাইন, সক্রিয় দিন, ডিভাইস (শুধু অ্যাডমিন দেখতে পায় — track কালেকশন) + অ্যাডমিনের নোটিশ/ব্যান/মেইনটেন্যান্স দেখানো */
+const APPV="v57";
+let rdT=null;const redr=()=>{clearTimeout(rdT);rdT=setTimeout(()=>{try{window.__redraw&&window.__redraw()}catch(e){}},900)};
+try{
+const B="https://www.gstatic.com/firebasejs/10.14.1/";
+const{getApp}=await import(B+"firebase-app.js"),{getAuth,onAuthStateChanged}=await import(B+"firebase-auth.js");
+const{getFirestore,doc,getDoc,setDoc,addDoc,onSnapshot,collection,increment,serverTimestamp}=await import(B+"firebase-firestore.js");
+const app=getApp(),auth=getAuth(app),db=getFirestore(app);
+const DAY=864e5,bd=t=>Math.floor((t+216e5)/DAY);
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null};
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let did=LS("mv_did");if(!did){did=Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);LS("mv_did",did)}
+const mode=()=>{try{return(matchMedia("(display-mode: standalone)").matches||navigator.standalone||document.referrer.indexOf("android-app://")==0)?"app":"web"}catch(e){return"web"}};
+const OS=(()=>{const u=navigator.userAgent;return/Android/i.test(u)?"Android":/iPhone|iPad|iPod/i.test(u)?"iOS":/Windows/i.test(u)?"Windows":/Mac/i.test(u)?"Mac":/Linux/i.test(u)?"Linux":"Other"})();
+let uid=null,lastBeat=0,gap=0,unsubs=[],tmr=null;
+window.__mvGap=0;
+async function beat(first){
+ if(!uid)return;const now=Date.now(),t=bd(now);lastBeat=now;
+ const dv={l:now,m:mode(),o:OS,v:APPV,sw:screen.width+"x"+screen.height,lg:(navigator.language||"").slice(0,5)},d={uid,ls:now,last:serverTimestamp(),devs:{[did]:dv}};
+ if(first){
+  dv.n=increment(1);d.opens=increment(1);
+  try{const s=await getDoc(doc(db,"track",uid)),x=s.exists()?s.data():{};
+   gap=x.ls?Math.floor((now-x.ls)/DAY):0;window.__mvGap=gap;
+   if(!x.fo)d.fo=now;
+   if(!(x.devs||{})[did])dv.f=now;
+   const days=(Array.isArray(x.days)?x.days:[]).filter(v=>v>t-60);if(days.indexOf(t)<0)days.push(t);d.days=days;
+  }catch(e){}
+ }
+ setDoc(doc(db,"track",uid),d,{merge:true}).catch(()=>{});
+}
+addEventListener("appinstalled",()=>{if(uid)setDoc(doc(db,"track",uid),{devs:{[did]:{i:Date.now()}}},{merge:true}).catch(()=>{})});
+/* ---------- পর্দা: ব্যান / মেইনটেন্যান্স / নোটিশ ---------- */
+const ov=(id,h)=>{let e=document.getElementById(id);if(!h){if(e)e.remove();return}
+ if(!e){e=document.createElement("div");e.id=id;e.style.cssText="position:fixed;inset:0;z-index:2147483000;background:rgba(14,10,30,.94);color:#fff;display:flex;align-items:center;justify-content:center;padding:26px;text-align:center;font-family:system-ui,'Noto Sans Bengali',sans-serif;line-height:1.5";document.body.appendChild(e)}e.innerHTML=h};
+let ban=null,cfg={},anns=[];
+const banOn=()=>ban&&(!ban.until||ban.until>Date.now());
+function paintLock(){
+ if(!uid){ov("mvban");ov("mvmt");return}
+ if(banOn()){const u=ban.until?"<div style='opacity:.7;margin-top:8px'>মেয়াদ শেষ: "+new Date(ban.until).toLocaleString("bn-BD")+"</div>":"";
+  ov("mvban","<div><div style='font-size:46px'>⛔</div><h2 style='margin:10px 0'>আপনার অ্যাকাউন্ট সাময়িক/স্থায়ীভাবে বন্ধ</h2><div style='opacity:.85'>"+(ban.r?"কারণ: "+esc(ban.r):"কমিউনিটি নিয়ম ভাঙার কারণে")+"</div>"+u+"<button onclick=\"try{logout()}catch(e){location.reload()}\" style='margin-top:18px;padding:10px 22px;border:0;border-radius:99px;font-weight:700'>লগআউট</button></div>")}else ov("mvban");
+ if(cfg.maint)ov("mvmt","<div><div style='font-size:46px'>🛠️</div><h2 style='margin:10px 0'>মেইনটেন্যান্স চলছে</h2><div style='opacity:.85'>"+esc(cfg.msg||"কিছুক্ষণ পর আবার চেষ্টা করুন")+"</div></div>");else ov("mvmt");
+}
+function showAnn(){
+ if(!uid||document.getElementById("mvan"))return;
+ let seen=[];try{seen=JSON.parse(LS("mv_ann_seen")||"[]")}catch(e){}
+ const now=Date.now(),a=anns.filter(x=>seen.indexOf(x.id)<0&&(!x.exp||x.exp>now)&&(!x.seg||x.seg=="all"||(x.seg=="uid"&&x.to==uid)||(x.seg=="back"&&window.__mvGap>=7))).sort((p,q)=>(+q.ts||0)-(+p.ts||0))[0];
+ if(!a)return;
+ ov("mvan","<div style='background:#fff;color:#1d1d1f;border-radius:24px;padding:24px;max-width:380px;width:100%'><div style='font-size:34px'>📢</div><h3 style='margin:8px 0'>"+esc(a.t)+"</h3><div style='color:#555;white-space:pre-wrap;text-align:left'>"+esc(a.b||"")+"</div><button id='mvanok' style='margin-top:16px;padding:11px 26px;border:0;border-radius:99px;font-weight:700;color:#fff;background:linear-gradient(135deg,#ff5fa2,#9b5cff)'>ঠিক আছে</button></div>");
+ const e=document.getElementById("mvan");e.style.background="rgba(0,0,0,.55)";
+ document.getElementById("mvanok").onclick=()=>{seen.push(a.id);LS("mv_ann_seen",JSON.stringify(seen.slice(-50)));ov("mvan");setTimeout(showAnn,300)};
+}
+onAuthStateChanged(auth,async u=>{
+ unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];clearInterval(tmr);ban=null;anns=[];
+ uid=u?u.uid:null;window.__mvUid=uid;paintLock();if(!u)return;
+ await beat(1);
+ try{unsubs.push(onSnapshot(doc(db,"bans",uid),s=>{ban=s.exists()?s.data():null;paintLock()},()=>{}))}catch(e){}
+ try{unsubs.push(onSnapshot(doc(db,"config","app"),s=>{cfg=s.exists()?s.data():{};window.__mvCfg=cfg;paintLock();redr()},()=>{}))}catch(e){}
+ try{unsubs.push(onSnapshot(collection(db,"announcements"),s=>{anns=s.docs.map(d=>({id:d.id,...d.data()}));showAnn()},()=>{}))}catch(e){}
+ try{unsubs.push(onSnapshot(collection(db,"badges"),s=>{const m={};s.docs.forEach(d=>m[d.id]=d.data());window.__mvB=m;redr()},()=>{}))}catch(e){}
+ try{unsubs.push(onSnapshot(collection(db,"promos"),s=>{window.__mvPromos=s.docs.map(d=>({id:d.id,...d.data()}));redr()},()=>{}))}catch(e){}
+ try{unsubs.push(onSnapshot(collection(db,"pstat"),s=>{const m={};s.docs.forEach(d=>m[d.id]=d.data());window.__mvStat=m},()=>{}))}catch(e){}
+ tmr=setInterval(()=>{if(!document.hidden)beat(0)},24e4);
+});
+function flushViews(){const q=window.__mvQ||{};const ks=Object.keys(q);if(!uid||!ks.length)return;ks.forEach(pk=>{const n=Math.min(50,q[pk]);delete q[pk];setDoc(doc(db,"pstat",pk),{v:increment(n)},{merge:true}).catch(()=>{})})}
+setInterval(flushViews,8000);addEventListener("pagehide",flushViews);
+window.mvPromoApply=function(){
+ const mine=(window.DB&&DB.posts?DB.posts:[]).filter(p=>p.u==="me"&&p.pk).slice(0,20);
+ sheet("<h3>📣 প্রচারের আবেদন</h3><small>আপনার অ্যাপ/ব্র্যান্ড/পোস্ট Mirvo-তে প্রমোট করাতে চাইলে জানান। অ্যাডমিন দেখে যোগাযোগ করবেন।</small><input id='pq1' placeholder='ব্র্যান্ড / অ্যাপের নাম'><input id='pq2' placeholder='যোগাযোগ (ফোন / ইমেইল / লিংক)'><select id='pq3' style='width:100%;padding:12px;border-radius:12px;margin-top:8px'><option value=''>কোন পোস্ট প্রমোট করবেন? (ঐচ্ছিক)</option>"+mine.map(p=>"<option value='"+esc(p.pk)+"'>"+esc((p.t||(p.m?'ছবি/ভিডিও':'পোস্ট')).slice(0,40))+"</option>").join("")+"</select><input id='pq4' placeholder='বাজেট (ঐচ্ছিক)'><textarea id='pq5' rows='3' placeholder='বিস্তারিত লিখুন'></textarea><button class='btn' onclick='mvPromoSend()'>পাঠান</button>")};
+window.mvPromoSend=async function(){const g=i=>(document.getElementById(i)||{}).value||"";const o={brand:g("pq1").trim().slice(0,80),contact:g("pq2").trim().slice(0,120),pk:g("pq3"),budget:g("pq4").trim().slice(0,40),msg:g("pq5").trim().slice(0,600),by:uid,ts:Date.now(),st:"new"};
+ if(!o.brand&&!o.msg)return toast("নাম বা বিস্তারিত লিখুন");
+ try{await addDoc(collection(db,"promoReq"),o);closeSheet();toast("আবেদন পাঠানো হয়েছে ✓")}catch(e){toast("পাঠানো যায়নি")}};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&uid&&Date.now()-lastBeat>12e4)beat(0)});
+}catch(e){console.warn("[mvtrack]",e)}
+</script>
+
 </body>
 </html>
