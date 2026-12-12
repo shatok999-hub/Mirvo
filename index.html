@@ -4219,6 +4219,7 @@ input[type=range].mvr::-moz-range-thumb{width:20px;height:20px;border:0;border-r
 #mvCm button svg{width:21px!important;height:21px!important}
 #mvCm button:active{background:linear-gradient(135deg,#ff5fa2,#9b5cff)}
 #mvCm button.dl{color:#ff6b7a}
+#mvCm .cmr{display:flex;gap:3px;justify-content:center}#mvCm .cml{height:1px;background:#4a4a7a;margin:3px 6px}
 #mvSh{position:absolute;left:0;right:0;bottom:0;z-index:7;max-height:44vh;display:flex;flex-direction:column;background:linear-gradient(180deg,#22223f 0,#12121f 45%,#0d0d18 100%);border-radius:28px 28px 0 0;box-shadow:0 -12px 44px rgba(0,0,0,.65),0 -2px 26px color-mix(in srgb,var(--c1,#ff5fa2) 50%,transparent);transform:translateY(105%);visibility:hidden;transition:transform .4s cubic-bezier(.22,1,.36,1),visibility 0s .4s;padding-bottom:env(safe-area-inset-bottom,0px);overflow:hidden}
 #mvSh:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--c1,#ff5fa2),var(--c2,#9b5cff),#38bdf8)}
 #mvSh.on{transform:none;visibility:visible;transition:transform .4s cubic-bezier(.22,1,.36,1)}
@@ -4252,6 +4253,7 @@ const pal=i=>PAL[i%PAL.length];
 const lbl=a=>T(a[2],a[1]);
 
 /* ---------- pick boards: Filters / Effects / Overlays / Stickers (grid + tick) ---------- */
+Object.assign(P,{edit:"M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4",extF:"M4 12h12M12 7l5 5-5 5M20 5v14",extB:"M20 12H8M12 7l-5 5 5 5M4 5v14"});
 const PICK={filters:"f",effects:"x",overlays:"o",stickers:"s"};
 const LAY={f:[FILTERS,"filter",0,1],x:[EFFECTS,"fx",1,3],o:[OVERLAYS,"layers",1,5]};
 const usedN=(k,id)=>E.items.reduce((n,x)=>n+(x.k===k&&x.id===id?1:0),0);
@@ -4265,11 +4267,31 @@ function pickH(k){const sl=(key,val,min)=>`<div class="mvH"><span>${T("তীব
  if(k==="o")return pickHint()+sl("ovInt",E.ovInt,10)+`<div class="mvGrid">${OVERLAYS.map((f,i)=>gtile("o",f[0],lbl(f),fxi(f[0]),pal(i+5))).join("")}</div>`;
  const it=E.items[E.sel];
  return(it&&it.k==="s"?`<div class="mvRow">${COLORS.map(c=>`<div class="mvSw ${it.col===c?"on":""}" data-a="tcol" data-v="${c}" style="background:${c}"></div>`).join("")}${chip("sfill","1",T("ফিল","Fill"),it.fill)}<div class="mvC" data-a="dup">${ic("copy")}</div><div class="mvC" data-a="del">${ic("trash")}</div></div><div class="mvRow">${SANI.map(x=>chip("tanim",x[0],lbl(x),it.anim===x[0])).join("")}</div>`:"")+pickHint()+`<div class="mvGrid st">${STK.map(x=>`<div class="mvSt ${isOn("s",x)?"on":""}" data-a="pk" data-v="s:${x}">${ic(x)}${usedB("s",x)}</div>`).join("")}</div>`}
-function pkOk(){const p=E.pk;if(p){const tot=totD();let pt=clamp(curT(),0,tot);if(pt>tot-.3)pt=Math.max(0,tot-.3);if(pt<.08)pt=0;
-  if(p.k==="s")addItem({k:"s",id:p.id,col:"#ffffff",fill:false,y:.4,anim:"pulse",st:pt,en:tot});
-  else{E.items.push({k:p.k,id:p.id,anim:"none",x:.5,y:.5,s:1,r:0,st:pt,en:tot});E.sel=-1}
-  toast_(T("টাইমলাইনে যোগ হয়েছে ✓","Added to timeline ✓"))}
+function pkOk(){const p=E.pk;if(p){const tot=totD(),cur=E.pe!=null?E.items[E.pe]:null;
+  if(cur&&cur.k===p.k){cur.id=p.id;toast_(T("বদলানো হয়েছে ✓","Changed ✓"))}
+  else{let pt=clamp(curT(),0,tot);if(pt>tot-.3)pt=Math.max(0,tot-.3);if(pt<.08)pt=0;
+   if(p.k==="s")addItem({k:"s",id:p.id,col:"#ffffff",fill:false,y:.4,anim:"pulse",st:pt,en:tot});
+   else{E.items.push({k:p.k,id:p.id,anim:"none",x:.5,y:.5,s:1,r:0,st:pt,en:tot});E.sel=-1}
+   toast_(T("টাইমলাইনে যোগ হয়েছে ✓","Added to timeline ✓"))}}
  shSet(0);tabs();tl()}
+const TABOF={t:"text",s:"stickers",f:"filters",x:"effects",o:"overlays"};
+/* pencil: open the board of the selected clip (replace mode for filter/effect/overlay/sticker) */
+function editOpen(r){hideCm();const pn=$("mvPn");if(pn)pn.scrollTop=0;E.pk=null;E.pv=null;E.pe=null;
+ if(r.k==="i"){const it=r.it;E.tab=TABOF[it.k]||"text";
+  if(LAY[it.k]||it.k==="s"){E.pe=r.i;E.sel=it.k==="s"?r.i:-1;E.pk={k:it.k,id:it.id};E.pv=it.k==="s"?null:{k:it.k,id:it.id}}
+  else{E.sel=r.i;E.tsub="edit"}}
+ else{E.sel=-1;E.tab=r.tab||"trim"}
+ E.tsl=0;tabs();panel();shSet(1)}
+/* extend forward to the timeline end / backward to the timeline start */
+function cmExt(r,g,v){const tot=totD();
+ if(v==="ed"){editOpen(r);return}
+ if(r.k==="i"){const it=r.it;if(v==="ef")it.en=tot;else it.st=0}
+ else if(r.k!=="m"){const a=(rgOf(r)||[[0,tot]]).map(x=>x.slice()),c=a[g];if(!c)return;if(v==="ef")c[1]=a[g+1]?a[g+1][0]:tot;else c[0]=g>0?a[g-1][1]:0;rgSet(r,a);if(r.k==="a")musGate(clamp(curT(),0,tot),true)}
+ tl();showCm()}
+function outTap(e){if(!E)return;const t=e.target;if(!t||!t.closest||t.closest(".tlCl,#mvCm,#mvSh,#mvTabs,.mvMd"))return;
+ const had=!!E.cs||!!E.tsl;E.cs=null;hideCm();
+ if(!E.sh&&!t.closest("#mvStg")&&E.sel>=0){E.sel=-1;had||0;E.tsl=1}
+ if(E.tsl){E.tsl=0;if(!E.sh){E.tab="";tabs()}tl()}else if(had)tl()}
 
 function panel(){const p=$("mvPn");if(!p||!E)return;const it=E.items[E.sel];let h="";
  switch(E.tab){
@@ -4295,7 +4317,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 function drawThumbs(){document.querySelectorAll("#mvPn canvas[data-th]").forEach(c=>{const f=FILTERS.find(x=>x[0]===c.dataset.th)[3],g=c.getContext("2d");g.fillStyle="#000";g.fillRect(0,0,52,52);
  const s=Math.max(52/E.mw,52/E.mh);try{g.filter=`brightness(${f.b||1}) contrast(${f.c||1}) saturate(${f.s||1})`+(f.sep?` sepia(${f.sep})`:"")+(f.g?` grayscale(${f.g})`:"")}catch(e){}
  try{g.drawImage(E.el,(52-E.mw*s)/2,(52-E.mh*s)/2,E.mw*s,E.mh*s)}catch(e){}g.filter="none";if(f.t){g.globalCompositeOperation=f.t[1];g.globalAlpha=f.t[2];g.fillStyle=f.t[0];g.fillRect(0,0,52,52);g.globalCompositeOperation="source-over";g.globalAlpha=1}})}
-function shSet(on){const s=$("mvSh");if(!s||!E)return;E.sh=!!on;if(!on){E.pk=null;E.pv=null}s.classList.toggle("on",!!on);s.classList.toggle("pk",!!on&&!!PICK[E.tab]);
+function shSet(on){const s=$("mvSh");if(!s||!E)return;E.sh=!!on;if(!on){E.pk=null;E.pv=null;E.pe=null}s.classList.toggle("on",!!on);s.classList.toggle("pk",!!on&&!!PICK[E.tab]);
  let ok=$("mvShOk");if(!ok){ok=document.createElement("button");ok.id="mvShOk";ok.className="mvShOk";ok.setAttribute("data-a","pkok");ok.setAttribute("aria-label","apply");ok.innerHTML=ic("check");const xb=s.querySelector(".mvShX");if(xb)xb.before(ok)}
  ok.style.display=(on&&PICK[E.tab])?"flex":"none";ok.classList.toggle("rdy",!!E.pk);
  if(on){const t=TABS.find(x=>x[0]===E.tab);if(t){const c=t[4].split(",");s.style.setProperty("--c1",c[0]);s.style.setProperty("--c2",c[1]);$("mvShB").innerHTML=`<span class="ti">${ic(t[3])}</span>${T(t[2],t[1])}`}}}
@@ -4334,12 +4356,16 @@ function tl(){const el=$("mvTl");if(!el||!E)return;const sT=el.scrollTop,tot=tot
    return`<div class="tlCl ${on?"on":""} ${r.k==="m"?"mn":""}" data-t="${n}" data-g="${g}" style="left:${c[0]*pps}px;width:${Math.max(16,(c[1]-c[0])*pps)}px;--c1:${r.c[0]};--c2:${r.c[1]}${r.th&&E.th?`;background-image:linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,.22)),url(${E.th});background-size:auto 100%`:""}">${r.fx?fxi(r.fx):ic(r.ic)}<span>${esc(r.lab||"")}</span><u></u><u class=r></u></div>`}).join("")+`</div></div>`}).join("")+`</div>`;
  el.scrollTop=sT;const ph=$("mvPhc");if(ph)ph.style.left=X0+"px";phUp(E.curF||0)}
 function seekT(t){t=clamp(t,0,totD());if(E.kind==="v"){const m=t2s(t);E.si=m.i;E.el.currentTime=m.src}else{E.pt=t;E.t0=performance.now()-t*1000}phUp(t/(totD()||1))}
-function selTrack(r,g){E.cg=g||0;if(r.k==="i"&&r.lk){E.sel=-1;E.cs={k:r.k,fx:r.fx,i:r.i,g:g||0};tabs();tl();return}if(r.k==="i"){E.sel=r.i;E.tab=r.it.k==="t"?"text":"stickers";E.tsub="edit"}else{E.sel=-1;E.tab=r.tab}tabs();panel();shSet(1)}
+function selTrack(r,g){E.cg=g||0;E.cs={k:r.k,fx:r.fx,i:r.i,g:g||0};E.tsl=1;
+ if(r.k==="i"){E.sel=r.lk?-1:r.i;E.tab=TABOF[r.it.k]||"text";E.tsub="edit"}else{E.sel=-1;E.tab=r.tab}
+ tabs();tl()}
 /* ---- small action box (front trim / split / back trim / delete) ---- */
 function hideCm(){const c=$("mvCm");if(c)c.style.display="none"}
 function rowIdx(cs){return TR.findIndex(x=>x.k===cs.k&&x.fx===cs.fx&&x.i===cs.i)}
 function showCm(){const cm=$("mvCm"),w=$("mvTw");if(!cm||!w||!E||!E.cs)return;const n=rowIdx(E.cs),c=n<0?null:document.querySelector(`#mvTl .tlCl[data-t="${n}"][data-g="${E.cs.g}"]`);if(!c){hideCm();return}
- cm.innerHTML=[["f","trimF",T("সামনে ট্রিম","Trim start")],["s","cut",T("মাঝে ভাগ","Split")],["b","trimB",T("পেছনে ট্রিম","Trim end")],["d","trash",T("ডিলিট","Delete")]].map(x=>`<button data-a="cm" data-v="${x[0]}" class="${x[0]==="d"?"dl":""}">${ic(x[1])}<span>${x[2]}</span></button>`).join("");
+ const bt=x=>`<button data-a="cm" data-v="${x[0]}" class="${x[0]==="d"?"dl":""}">${ic(x[1])}<span>${x[2]}</span></button>`,rw=n>=0?TR[n]:null;
+  cm.style.flexDirection="column";
+  cm.innerHTML=`<div class="cmr">`+[["f","trimF",T("সামনে ট্রিম","Trim start")],["s","cut",T("মাঝে ভাগ","Split")],["b","trimB",T("পেছনে ট্রিম","Trim end")],["d","trash",T("ডিলিট","Delete")]].map(bt).join("")+`</div>`+(rw&&rw.k!=="m"?`<div class="cml"></div><div class="cmr">`+[["eb","extB",T("পেছনে বাড়ান","Extend back")],["ed","edit",T("এডিট","Edit")],["ef","extF",T("সামনে বাড়ান","Extend fwd")]].map(bt).join("")+`</div>`:"");
  cm.style.display="flex";const b=c.getBoundingClientRect(),wb=w.getBoundingClientRect(),pw=cm.offsetWidth,ph=cm.offsetHeight,l=Math.max(b.left,wb.left+LW),r=Math.min(b.right,wb.right),cx=((l+Math.max(l,r))/2)-wb.left;
  let x=clamp(cx-pw/2,4,Math.max(4,wb.width-pw-4)),y=b.top-wb.top-ph-6;if(y<0)y=b.bottom-wb.top+6;cm.style.left=x+"px";cm.style.top=y+"px"}
 function selectClip(r,g){if(E.playing)setPlay(false);selTrack(r,g);E.cs={k:r.k,fx:r.fx,i:r.i,g};showCm()}
@@ -4348,7 +4374,8 @@ function clampAll(){const tot=totD();E.items.forEach(it=>{if(it.en!=null&&it.en>
  tracks().forEach(r=>{if(r.k!=="m"&&r.k!=="i")fix(r)})}
 function cutAct(v){const cs=E.cs;if(!cs)return;const n=rowIdx(cs);if(n<0){hideCm();return}const r=TR[n],g=cs.g,tot=totD(),pt=clamp(curT(),0,tot),M=.08;
  const bad=()=>toast_(T("লাইনটি এই ক্লিপের ভেতরে আনুন","Move the line inside this clip"));
- if(r.k==="m"){const o=offs(),s=E.segs[g],len=segLen(s),k=E.kind==="v"?E.speed:1;if(!s)return;
+ if(v==="ef"||v==="eb"||v==="ed"){cmExt(r,g,v);return}
+  if(r.k==="m"){const o=offs(),s=E.segs[g],len=segLen(s),k=E.kind==="v"?E.speed:1;if(!s)return;
   if(v==="d"){if(E.segs.length<2){toast_(T("কমপক্ষে একটি অংশ থাকতে হবে","At least one part must stay"));return}E.segs.splice(g,1);sync();clampAll();E.cg=Math.min(g,E.segs.length-1);E.cs=null;hideCm();tl();seekT(Math.min(offs()[Math.min(g,E.segs.length-1)],totD()-.01));hdr();return}
   if(!(pt>o[g]+M&&pt<o[g]+len-M)){bad();return}const d=(pt-o[g])*k;
   if(v==="f"){s.a+=d;sync();clampAll();E.cs=null;hideCm();tl();seekT(o[g]);hdr()}
@@ -4429,7 +4456,7 @@ function bindStage(){const st=$("mvStg");
 function addItem(o){E.items.push(Object.assign({x:.5,y:.45,s:1,r:0,anim:"none"},o));E.sel=E.items.length-1}
 function onClick(e){const el=e.target.closest("[data-a]");if(!el||!E)return;const a=el.dataset.a,v=el.dataset.v,it=E.items[E.sel];if(a==="cm"){cutAct(v);return}if(a!=="play")hideCm();
  switch(a){
- case"tab":E.cg=0;E.tab=v;E.pk=null;E.pv=null;{const pn=$("mvPn");if(pn)pn.scrollTop=0}if(v==="text"&&it&&it.k!=="t")E.sel=-1;if(v==="stickers"&&it&&it.k!=="s")E.sel=-1;tabs();panel();shSet(1);break;case"shx":shSet(0);break;
+ case"tab":E.cg=0;E.tab=v;E.pk=null;E.pv=null;E.pe=null;E.cs=null;E.tsl=0;{const pn=$("mvPn");if(pn)pn.scrollTop=0}if(v==="text"&&it&&it.k!=="t")E.sel=-1;if(v==="stickers"&&it&&it.k!=="s")E.sel=-1;tabs();panel();shSet(1);break;case"shx":shSet(0);break;
   case"pk":{const ix=v.indexOf(":"),pk=v.slice(0,ix),pid=v.slice(ix+1),same=!!(E.pk&&E.pk.k===pk&&E.pk.id===pid);E.pk=same?null:{k:pk,id:pid};E.pv=(!same&&pk!=="s")?{k:pk,id:pid}:null;document.querySelectorAll('#mvPn [data-a="pk"]').forEach(n=>n.classList.toggle("on",!same&&n.dataset.v===v));const okb=$("mvShOk");if(okb)okb.classList.toggle("rdy",!!E.pk);break}
   case"pkok":pkOk();break;
  case"filt":if(E.filt!==v)E.rg.f=null;E.filt=v;panel();break;case"fx":if(E.fx!==v)E.rg.x=null;E.fx=v;panel();break;case"ov":E.ovs[v]=!E.ovs[v];delete E.rg.o[v];panel();break;case"ak":E.ak=v;panel();break;
@@ -4477,7 +4504,7 @@ async function open(file,ctx){
  <div class="mvBar"><button class="mvB sq sm" data-a="play" id="mvPlay" style="--c1:#38bdf8;--c2:#9b5cff">${ic("play")}</button><input class="mvr" id="mvSc" type="range" min="0" max="1000" value="0"><span id="mvTm">0:00.0</span></div>
  <div id="mvHd"><i></i></div><div id="mvTw"><div id="mvTl"></div><div id="mvPhc"></div><div id="mvCm"></div></div><div id="mvSh"><div id="mvShH"><i class="mvShG"></i><div class="mvShT"><b id="mvShB"></b><button class="mvShX" data-a="shx" aria-label="close">${ic("x")}</button></div></div><div id="mvPn"></div></div><div id="mvTabs"></div>`;
  d.style.setProperty("--sh",Math.round(innerHeight*.38)+"px");document.body.appendChild(d);tell(1);
- d.addEventListener("click",onClick);d.addEventListener("input",onInput);d.addEventListener("change",onChange);
+ d.addEventListener("click",onClick);d.addEventListener("pointerdown",outTap);d.addEventListener("input",onInput);d.addEventListener("change",onChange);
  const sc=$("mvSc");sc.addEventListener("pointerdown",()=>E.drag=1);sc.addEventListener("pointerup",()=>E.drag=0);sc.addEventListener("input",()=>{hideCm();seekT(sc.value/1000*totD())});
  initAudio();bindStage();tabs();panel();shDrag();
  bindTl();bindHd(d);try{E.ro=new ResizeObserver(()=>fitCanvas());E.ro.observe($("mvStg"))}catch(e){}
