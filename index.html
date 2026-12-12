@@ -4487,6 +4487,15 @@ label.cc{position:relative;overflow:hidden;width:100%;height:46px;margin-top:8px
 .ovO{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px 4px;border-radius:14px;background:rgba(255,255,255,.08);border:1.5px solid transparent;cursor:pointer;min-width:0}
 .ovO b{font-size:24px;line-height:1.1;font-weight:400}.ovO span{font-size:9.5px;font-weight:700;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ovO.on{background:rgba(124,108,255,.35);border-color:var(--mvA)}
+
+/* ===== v82: bar style 2, small backing strip ===== */
+#mvE input.mvr::-webkit-slider-thumb{width:16px;height:16px;margin-top:-7px;border:0;background:#fff;box-shadow:0 0 0 5px rgba(124,108,255,.4)}
+#mvE input.mvr::-moz-range-thumb{width:16px;height:16px;border:0;background:#fff;box-shadow:0 0 0 5px rgba(124,108,255,.4)}
+#mvE input[type=range].mvr,#mvE .mvFB input.mvr{height:24px;margin:1px 0 3px;padding:0 12px;border-radius:14px;background:rgba(18,18,36,.26);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#mvE .mvBar input[type=range].mvr{height:24px;margin:0;padding:0 12px;background:rgba(18,18,36,.26)}
+#mvE #mvSh,#mvE #mvTrM{background:rgba(18,18,36,.12);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#mvE .mvFB{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;padding:2px 14px calc(4px + env(safe-area-inset-bottom,0px))}
+#mvE .mvBar{background:transparent;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;padding:2px 10px}
 @keyframes evb{50%{transform:translateY(-6px)}}@keyframes evf{50%{transform:translate(2px,-4px)}}@keyframes evp{50%{transform:scale(1.2)}}@keyframes evbt{0%,30%,100%{transform:scale(1)}15%{transform:scale(1.25)}}
 @keyframes evs{to{transform:rotate(360deg)}}@keyframes evw{50%{transform:rotate(20deg)}0%,100%{transform:rotate(-20deg)}}@keyframes evk{50%{transform:translateX(2px)}}@keyframes evg{50%{transform:rotate(8deg)}0%,100%{transform:rotate(-8deg)}}
 @keyframes evl{50%{opacity:.3}}@keyframes evy{from{transform:translateX(-120%)}to{transform:translateX(120%)}}@keyframes evo{from{transform:rotate(0) translate(5px) rotate(0)}to{transform:rotate(360deg) translate(5px) rotate(-360deg)}}@keyframes evz{from{transform:scale(.7);opacity:1}to{transform:scale(1.3);opacity:.2}}
