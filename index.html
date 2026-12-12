@@ -4010,9 +4010,14 @@ function filterStr(){
  let b=L(f.b||1),c=L(f.c||1),s=L(f.s||1),sep=(f.sep||0)*k,g=(f.g||0)*k,bl=(f.bl||0)*k;
  b+=a.br/100*.8;c+=a.ct/100*.8;s+=a.sa/100;bl+=a.bl/100*6;
  return`brightness(${clamp(b,.1,3)}) contrast(${clamp(c,.1,3)}) saturate(${clamp(s,0,4)})`+(sep?` sepia(${sep})`:"")+(g?` grayscale(${g})`:"")+(bl>.05?` blur(${bl.toFixed(1)}px)`:"")}
-function render(cv,te,pv){const R=E.rg,sv=[E.filt,E.fx,E.ovs];
- if(R&&!E.still){if(!inRg(R.f,te))E.filt="orig";if(!inRg(R.x,te))E.fx="none";const o2={};for(const k in E.ovs)o2[k]=E.ovs[k]&&inRg(R.o[k],te);E.ovs=o2}
- try{render0(cv,te,pv)}finally{E.filt=sv[0];E.fx=sv[1];E.ovs=sv[2]}}
+function render(cv,te,pv){const sv=[E.filt,E.fx,E.ovs];
+ try{let f=E.filt,x=E.fx;const o=Object.assign({},E.ovs);
+  for(const it of E.items){const k=it.k;if(k!=="f"&&k!=="x"&&k!=="o")continue;
+   if(!E.still&&((it.st||0)>te||(it.en!=null&&te>it.en)))continue;
+   if(k==="f")f=it.id;else if(k==="x")x=it.id;else o[it.id]=true}
+  const pw=E.pv;if(pw){if(pw.k==="f")f=pw.id;else if(pw.k==="x")x=pw.id;else if(pw.k==="o")o[pw.id]=true}
+  E.filt=f;E.fx=x;E.ovs=o;
+  render0(cv,te,pv)}finally{E.filt=sv[0];E.fx=sv[1];E.ovs=sv[2]}}
 function render0(cv,te,pv){
  const W=cv.width,H=cv.height,g=cv.getContext("2d"),u=Math.min(W,H)/360;
  const b=sized(base||(base=mk(1,1)),W,H),bg=b.getContext("2d"),k=E.fxInt;
@@ -4054,7 +4059,7 @@ function render0(cv,te,pv){
  /* overlays */
  const ok=E.ovInt;for(const key in E.ovs){if(E.ovs[key]&&OV[key]){g.save();g.globalAlpha=1;g.globalCompositeOperation="source-over";OV[key](g,W,H,te,u,ok);g.restore()}}
  /* items */
- E.items.forEach((it,i)=>{if(!E.still&&it.en!=null&&(te<(it.st||0)||te>it.en)){it._bb=null;return}drawItem(g,it,te,u,W,H)});
+ E.items.forEach((it,i)=>{if(it.k==="f"||it.k==="x"||it.k==="o"){it._bb=null;return}if(!E.still&&it.en!=null&&(te<(it.st||0)||te>it.en)){it._bb=null;return}drawItem(g,it,te,u,W,H)});
  if(pv&&E.sel>=0&&E.items[E.sel]&&E.items[E.sel]._bb){const bb=E.items[E.sel]._bb;g.save();g.translate(bb.x,bb.y);g.rotate(bb.r);g.strokeStyle="#fff";g.lineWidth=1.6*u;g.setLineDash([6*u,4*u]);g.strokeRect(-bb.w/2-6*u,-bb.h/2-6*u,bb.w+12*u,bb.h+12*u);g.restore()}
 }
 function vig(g,W,H,a){const r=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.25,W/2,H/2,Math.max(W,H)*.75);r.addColorStop(0,"rgba(0,0,0,0)");r.addColorStop(1,"rgba(0,0,0,"+clamp(a,0,1)*.9+")");g.fillStyle=r;g.fillRect(0,0,W,H)}
@@ -4227,6 +4232,15 @@ input[type=range].mvr::-moz-range-thumb{width:20px;height:20px;border:0;border-r
 .mvShX svg{width:18px!important;height:18px!important}.mvShX:active{background:linear-gradient(135deg,#ff6a88,#ff99ac)}
 #mvSh #mvPn{flex:1 1 auto;max-height:none;min-height:0;overflow-y:auto;background:transparent;border-top:0;padding:4px 12px 14px;-webkit-overflow-scrolling:touch}
 .mvBusy{z-index:11}.mvMd{z-index:12}
+#mvSh.pk{max-height:54vh}
+.mvShOk{display:none;border:0;width:40px;height:34px;border-radius:17px;color:#04210f;background:linear-gradient(135deg,#00f5a0,#00d9f5);align-items:center;justify-content:center;padding:0;cursor:pointer;opacity:.55;transition:opacity .15s,box-shadow .15s}
+.mvShOk svg{width:21px!important;height:21px!important}.mvShOk.rdy{opacity:1;box-shadow:0 0 16px #00f5a0}.mvShOk:active{transform:scale(.92)}
+.mvGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px;padding:6px 2px 10px}
+.mvGrid.st{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.mvGrid .mvT{width:auto;min-width:0}.mvGrid .mvT .g{width:100%;height:auto;aspect-ratio:1/1}.mvGrid .mvT span{max-width:100%}
+.mvGrid .mvSt{width:100%;height:auto;aspect-ratio:1/1;position:relative;overflow:hidden}
+.mvSt.on{background:linear-gradient(135deg,#ff5fa2,#9b5cff);color:#0a0a14;box-shadow:0 0 14px #9b5cff}
+.mvUsed{position:absolute;left:0;right:0;bottom:0;font-style:normal;font-size:8.5px;font-weight:800;line-height:1;padding:3px 2px;text-align:center;color:#6dffb8;background:rgba(0,0,0,.72);white-space:nowrap;pointer-events:none}
 `;
 function css(){if($("mvEcss"))return;const s=document.createElement("style");s.id="mvEcss";s.textContent=CSS;document.head.appendChild(s)}
 const fmtT=s=>{s=Math.max(0,s);const m=Math.floor(s/60);return m+":"+String(Math.floor(s%60)).padStart(2,"0")+"."+Math.floor(s*10%10)};
@@ -4237,13 +4251,33 @@ const PAL=[["#ff5f6d","#ffc371"],["#f953c6","#ffb199"],["#00f2fe","#4facfe"],["#
 const pal=i=>PAL[i%PAL.length];
 const lbl=a=>T(a[2],a[1]);
 
+/* ---------- pick boards: Filters / Effects / Overlays / Stickers (grid + tick) ---------- */
+const PICK={filters:"f",effects:"x",overlays:"o",stickers:"s"};
+const LAY={f:[FILTERS,"filter",0,1],x:[EFFECTS,"fx",1,3],o:[OVERLAYS,"layers",1,5]};
+const usedN=(k,id)=>E.items.reduce((n,x)=>n+(x.k===k&&x.id===id?1:0),0);
+const usedB=(k,id)=>{const n=usedN(k,id);return n?`<i class="mvUsed">${T("ব্যবহৃত","Used")}${n>1?" ×"+n:""}</i>`:""};
+const isOn=(k,id)=>!!(E.pk&&E.pk.k===k&&E.pk.id===id);
+const gtile=(k,id,label,inner,c)=>`<div class="mvT ${isOn(k,id)?"on":""}" data-a="pk" data-v="${k}:${id}" style="--c1:${c[0]};--c2:${c[1]}"><div class="g">${inner}${usedB(k,id)}</div><span>${label}</span></div>`;
+const pickHint=()=>`<div class="mvH"><span>${T("বাছুন, তারপর ✓ চাপলে টাইমলাইনে যোগ হবে","Pick one, then tap ✓ to add it to the timeline")}</span></div>`;
+function pickH(k){const sl=(key,val,min)=>`<div class="mvH"><span>${T("তীব্রতা","Intensity")}</span><span>${Math.round(val*100)}</span></div>${slider(key,min,100,val*100)}`;
+ if(k==="f")return pickHint()+sl("fInt",E.fInt,0)+`<div class="mvGrid">${FILTERS.map((f,i)=>f[0]==="orig"?"":gtile("f",f[0],lbl(f),`<canvas data-th="${f[0]}" width="52" height="52"></canvas>`,pal(i))).join("")}</div>`;
+ if(k==="x")return pickHint()+sl("fxInt",E.fxInt,10)+`<div class="mvGrid">${EFFECTS.map((f,i)=>f[0]==="none"?"":gtile("x",f[0],lbl(f),fxi(f[0]),pal(i+3))).join("")}</div>`;
+ if(k==="o")return pickHint()+sl("ovInt",E.ovInt,10)+`<div class="mvGrid">${OVERLAYS.map((f,i)=>gtile("o",f[0],lbl(f),fxi(f[0]),pal(i+5))).join("")}</div>`;
+ const it=E.items[E.sel];
+ return(it&&it.k==="s"?`<div class="mvRow">${COLORS.map(c=>`<div class="mvSw ${it.col===c?"on":""}" data-a="tcol" data-v="${c}" style="background:${c}"></div>`).join("")}${chip("sfill","1",T("ফিল","Fill"),it.fill)}<div class="mvC" data-a="dup">${ic("copy")}</div><div class="mvC" data-a="del">${ic("trash")}</div></div><div class="mvRow">${SANI.map(x=>chip("tanim",x[0],lbl(x),it.anim===x[0])).join("")}</div>`:"")+pickHint()+`<div class="mvGrid st">${STK.map(x=>`<div class="mvSt ${isOn("s",x)?"on":""}" data-a="pk" data-v="s:${x}">${ic(x)}${usedB("s",x)}</div>`).join("")}</div>`}
+function pkOk(){const p=E.pk;if(p){const tot=totD();let pt=clamp(curT(),0,tot);if(pt>tot-.3)pt=Math.max(0,tot-.3);if(pt<.08)pt=0;
+  if(p.k==="s")addItem({k:"s",id:p.id,col:"#ffffff",fill:false,y:.4,anim:"pulse",st:pt,en:tot});
+  else{E.items.push({k:p.k,id:p.id,anim:"none",x:.5,y:.5,s:1,r:0,st:pt,en:tot});E.sel=-1}
+  toast_(T("টাইমলাইনে যোগ হয়েছে ✓","Added to timeline ✓"))}
+ shSet(0);tabs();tl()}
+
 function panel(){const p=$("mvPn");if(!p||!E)return;const it=E.items[E.sel];let h="";
  switch(E.tab){
  case"trim":{const v=E.kind==="v";h=v?`<div class="mvH"><span>${T("শুরু","Start")} ${fmtT(E.ts)}</span><span>${T("শেষ","End")} ${fmtT(E.te)}</span><span>${T("মোট","Length")} ${fmtT(totD())}</span></div>${slider("ts",0,E.dur,E.ts,.05)}${slider("te",0,E.dur,E.te,.05)}`:`<div class="mvH"><span>${T("সময়","Duration")}</span><span>${E.pdur}s</span></div>${slider("pdur",3,30,E.pdur,1)}`;break}
- case"filters":h=`<div class="mvRow">${FILTERS.map((f,i)=>tile("filt",f[0],lbl(f),`<canvas data-th="${f[0]}" width="52" height="52"></canvas>`,pal(i),E.filt===f[0])).join("")}</div><div class="mvH"><span>${T("তীব্রতা","Intensity")}</span><span>${Math.round(E.fInt*100)}</span></div>${slider("fInt",0,100,E.fInt*100)}`;break;
+  case"filters":h=pickH("f");break;
  case"adjust":{const a=ADJ.find(x=>x[0]===E.ak)||ADJ[0];h=`<div class="mvRow">${ADJ.map(x=>chip("ak",x[0],lbl(x),x[0]===a[0])).join("")}</div><div class="mvH"><span>${lbl(a)}</span><span>${E.adj[a[0]]}</span></div>${slider("adj",a[0]==="vg"||a[0]==="gr"||a[0]==="bl"||a[0]==="fd"?0:-100,100,E.adj[a[0]])}<div class="mvRow"><div class="mvC" data-a="adjreset">${ic("rot")}${T("রিসেট","Reset")}</div></div>`;break}
- case"effects":h=`<div class="mvRow">${EFFECTS.map((f,i)=>tile("fx",f[0],lbl(f),fxi(f[0]),pal(i+3),E.fx===f[0])).join("")}</div><div class="mvH"><span>${T("তীব্রতা","Intensity")}</span><span>${Math.round(E.fxInt*100)}</span></div>${slider("fxInt",10,100,E.fxInt*100)}`;break;
- case"overlays":h=`<div class="mvRow">${OVERLAYS.map((f,i)=>tile("ov",f[0],lbl(f),fxi(f[0]),pal(i+5),!!E.ovs[f[0]])).join("")}</div><div class="mvH"><span>${T("একাধিক বাছাই করা যায়","Tap to toggle, mix many")}</span><span>${Math.round(E.ovInt*100)}</span></div>${slider("ovInt",10,100,E.ovInt*100)}`;break;
+  case"effects":h=pickH("x");break;
+  case"overlays":h=pickH("o");break;
  case"text":{h=`<div class="mvRow"><div class="mvB sm" data-a="addText" style="--c1:#fddb92;--c2:#f6d365">${ic("plus")}${T("লেখা যোগ","Add text")}</div>`+(it&&it.k==="t"?[["edit","Aa"],["font",T("ফন্ট","Font")],["col",T("রং","Color")],["sty",T("স্টাইল","Style")],["anim",T("অ্যানিমেশন","Animate")]].map(x=>chip("tsub",x[0],x[1],E.tsub===x[0])).join("")+`<div class="mvC" data-a="dup">${ic("copy")}</div><div class="mvC" data-a="del">${ic("trash")}</div>`:"")+`</div>`;
   if(it&&it.k==="t"){const s=E.tsub;
    if(s==="edit")h+=`<textarea class="mvIn" id="mvTx" rows="2" data-k="text">${esc(it.text)}</textarea><div class="mvH"><span>${T("সাইজ (চিমটি দিয়েও বদলান)","Size (or pinch on screen)")}</span></div>${slider("isz",20,400,Math.round(it.s*100))}`;
@@ -4252,18 +4286,21 @@ function panel(){const p=$("mvPn");if(!p||!E)return;const it=E.items[E.sel];let 
    if(s==="sty")h+=`<div class="mvRow">${TSTY.map((x,i)=>chip("tsty",i,lbl(x),it.sty===i)).join("")}</div>`;
    if(s==="anim")h+=`<div class="mvRow">${TANI.map(x=>chip("tanim",x[0],lbl(x),it.anim===x[0])).join("")}</div>`}
   break}
- case"stickers":h=`<div class="mvRow">${STK.map(s=>`<div class="mvSt" data-a="addStk" data-v="${s}">${ic(s)}</div>`).join("")}</div>`+(it&&it.k==="s"?`<div class="mvRow">${COLORS.map(c=>`<div class="mvSw ${it.col===c?"on":""}" data-a="tcol" data-v="${c}" style="background:${c}"></div>`).join("")}${chip("sfill","1",T("ফিল","Fill"),it.fill)}<div class="mvC" data-a="dup">${ic("copy")}</div><div class="mvC" data-a="del">${ic("trash")}</div></div><div class="mvRow">${SANI.map(x=>chip("tanim",x[0],lbl(x),it.anim===x[0])).join("")}</div>`:`<div class="mvH"><span>${T("ট্যাপ করে যোগ করুন, আঙুল দিয়ে সরান/বড় করুন","Tap to add, drag / pinch to place")}</span></div>`);break;
+  case"stickers":h=pickH("s");break;
  case"crop":h=`<div class="mvRow">${ASP.map(a=>chip("asp",a[0],a[0]==="orig"?T("মূল","Original"):a[0],E.asp===a[0])).join("")}</div><div class="mvRow"><div class="mvC" data-a="rot">${ic("rot")}${T("ঘোরান","Rotate")}</div><div class="mvC ${E.flip?"on":""}" data-a="flip">${ic("flip")}${T("উল্টান","Flip")}</div><div class="mvC" data-a="cropreset">${ic("x")}${T("রিসেট","Reset")}</div></div><div class="mvH"><span>${T("জুম (খালি জায়গায় আঙুল দিয়েও)","Zoom (or pinch empty area)")}</span><span>${E.zoom.toFixed(2)}×</span></div>${slider("zoom",100,400,Math.round(E.zoom*100))}`;break;
  case"speed":h=E.kind==="v"?`<div class="mvRow">${[.5,.75,1,1.5,2].map(s=>chip("spd",s,s+"×",E.speed===s)).join("")}</div>`:`<div class="mvH"><span>${T("স্পিড শুধু ভিডিওর জন্য","Speed is for videos only")}</span></div>`;break;
  case"audio":h=`<div class="mvRow">${E.kind==="v"?`<div class="mvC ${E.mute?"on":""}" data-a="mute">${ic(E.mute?"mute":"vol")}${E.mute?T("মিউট","Muted"):T("আসল সাউন্ড","Original sound")}</div>`:""}<div class="mvC" data-a="music">${ic("music")}${E.music?T("গান বদলান","Change music"):T("গান যোগ","Add music")}</div>${E.music?`<div class="mvC" data-a="rmmusic">${ic("trash")}${T("গান সরান","Remove")}</div>`:""}</div>`+(E.kind==="v"&&!E.mute?`<div class="mvH"><span>${T("ভিডিও ভলিউম","Video volume")}</span><span>${Math.round(E.vol*100)}</span></div>${slider("vol",0,100,E.vol*100)}`:"")+(E.music?`<div class="mvH"><span>${T("গানের ভলিউম","Music volume")}</span><span>${Math.round(E.mvol*100)}</span></div>${slider("mvol",0,100,E.mvol*100)}`:"");break}
- p.innerHTML=h;if(E.tab==="filters")drawThumbs();tl()}
+ const st0=PICK[E.tab]?p.scrollTop:0;p.innerHTML=h;if(st0)p.scrollTop=st0;if(E.tab==="filters")drawThumbs();tl()}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function drawThumbs(){document.querySelectorAll("#mvPn canvas[data-th]").forEach(c=>{const f=FILTERS.find(x=>x[0]===c.dataset.th)[3],g=c.getContext("2d");g.fillStyle="#000";g.fillRect(0,0,52,52);
  const s=Math.max(52/E.mw,52/E.mh);try{g.filter=`brightness(${f.b||1}) contrast(${f.c||1}) saturate(${f.s||1})`+(f.sep?` sepia(${f.sep})`:"")+(f.g?` grayscale(${f.g})`:"")}catch(e){}
  try{g.drawImage(E.el,(52-E.mw*s)/2,(52-E.mh*s)/2,E.mw*s,E.mh*s)}catch(e){}g.filter="none";if(f.t){g.globalCompositeOperation=f.t[1];g.globalAlpha=f.t[2];g.fillStyle=f.t[0];g.fillRect(0,0,52,52);g.globalCompositeOperation="source-over";g.globalAlpha=1}})}
-function shSet(on){const s=$("mvSh");if(!s||!E)return;E.sh=!!on;s.classList.toggle("on",!!on);if(on){const t=TABS.find(x=>x[0]===E.tab);if(t){const c=t[4].split(",");s.style.setProperty("--c1",c[0]);s.style.setProperty("--c2",c[1]);$("mvShB").innerHTML=`<span class="ti">${ic(t[3])}</span>${T(t[2],t[1])}`}}}
+function shSet(on){const s=$("mvSh");if(!s||!E)return;E.sh=!!on;if(!on){E.pk=null;E.pv=null}s.classList.toggle("on",!!on);s.classList.toggle("pk",!!on&&!!PICK[E.tab]);
+ let ok=$("mvShOk");if(!ok){ok=document.createElement("button");ok.id="mvShOk";ok.className="mvShOk";ok.setAttribute("data-a","pkok");ok.setAttribute("aria-label","apply");ok.innerHTML=ic("check");const xb=s.querySelector(".mvShX");if(xb)xb.before(ok)}
+ ok.style.display=(on&&PICK[E.tab])?"flex":"none";ok.classList.toggle("rdy",!!E.pk);
+ if(on){const t=TABS.find(x=>x[0]===E.tab);if(t){const c=t[4].split(",");s.style.setProperty("--c1",c[0]);s.style.setProperty("--c2",c[1]);$("mvShB").innerHTML=`<span class="ti">${ic(t[3])}</span>${T(t[2],t[1])}`}}}
 function shDrag(){const h=$("mvShH"),s=$("mvSh");if(!h||!s)return;let y0=null;h.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;y0=e.clientY;try{h.setPointerCapture(e.pointerId)}catch(_){}});h.addEventListener("pointermove",e=>{if(y0==null)return;s.style.transition="none";s.style.transform="translateY("+Math.max(0,e.clientY-y0)+"px)"});const up=e=>{if(y0==null)return;const dy=e.clientY-y0;y0=null;s.style.transition="";s.style.transform="";if(dy>70)shSet(0)};h.addEventListener("pointerup",up);h.addEventListener("pointercancel",up)}
-function tabs(){const t=$("mvTabs");t.innerHTML=TABS.filter(x=>!(x[0]==="speed"&&E.kind!=="v")).map(x=>tile("tab",x[0],T(x[2],x[1]),ic(x[3]),x[4].split(","),E.tab===x[0])).join("")}
+function tabs(){const t=$("mvTabs");t.innerHTML=TABS.filter(x=>x[0]!=="trim"&&!(x[0]==="speed"&&E.kind!=="v")).map(x=>tile("tab",x[0],T(x[2],x[1]),ic(x[3]),x[4].split(","),E.tab===x[0])).join("")}
 
 
 /* ---------- timeline (layers, thumbnails, drag/pinch) ---------- */
@@ -4286,18 +4323,18 @@ function tracks(){const r=[{k:"m",ic:E.kind==="v"?"vid":"img",lab:E.kind==="v"?T
  if(E.filt!=="orig"){const f=FILTERS.find(x=>x[0]===E.filt);r.push({k:"f",ic:"filter",lab:lbl(f),c:pal(1),tab:"filters"})}
  if(E.fx!=="none"){const f=EFFECTS.find(x=>x[0]===E.fx);r.push({k:"x",fx:E.fx,lab:lbl(f),c:pal(3),tab:"effects"})}
  Object.keys(E.ovs).filter(k=>E.ovs[k]).forEach(k=>{const f=OVERLAYS.find(x=>x[0]===k);r.push({k:"o",fx:k,lab:lbl(f),c:pal(5),tab:"overlays"})});
- E.items.forEach((it,i)=>r.push({k:"i",i,it,ic:it.k==="s"?it.id:"text",lab:it.k==="t"?(it.text||"").split("\n")[0]:"",c:it.k==="t"?pal(5):pal(6)}));
+ E.items.forEach((it,i)=>{const L=LAY[it.k];if(L){const d=L[0].find(x=>x[0]===it.id)||[it.id,it.id,it.id];r.push({k:"i",i,it,lk:L[1],ic:L[1],fx:L[2]?it.id:undefined,lab:lbl(d),c:pal(L[3])});return}r.push({k:"i",i,it,ic:it.k==="s"?it.id:"text",lab:it.k==="t"?(it.text||"").split("\n")[0]:"",c:it.k==="t"?pal(5):pal(6)})});
  if(E.music)r.push({k:"a",ic:"music",lab:E.music.name||T("গান","Music"),c:pal(9),tab:"audio"});return r}
 /* centre line is fixed; the timeline scrolls under it (scrollLeft = time * pps) */
 function phUp(f){if(!E)return;E.curF=f;const el=$("mvTl");if(!el||!E.pps)return;const x=clamp(f,0,1)*totD()*E.pps;if(Math.abs(el.scrollLeft-x)>.6){el.scrollLeft=x;E.sc=el.scrollLeft}}
 function tl(){const el=$("mvTl");if(!el||!E)return;const sT=el.scrollTop,tot=totD(),X0=Math.round(el.clientWidth/2);if(!E.pps)E.pps=Math.max(24,(el.clientWidth-LW-12)/tot);const pps=E.pps,W=tot*pps;TR=tracks();
  const step=[1,2,5,10,15,30,60].find(s=>s*pps>=44)||60;let tk="";for(let t=0;t<=tot+.001;t+=step)tk+=`<i style="left:${t*pps}px">${fmtT(t).slice(0,-2)}</i>`;
- el.innerHTML=`<div class="tlIn" style="--x0:${X0}px;width:${W+X0*2}px"><div class="tlRul"><b class="tlLb"></b><div class="tlLn" style="width:${W}px">${tk}</div></div>`+TR.map((r,n)=>{const isI=r.k==="i",on0=isI?E.sel===r.i:(E.sel<0&&r.tab===E.tab),cls=clipsOf(r,tot);
-  return`<div class="tlRow"><div class="tlLb">${ic(KI[r.k])}</div><div class="tlLn" style="width:${W}px">`+cls.map((c,g)=>{const on=on0&&(isI||g===(E.cg||0));
+ el.innerHTML=`<div class="tlIn" style="--x0:${X0}px;width:${W+X0*2}px"><div class="tlRul"><b class="tlLb"></b><div class="tlLn" style="width:${W}px">${tk}</div></div>`+TR.map((r,n)=>{const isI=r.k==="i",on0=isI?(E.sel===r.i||(!!r.lk&&!!E.cs&&E.cs.k==="i"&&E.cs.i===r.i)):(E.sel<0&&r.tab===E.tab),cls=clipsOf(r,tot);
+  return`<div class="tlRow"><div class="tlLb">${ic(r.lk||KI[r.k])}</div><div class="tlLn" style="width:${W}px">`+cls.map((c,g)=>{const on=on0&&(isI||g===(E.cg||0));
    return`<div class="tlCl ${on?"on":""} ${r.k==="m"?"mn":""}" data-t="${n}" data-g="${g}" style="left:${c[0]*pps}px;width:${Math.max(16,(c[1]-c[0])*pps)}px;--c1:${r.c[0]};--c2:${r.c[1]}${r.th&&E.th?`;background-image:linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,.22)),url(${E.th});background-size:auto 100%`:""}">${r.fx?fxi(r.fx):ic(r.ic)}<span>${esc(r.lab||"")}</span><u></u><u class=r></u></div>`}).join("")+`</div></div>`}).join("")+`</div>`;
  el.scrollTop=sT;const ph=$("mvPhc");if(ph)ph.style.left=X0+"px";phUp(E.curF||0)}
 function seekT(t){t=clamp(t,0,totD());if(E.kind==="v"){const m=t2s(t);E.si=m.i;E.el.currentTime=m.src}else{E.pt=t;E.t0=performance.now()-t*1000}phUp(t/(totD()||1))}
-function selTrack(r,g){E.cg=g||0;if(r.k==="i"){E.sel=r.i;E.tab=r.it.k==="t"?"text":"stickers";E.tsub="edit"}else{E.sel=-1;E.tab=r.tab}tabs();panel();shSet(1)}
+function selTrack(r,g){E.cg=g||0;if(r.k==="i"&&r.lk){E.sel=-1;E.cs={k:r.k,fx:r.fx,i:r.i,g:g||0};tabs();tl();return}if(r.k==="i"){E.sel=r.i;E.tab=r.it.k==="t"?"text":"stickers";E.tsub="edit"}else{E.sel=-1;E.tab=r.tab}tabs();panel();shSet(1)}
 /* ---- small action box (front trim / split / back trim / delete) ---- */
 function hideCm(){const c=$("mvCm");if(c)c.style.display="none"}
 function rowIdx(cs){return TR.findIndex(x=>x.k===cs.k&&x.fx===cs.fx&&x.i===cs.i)}
@@ -4392,7 +4429,9 @@ function bindStage(){const st=$("mvStg");
 function addItem(o){E.items.push(Object.assign({x:.5,y:.45,s:1,r:0,anim:"none"},o));E.sel=E.items.length-1}
 function onClick(e){const el=e.target.closest("[data-a]");if(!el||!E)return;const a=el.dataset.a,v=el.dataset.v,it=E.items[E.sel];if(a==="cm"){cutAct(v);return}if(a!=="play")hideCm();
  switch(a){
- case"tab":E.cg=0;E.tab=v;if(v==="text"&&it&&it.k!=="t")E.sel=-1;if(v==="stickers"&&it&&it.k!=="s")E.sel=-1;tabs();panel();shSet(1);break;case"shx":shSet(0);break;
+ case"tab":E.cg=0;E.tab=v;E.pk=null;E.pv=null;{const pn=$("mvPn");if(pn)pn.scrollTop=0}if(v==="text"&&it&&it.k!=="t")E.sel=-1;if(v==="stickers"&&it&&it.k!=="s")E.sel=-1;tabs();panel();shSet(1);break;case"shx":shSet(0);break;
+  case"pk":{const ix=v.indexOf(":"),pk=v.slice(0,ix),pid=v.slice(ix+1),same=!!(E.pk&&E.pk.k===pk&&E.pk.id===pid);E.pk=same?null:{k:pk,id:pid};E.pv=(!same&&pk!=="s")?{k:pk,id:pid}:null;document.querySelectorAll('#mvPn [data-a="pk"]').forEach(n=>n.classList.toggle("on",!same&&n.dataset.v===v));const okb=$("mvShOk");if(okb)okb.classList.toggle("rdy",!!E.pk);break}
+  case"pkok":pkOk();break;
  case"filt":if(E.filt!==v)E.rg.f=null;E.filt=v;panel();break;case"fx":if(E.fx!==v)E.rg.x=null;E.fx=v;panel();break;case"ov":E.ovs[v]=!E.ovs[v];delete E.rg.o[v];panel();break;case"ak":E.ak=v;panel();break;
  case"adjreset":ADJ.forEach(x=>E.adj[x[0]]=0);panel();break;
  case"asp":E.asp=v;fitCanvas();panel();break;case"rot":E.rot=(E.rot+1)%4;break;case"flip":E.flip=!E.flip;panel();break;case"cropreset":E.zoom=1;E.px=E.py=0;E.rot=0;E.flip=false;panel();break;
@@ -4449,7 +4488,7 @@ function closeEd(ask){if(!E)return;const go=()=>{cancelAnimationFrame(raf);try{E
 function modal(msg,btns){const m=document.createElement("div");m.className="mvMd";m.innerHTML=`<div><b style="font-size:15px">${msg}</b>${btns.map((b,i)=>`<button class="mvB ${b[1]}" data-i="${i}">${b[0]}</button>`).join("")}</div>`;m.onclick=e=>{const b=e.target.closest("[data-i]");if(b){m.remove();btns[+b.dataset.i][2]()}else if(e.target===m)m.remove()};$("mvE").appendChild(m)}
 
 /* ---------- export ---------- */
-function animated(){return E.fx!=="none"&&E.fx!=="mirror"&&true||Object.keys(E.ovs).some(k=>E.ovs[k]&&!["vignette","frame","cinema","lines"].includes(k))||E.items.some(i=>i.anim!=="none")||!!E.music}
+function animated(){return E.fx!=="none"&&E.fx!=="mirror"&&true||Object.keys(E.ovs).some(k=>E.ovs[k]&&!["vignette","frame","cinema","lines"].includes(k))||E.items.some(i=>i.anim!=="none")||E.items.some(i=>i.k==="x"&&i.id!=="mirror")||E.items.some(i=>i.k==="o"&&!["vignette","frame","cinema","lines"].includes(i.id))||!!E.music}
 function busy(on,txt){let b=$("mvBusy");if(!on){b&&b.remove();return}if(!b){b=document.createElement("div");b.id="mvBusy";b.className="mvBusy";b.innerHTML=`<div id="mvBt" style="font-weight:700"></div><div class="bar"><i id="mvBi"></i></div><button class="mvB cls sm" id="mvBc">${T("বাতিল","Cancel")}</button>`;$("mvE").appendChild(b);$("mvBc").onclick=()=>{E.cancel=1}}$("mvBt").textContent=txt}
 async function doExport(mode){
  if(E.busy)return;if(E.kind==="i"&&!E.items.length&&E.filt==="orig"&&E.fx==="none"&&!Object.values(E.ovs).some(Boolean)&&!E.music&&E.asp==="orig"&&E.rot===0&&!E.flip&&E.zoom===1&&!E.adj.br&&!E.adj.ct&&!E.adj.sa&&!E.adj.wm&&!E.adj.fd&&!E.adj.vg&&!E.adj.bl&&!E.adj.gr&&false){}
