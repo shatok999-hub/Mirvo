@@ -4387,12 +4387,49 @@ label.cc{position:relative;overflow:hidden;width:100%;height:46px;margin-top:8px
 .mvT .g i.mvAI,.mvT .g i.mvTk{position:absolute;z-index:1;font-style:normal;background:rgba(0,0,0,.65);color:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center}
 .mvT .g i.mvAI{left:2px;bottom:2px;width:17px;height:17px}.mvT .g i.mvAI svg{width:13px!important;height:13px!important}
 .mvT .g i.mvTk{right:2px;top:2px;font-size:10px;padding:0 3px;color:#3bff9d;font-weight:900}
+
+/* ===== v79 look: one colour, glass cards ===== */
+#mvE{--mvA:#7c6cff;--mvG:rgba(16,16,32,.56)}
+#mvE .mvTop{background:rgba(7,7,13,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#mvE .mvTop .mvTtl{text-shadow:none}
+#mvE .mvB{background:var(--mvA)!important;color:#fff;box-shadow:0 4px 14px rgba(124,108,255,.45);animation:none}
+#mvE .mvBar{margin:6px 10px;padding:4px 12px;border-radius:18px;background:var(--mvG);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#mvE input[type=range].mvr{--p:0%;height:40px;padding:0 14px;margin:2px 0 8px;box-sizing:border-box;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#mvE .mvBar input[type=range].mvr{height:30px;margin:0;padding:0;border:0;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+#mvE input.mvr::-webkit-slider-runnable-track{height:8px;border-radius:8px;box-shadow:none;background:linear-gradient(90deg,var(--mvA) 0,var(--mvA) var(--p),rgba(255,255,255,.2) var(--p),rgba(255,255,255,.2) 100%)}
+#mvE input.mvr::-webkit-slider-thumb{box-sizing:border-box;width:24px;height:24px;margin-top:-8px;border-radius:50%;background:#fff;border:5px solid var(--mvA);box-shadow:0 2px 8px rgba(0,0,0,.5)}
+#mvE input.mvr::-moz-range-track{height:8px;border-radius:8px;background:rgba(255,255,255,.2)}
+#mvE input.mvr::-moz-range-progress{height:8px;border-radius:8px;background:var(--mvA)}
+#mvE input.mvr::-moz-range-thumb{box-sizing:border-box;width:24px;height:24px;border-radius:50%;background:#fff;border:5px solid var(--mvA);box-shadow:0 2px 8px rgba(0,0,0,.5)}
+#mvE .mvH{font-size:12px;font-weight:700;opacity:.92;margin:6px 4px 2px}
+#mvE #mvSh,#mvE #mvTrM{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));padding-bottom:0;border-radius:26px;background:var(--mvG);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 40px rgba(0,0,0,.5)}
+#mvE #mvSh:before{display:none}
+#mvE .mvShT .ti{background:var(--mvA);color:#fff;box-shadow:none}
+#mvE .mvFB{background:rgba(16,16,32,.7);border:1px solid rgba(255,255,255,.14);border-radius:22px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+#mvE #mvTabs{margin:0 8px calc(6px + env(safe-area-inset-bottom,0px));padding:7px 8px;border:1px solid rgba(255,255,255,.12);border-radius:22px;background:var(--mvG);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+#mvE .mvT .g{background:rgba(255,255,255,.09);color:#fff;box-shadow:none;opacity:1}
+#mvE .mvT.on .g{background:var(--mvA);box-shadow:0 0 0 2px #fff,0 6px 16px rgba(124,108,255,.55)}
+#mvE .mvC{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14)}
+#mvE .mvC.on,#mvE .mvSt.on,#mvE .mvSt:active{background:var(--mvA);color:#fff;box-shadow:0 4px 14px rgba(124,108,255,.45)}
+#mvE .mvT .g i.mvTk{color:#fff;background:var(--mvA)}
+#mvE .tlAn.in,#mvE .mvAB .in,#mvE .tlAn.mid,#mvE .mvAB .mid,#mvE .tlAn.out,#mvE .mvAB .out{background:var(--mvA);color:#fff}
+#mvE .tlAn.in,#mvE .mvAB .in,#mvE .tlAn.out,#mvE .mvAB .out{opacity:.65}
+#mvE .tlAd,#mvE .tlPl,#mvE .tlDt,#mvE .tlAd.fx,#mvE .tlTr.on{background:var(--mvA);color:#fff;box-shadow:0 0 10px rgba(124,108,255,.6)}
+.mvKs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:2px 0 10px}
+.mvK{position:relative;height:52px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);cursor:pointer;transition:.15s}
+.mvK.on{background:var(--mvA);border-color:transparent;box-shadow:0 6px 18px rgba(124,108,255,.5);transform:translateY(-1px)}
+.mvK i{position:absolute;top:8px;right:10px;width:8px;height:8px;border-radius:50%;background:#fff}
+#mvE .mvAW{position:static;margin:0 0 8px;padding:5px 0;background:rgba(255,255,255,.06);border-radius:14px}
+#mvE #mvPn .mvAB{height:14px;margin:0 8px}
+#mvE #mvTrM .trAct button{background:var(--mvA);color:#fff}
+#mvE #mvTrM .trAct button.ud{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.18)}
+#mvE #mvTrM .trT.on{border-color:var(--mvA);background:rgba(124,108,255,.18)}
 `;
-function css(){if($("mvEcss"))return;const s=document.createElement("style");s.id="mvEcss";s.textContent=CSS;document.head.appendChild(s)}
+function css(){if($("mvEcss"))return;document.addEventListener("input",e=>{const t=e.target;if(t&&t.classList&&t.classList.contains("mvr")){const mn=+t.min||0,mx=+t.max||100;t.style.setProperty("--p",((t.value-mn)/((mx-mn)||1)*100).toFixed(1)+"%")}},true);const s=document.createElement("style");s.id="mvEcss";s.textContent=CSS;document.head.appendChild(s)}
 const fmtT=s=>{s=Math.max(0,s);const m=Math.floor(s/60);return m+":"+String(Math.floor(s%60)).padStart(2,"0")+"."+Math.floor(s*10%10)};
 const tile=(act,id,label,inner,c,on)=>`<div class="mvT ${on?"on":""}" data-a="${act}" data-v="${id}" style="--c1:${c[0]};--c2:${c[1]}"><div class="g">${inner}</div><span>${label}</span></div>`;
 const chip=(act,id,label,on,icon)=>`<div class="mvC ${on?"on":""}" data-a="${act}" data-v="${id}">${icon?ic(icon):""}${label}</div>`;
-const slider=(k,min,max,val,step)=>`<input class="mvr" type="range" data-k="${k}" min="${min}" max="${max}" step="${step||1}" value="${val}">`;
+const slider=(k,min,max,val,step)=>`<input class="mvr" type="range" data-k="${k}" min="${min}" max="${max}" step="${step||1}" value="${val}" style="--p:${((val-min)/((max-min)||1)*100).toFixed(1)}%">`;
 const PAL=[["#ff5f6d","#ffc371"],["#f953c6","#ffb199"],["#00f2fe","#4facfe"],["#a18cd1","#fbc2eb"],["#43e97b","#38f9d7"],["#fddb92","#f6d365"],["#fa709a","#fee140"],["#84fab0","#8fd3f4"],["#fccb90","#d57eeb"],["#f093fb","#f5576c"]];
 const pal=i=>PAL[i%PAL.length];
 const lbl=a=>T(a[2],a[1]);
@@ -4663,7 +4700,7 @@ function loop(){raf=requestAnimationFrame(loop);if(!E||E.busy)return;const cv=$(
  if(E.playing&&step()){go(0);restartMusic()}
 
  let te=curTe();render(cv,te,true);if(E.playing)musGate(curT());
- const sc=$("mvSc");if(sc&&!E.drag){const tot=totD(),cur=clamp(curT(),0,tot);sc.value=cur/tot*1000;$("mvTm").textContent=fmtT(cur)+" / "+fmtT(tot);if(!(performance.now()-(E.ut||0)<250))phUp(cur/tot)}}
+ const sc=$("mvSc");if(sc&&!E.drag){const tot=totD(),cur=clamp(curT(),0,tot);sc.value=cur/tot*1000;sc.style.setProperty("--p",(cur/tot*100).toFixed(1)+"%");$("mvTm").textContent=fmtT(cur)+" / "+fmtT(tot);if(!(performance.now()-(E.ut||0)<250))phUp(cur/tot)}}
 function setPlay(p){E.stopAt=null;if(!p&&E.playing)E.pt=curT();E.playing=p;if(isV(E.segs[E.si||0])){if(p)playV(E.el);else E.el.pause()}else if(p){if(E.pt>=totD()-.02){E.pt=0;go(0)}E.t0=performance.now()-E.pt*1000}if(E.mus){try{p?E.mus.play():E.mus.pause()}catch(e){}if(p)musGate(curT())}
  $("mvPlay").innerHTML=ic(p?"pause":"play");{const f=$("mvFp");if(f)f.innerHTML=ic(p?"pause":"play")}if(E.ac&&E.ac.state==="suspended")E.ac.resume()}
 function restartMusic(){if(E.mus&&E.playing){try{E.mus.currentTime=0;E.mus.play()}catch(e){}}}
@@ -4802,7 +4839,7 @@ function trPrev(i){const sg=E.segs[i];if(!sg||!sg.tr||!E.segs[i+1])return;const 
 function trMenu(i){let m=$("mvTrM");const q=E.segs[i];if(!q||!E.segs[i+1]){m&&m.remove();return}if(E.playing&&E.back==null)setPlay(false);
  const cur=q.tr?q.tr.t:"none",keep=m&&m.dataset.i===String(i),g0=m&&m.querySelector(".trG"),sc=keep&&g0?g0.scrollTop:0;if(m)m.remove();
  m=document.createElement("div");m.id="mvTrM";m.dataset.i=i;if(keep)m.style.animation="none";
- m.innerHTML=`<div class="trH"><b>${T("ট্রানজিশন","Transition")}</b><button data-a="trx" aria-label="close">✕</button></div><div class="trAct"><button data-a="tradd" data-v="${i+1}">${ic("plus")}<span>${T("এখানে ছবি/ভিডিও যোগ","Add photo/video here")}</span></button><button class="ud" data-a="trundo">${ic("undo")}<span>${T("আনডু","Undo")}</span></button></div>`+(q.tr?`<div class="trD"><div class="mvH"><span>${T("সময়","Duration")}</span><span id="mvTrD">${q.tr.d.toFixed(1)}s</span></div><input class="mvr" type="range" data-k="trd" data-i="${i}" min="2" max="20" value="${Math.round(q.tr.d*10)}"></div>`:"")+`<div class="trG">${TRS.map(x=>`<button class="trT ${cur===x[0]?"on":""}" data-a="trs" data-v="${i}:${x[0]}"><canvas data-tr="${x[0]}" width="72" height="72"></canvas><span>${lbl(x)}</span></button>`).join("")}</div>`;
+ m.innerHTML=`<div class="trH"><b>${T("ট্রানজিশন · দুই ক্লিপের মাঝে","Transition · between clips")}</b><button data-a="trx" aria-label="close">✕</button></div><div class="trAct"><button data-a="tradd" data-v="${i+1}">${ic("plus")}<span>${T("এখানে ছবি/ভিডিও যোগ","Add photo/video here")}</span></button><button class="ud" data-a="trundo">${ic("undo")}<span>${T("আনডু","Undo")}</span></button></div>`+(q.tr?`<div class="trD"><div class="mvH"><span>${T("সময়","Duration")}</span><span id="mvTrD">${q.tr.d.toFixed(1)}s</span></div><input class="mvr" type="range" data-k="trd" data-i="${i}" min="2" max="20" value="${Math.round(q.tr.d*10)}"></div>`:"")+`<div class="trG">${TRS.map(x=>`<button class="trT ${cur===x[0]?"on":""}" data-a="trs" data-v="${i}:${x[0]}"><canvas data-tr="${x[0]}" width="72" height="72"></canvas><span>${lbl(x)}</span></button>`).join("")}</div>`;
  $("mvE").appendChild(m);const g1=m.querySelector(".trG");if(g1)g1.scrollTop=sc;if(!trRaf)trRaf=requestAnimationFrame(trLoop)}
 function pickMany(cb){const i=document.createElement("input");i.type="file";i.accept="image/*,video/*";i.multiple=true;i.style.cssText="position:fixed;left:-9999px";document.body.appendChild(i);i.onchange=()=>{if(i.files.length)cb(Array.from(i.files));setTimeout(()=>i.remove(),500)};i.click()}
 function pickOne(cb){const i=document.createElement("input");i.type="file";i.accept="image/*,video/*";i.style.cssText="position:fixed;left:-9999px";document.body.appendChild(i);i.onchange=()=>{if(i.files.length)cb(i.files[0]);setTimeout(()=>i.remove(),500)};i.click()}
@@ -4885,10 +4922,10 @@ function moBar(){const q=E.segs[E.aci],w=moEff(q),L=segLen(q),pc=v=>(v/L*100).to
  const seg=(k,h)=>w[k]?`<div class="${k}" data-h="${k==="mid"?"mm":k}" style="left:${pc(w[k].st)};width:${pc(w[k].d)}">${h}</div>`:"";
  return`<div class="mvAB">${seg("in",'<u class="r" data-h="in"></u>')}${seg("mid",'<u class="l" data-h="ml"></u><u class="r" data-h="mr"></u>')}${seg("out",'<u class="l" data-h="out"></u>')}</div>`}
 function moBoard(){E.aci=clamp(E.aci||0,0,E.segs.length-1);E.akd=E.akd||"in";const k=E.akd,q=E.segs[E.aci],cur=q.an&&q.an[k]?q.an[k].n:"none";
- const w=moEff(q),cell=x=>{const y=w[x[0]];return`<div class="${k===x[0]?"on":""}">${T(x[2],x[1])}<br><b data-t="${x[0]}">${y?y.d.toFixed(1)+"s":"—"}</b><br>${y?`<button data-a="cstep" data-v="${x[0]}:-0.1">−</button><button data-a="cstep" data-v="${x[0]}:0.1">+</button>`:""}${y&&x[0]==="mid"?`<br><button data-a="cpos" data-v="-0.1">‹</button><b data-t="pos">${y.st.toFixed(1)}s</b><button data-a="cpos" data-v="0.1">›</button>`:""}</div>`};
-  return`<div class="mvAW">${moBar()}<div class="mvAC">${MK.map(cell).join("")}</div></div>`+
- `<div class="mvRow">${MK.map(x=>chip("akd",x[0],T(x[2],x[1])+(q.an&&q.an[x[0]]?" ✓✓":""),k===x[0])).join("")}${chip("cap",k+":none",T("নেই","None"),cur==="none","ban")}</div>`+
- `<div class="mvGrid">${moList(k).map((x,i)=>tile("cap",k+":"+x[0],lbl(x),`<canvas data-ca="${x[0]}" width="72" height="72"></canvas><i class="mvAI">${ic(x[3])}</i>${cur===x[0]?'<i class="mvTk">✓✓</i>':""}`,pal(i),cur===x[0])).join("")}</div>`}
+ const ks=`<div class="mvKs">${MK.map(x=>`<div class="mvK ${k===x[0]?"on":""}" data-a="akd" data-v="${x[0]}"><b>${T(x[2],x[1])}</b>${q.an&&q.an[x[0]]?"<i></i>":""}</div>`).join("")}</div>`,
+  none=tile("cap",k+":none",T("নেই","None"),ic("ban"),pal(0),cur==="none");
+ return ks+(q.an&&Object.keys(q.an).length?`<div class="mvAW">${moBar()}</div>`:"")+
+ `<div class="mvGrid">${none}${moList(k).map((x,i)=>tile("cap",k+":"+x[0],lbl(x),`<canvas data-ca="${x[0]}" width="72" height="72"></canvas><i class="mvAI">${ic(x[3])}</i>${cur===x[0]?'<i class="mvTk">\u2713</i>':""}`,pal(i),cur===x[0])).join("")}</div>`}
 let moRaf=0,moImg=null;
 function moDraw(){const cs=E&&E.sh&&E.tab==="motion"?document.querySelectorAll("#mvPn canvas[data-ca]"):[];if(!cs.length){moRaf=0;return}
  const th=E.segs[E.aci].m.th;if(!moImg||moImg.src!==th){moImg=new Image();moImg.src=th}
