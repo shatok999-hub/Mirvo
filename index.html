@@ -4499,6 +4499,41 @@ label.cc{position:relative;overflow:hidden;width:100%;height:46px;margin-top:8px
 @keyframes evb{50%{transform:translateY(-6px)}}@keyframes evf{50%{transform:translate(2px,-4px)}}@keyframes evp{50%{transform:scale(1.2)}}@keyframes evbt{0%,30%,100%{transform:scale(1)}15%{transform:scale(1.25)}}
 @keyframes evs{to{transform:rotate(360deg)}}@keyframes evw{50%{transform:rotate(20deg)}0%,100%{transform:rotate(-20deg)}}@keyframes evk{50%{transform:translateX(2px)}}@keyframes evg{50%{transform:rotate(8deg)}0%,100%{transform:rotate(-8deg)}}
 @keyframes evl{50%{opacity:.3}}@keyframes evy{from{transform:translateX(-120%)}to{transform:translateX(120%)}}@keyframes evo{from{transform:rotate(0) translate(5px) rotate(0)}to{transform:rotate(360deg) translate(5px) rotate(-360deg)}}@keyframes evz{from{transform:scale(.7);opacity:1}to{transform:scale(1.3);opacity:.2}}
+/* ===== v83: compact sheet head, clear glass, one-line overlay options, small play bar ===== */
+#mvE #mvShH{padding:3px 12px 0}
+#mvE .mvShG{margin:0 auto 2px;height:4px;width:34px}
+#mvE .mvShT{gap:8px;min-height:0}
+#mvE .mvShT b{font-size:13px;gap:7px;line-height:1}
+#mvE .mvShT .ti{width:24px;height:24px;border-radius:8px}
+#mvE .mvShT .ti svg{width:14px!important;height:14px!important}
+#mvE .mvShX,#mvE #mvShBk{width:26px;height:26px}
+#mvE #mvSh #mvPn{padding:0 10px 3px}
+#mvE #mvSh,#mvE #mvTrM{background:rgba(10,10,26,.14)!important;-webkit-backdrop-filter:blur(2px)!important;backdrop-filter:blur(2px)!important;border:0!important;box-shadow:none!important}
+#mvE input[type=range].mvr,#mvE .mvFB input.mvr,#mvE .mvBar input[type=range].mvr{background:rgba(255,255,255,.05)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;box-shadow:none!important;height:16px!important;padding:0 6px!important;border-radius:9px!important}
+#mvE input.mvr::-webkit-slider-runnable-track{height:3px!important}
+#mvE input.mvr::-webkit-slider-thumb{width:13px!important;height:13px!important;margin-top:-5px!important}
+#mvE .mvBar{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"p s" "t s";column-gap:8px;row-gap:0;align-items:center;justify-items:center;padding:1px 10px!important;margin:2px 10px!important;background:transparent!important}
+#mvE .mvBar #mvPlay{grid-area:p;width:30px!important;height:24px!important;border-radius:9px!important;padding:0!important}
+#mvE .mvBar #mvPlay svg{width:14px!important;height:14px!important}
+#mvE .mvBar #mvSc{grid-area:s;width:64%!important;justify-self:start}
+#mvE .mvBar #mvTm{grid-area:t;min-width:0!important;font-size:8.5px!important;line-height:1.1;opacity:.85;text-align:center;white-space:nowrap}
+.ovTop{display:flex;align-items:center;gap:7px;padding:0 0 5px}
+.ovPlus{flex:none;width:52px;height:52px;border-radius:18px 18px 18px 6px;display:flex;align-items:center;justify-content:center;font-size:0;line-height:0;background:var(--mvA);box-shadow:0 3px 12px rgba(124,108,255,.45)}
+.ovPlus svg{width:26px!important;height:26px!important;stroke-width:2.4}
+.ovL{width:52px;height:52px;border-radius:18px 18px 18px 6px;font-size:0;border-width:1.5px}
+.ovL svg{width:20px!important;height:20px!important}
+.ovHs{display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:1px 0 3px;touch-action:pan-x;grid-template-columns:none}
+.ovHs::-webkit-scrollbar{display:none}
+.ovHd{flex:0 0 calc((100% - 21px)/4.25);height:54px;gap:2px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.22)}
+.ovHd b{display:flex;align-items:center;justify-content:center;font-size:0;line-height:0}
+.ovHd svg,.ovO svg,.ovBk span svg{width:22px!important;height:22px!important}
+.ovHd span{font-size:10px;white-space:nowrap}
+.ovO{background:rgba(255,255,255,.07)}
+.ovO b{display:flex;align-items:center;justify-content:center;font-size:0;line-height:0;height:24px}
+.ovBb,.ovBd{font-size:0}.ovBb svg,.ovBd svg{width:16px!important;height:16px!important}.ovBb svg{transform:scaleX(-1)}
+.ovBk span{display:flex;align-items:center;gap:6px}.ovBk span svg{width:18px!important;height:18px!important}
+.ovEm{font-size:0;color:#fff}.ovEm svg{width:26px!important;height:26px!important}
+
 `;
 function css(){if($("mvEcss"))return;document.addEventListener("input",e=>{const t=e.target;if(t&&t.classList&&t.classList.contains("mvr")){const mn=+t.min||0,mx=+t.max||100;t.style.setProperty("--p",((t.value-mn)/((mx-mn)||1)*100).toFixed(1)+"%")}},true);const s=document.createElement("style");s.id="mvEcss";s.textContent=CSS;document.head.appendChild(s)}
 const fmtT=s=>{s=Math.max(0,s);const m=Math.floor(s/60);return m+":"+String(Math.floor(s%60)).padStart(2,"0")+"."+Math.floor(s*10%10)};
@@ -5099,7 +5134,7 @@ function ovAutoBg(it,again){const m=ovM(it);if(!m||m.kind!=="i")return toast_(T(
   for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const p=y*w+x;if(!seen[p]&&(seen[p-1]||seen[p+1]||seen[p-w]||seen[p+w]))d[p*4+3]=Math.min(d[p*4+3],130)}
   g.putImageData(id,0,0)}catch(e){return toast_(T("ব্যাকগ্রাউন্ড সরানো যায়নি","Could not remove background"))}
  m.el=c;m.w=w;m.h=h;m._kc=null;m.th=mkThumb(m);it.ab=1;if(!again){toast_(T("ব্যাকগ্রাউন্ড সরানো হয়েছে ✓","Background removed ✓"));panel()}}
-function ovEmoAdd(i){const e=MEMO[i],c=mk(256,256),g=c.getContext("2d");g.font='200px "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif';g.textAlign="center";g.textBaseline="middle";g.fillText(e,128,138);
+function ovEmoAdd(i){const n=STK[i],c=mk(256,256),g=c.getContext("2d"),cl=["#ff3b6b","#ffd23f","#3bff9d","#38bdf8","#a855f7","#ff8a3b"][i%6];g.translate(128,128);g.scale(9,9);g.translate(-12,-12);const pp=new Path2D(P[n]);g.lineWidth=1.6;g.lineJoin="round";g.lineCap="round";g.strokeStyle=cl;g.fillStyle=cl;g.globalAlpha=.28;g.fill(pp);g.globalAlpha=1;g.stroke(pp);
  const m={kind:"i",el:c,url:"",w:256,h:256};m.th=mkThumb(m);const tot=totD();let st=clamp(curT(),0,tot);if(st>tot-.3)st=Math.max(0,tot-.3);if(st<.08)st=0;
  snap();(E.omd||(E.omd=[])).push(m);E.items.push({k:"v",mi:E.omd.length-1,x:.5,y:.5,s:.6,r:0,st,en:Math.min(tot,st+Math.max(.3,Math.min(tot-st,4))),anim:"none",sk:1,mv:MVS[1+i%12][0]});E.sel=E.items.length-1;E.osub="stk";tl();panel()}
 function ovTlHtml(tot){const rows=E.items.map((x,i)=>x.k==="v"?i:-1).filter(i=>i>=0);
@@ -5111,27 +5146,47 @@ function ovTlDrag(e){const u=e.target.closest&&e.target.closest("#ovTl .ovB");if
   const en=it.en!=null?it.en:tot;u.style.left=(it.st||0)/tot*100+"%";u.style.width=Math.max(4,(en-(it.st||0))/tot*100)+"%";const sp=u.querySelector("span");if(sp)sp.textContent=(en-(it.st||0)).toFixed(1)+"s"};
  const up=()=>{u.removeEventListener("pointermove",mv);u.removeEventListener("pointerup",up);u.removeEventListener("pointercancel",up);if(moved)tl()};
  u.addEventListener("pointermove",mv);u.addEventListener("pointerup",up);u.addEventListener("pointercancel",up)}
-const OVHD=[["op","🌫️","আবছা","Fade"],["key","🟩","স্ক্রিন","Screen"],["mask","🎭","মাস্ক","Mask"],["mv","🏃","মুভমেন্ট","Motion"],["stk","😀","স্টিকার","Stickers"],["png","🖼️","PNG","PNG"],["bg","✂️","বিজি রিমুভ","BG remove"]];
-const BME=["🌗","🔆","💡","🌑","✖️","➕","🎚️","🌀"],CKE=["🚫","🟩","🟦","⬛","⬜","🎯"],MKE=["🚫","⭕","🥚","▮","▬","⬛","🔲","◧","◨","⬒","⬓","🔶","🔺","⬡","⭐","❤️"],MVE=["🚫","🏀","☁️","💓","💗","🌀","🎐","📳","〰️","✨","🕊️","🪐","🔍"];
+Object.assign(P,{ovFade:"M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z",ovKey:"M4 4h16v16H4zM4 12h16M12 4v16",ovMask:"M4 5h16v8a8 8 0 01-16 0zM9 11h.01M15 11h.01M9 16c1.5 1.2 4.5 1.2 6 0",ovMv:"M4 8h6M4 12h4M4 16h6M14 6l6 6-6 6",bmSun:"M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3",bmHalf:"M12 4a8 8 0 100 16 8 8 0 000-16zM12 4v16",bmX:"M6 6l12 12M18 6L6 18",bmOv:"M3 3h12v12H3zM9 9h12v12H9z",bmDf:"M8 4l-5 8 5 8M16 4l5 8-5 8",bmCirc:"M12 4a8 8 0 100 16 8 8 0 000-16z",mkOval:"M12 4c4 0 7 3.5 7 8s-3 8-7 8-7-3.5-7-8 3-8 7-8z",mkVert:"M8 3h8v18H8z",mkHor:"M3 8h18v8H3z",mkRect:"M4 4h16v16H4z",mkRnd:"M4 8a4 4 0 014-4h8a4 4 0 014 4v8a4 4 0 01-4 4H8a4 4 0 01-4-4z",mkL:"M12 4a8 8 0 000 16V4z",mkR:"M12 4a8 8 0 010 16V4z",mkT:"M4 12a8 8 0 0116 0H4z",mkB:"M4 12a8 8 0 0016 0H4z",mkDia:"M12 3l9 9-9 9-9-9z",mkTri:"M12 4l9 16H3z",mkHex:"M12 3l8 4.5v9L12 21l-8-4.5v-9z",mvBnc:"M12 4a3 3 0 100 6 3 3 0 000-6zM8 20h8M12 10v10",mvPls:"M3 12h4l3-7 4 14 3-7h4",mvSwg:"M12 3v4M12 7l-6 11h12z",mvShk:"M4 9v6M8 7v10M16 7v10M20 9v6",mvWig:"M3 12c3-6 6 6 9 0s6 6 9 0",mvOrb:"M12 3a9 9 0 100 18 9 9 0 000-18zM12 10a2 2 0 100 4 2 2 0 000-4z",mvZm:"M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5M11 8v6M8 11h6"});
+const ovI=n=>{if(n&&n[0]==="#")return `<svg class="mvs" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" fill="${n}" stroke="rgba(255,255,255,.55)" stroke-width="1.4"/></svg>`;return n?ic(n):""};
+const OVHD=[["op","ovFade","\u0986\u09ac\u099b\u09be","Fade"],["key","ovKey","\u09b8\u09cd\u0995\u09cd\u09b0\u09bf\u09a8","Screen"],["mask","ovMask","\u09ae\u09be\u09b8\u09cd\u0995","Mask"],["mv","ovMv","\u09ae\u09c1\u09ad\u09ae\u09c7\u09a8\u09cd\u099f","Motion"],["stk","smile","\u09b8\u09cd\u099f\u09bf\u0995\u09be\u09b0","Stickers"],["png","img","PNG","PNG"],["bg","cut","\u09ac\u09bf\u099c\u09bf \u09b0\u09bf\u09ae\u09c1\u09ad","BG remove"]];
+const BME=["bmCirc","bmHalf","bmSun","moon","bmX","plus","ovFade","bmDf"],CKE=["ban","#22c55e","#3b82f6","#111827","#f8fafc","wand"],MKE=["ban","ring","mkOval","mkVert","mkHor","mkRect","mkRnd","mkL","mkR","mkT","mkB","mkDia","mkTri","mkHex","star","heart"],MVE=["ban","mvBnc","cloud","mvPls","heart","rot","mvSwg","mvShk","mvWig","spark","plane","mvOrb","mvZm"];
 function ovPanel(){const it=E.items[E.sel],ov=it&&it.k==="v"?it:null,sub=E.osub||"";
  const sl=(lab,key,min,max,val,txt)=>`<div class="mvH"><span>${lab}</span><span>${txt}</span></div>${slider(key,min,max,val,1)}`,
-  ot=(act,v,emo,nm,on)=>`<div class="ovO ${on?"on":""}" data-a="${act}" data-v="${v}"><b>${emo}</b><span>${nm}</span></div>`,
+  ot=(act,v,emo,nm,on)=>`<div class="ovO ${on?"on":""}" data-a="${act}" data-v="${v}"><b>${ovI(emo)}</b><span>${nm}</span></div>`,
   grid=x=>`<div class="ovOG">${x}</div>`,lab=t=>`<div class="ovT">${t}</div>`,
-  back=(emo,title)=>`<div class="ovBk"><div class="ovBb" data-a="ovSub" data-v="">←</div><span>${emo} ${title}</span>${ov&&sub!=="stk"?`<div class="ovBd" data-a="ovDel">🗑️</div>`:""}</div>`;
+  back=(emo,title)=>`<div class="ovBk"><div class="ovBb" data-a="ovSub" data-v="">${ic("arrow")}</div><span>${emo?ic(emo):""} ${title}</span>${ov&&sub!=="stk"?`<div class="ovBd" data-a="ovDel">${ic("trash")}</div>`:""}</div>`;
  if(!sub){const lays=E.items.map((x,i)=>x.k==="v"?i:-1).filter(i=>i>=0);
-  return `<div class="ovTop"><div class="ovPlus" data-a="ovSrc" data-v="media" aria-label="add">+</div><div class="ovLs">${lays.map(i=>{const m=ovM(E.items[i]);return `<div class="ovL ${i===E.sel?"on":""}" data-a="ovSel" data-v="${i}">${m&&m.th?`<img src="${m.th}">`:"🖼️"}</div>`}).join("")}</div></div>`+
-   `<div class="ovHs">${OVHD.map(x=>`<div class="ovHd" data-a="ovSub" data-v="${x[0]}"><b>${x[1]}</b><span>${T(x[2],x[3])}</span></div>`).join("")}</div>`}
- if(sub==="stk")return back("😀",T("মুভিং স্টিকার","Moving stickers"))+`<div class="ovEmG">${MEMO.map((e,i)=>`<div class="ovEm m-${MVS[1+i%12][0]}" data-a="ovEmo" data-v="${i}">${e}</div>`).join("")}</div>`;
+  return `<div class="ovTop"><div class="ovPlus" data-a="ovSrc" data-v="media" aria-label="add">${ic("plus")}</div><div class="ovLs">${lays.map(i=>{const m=ovM(E.items[i]);return `<div class="ovL ${i===E.sel?"on":""}" data-a="ovSel" data-v="${i}">${m&&m.th?`<img src="${m.th}">`:ic("img")}</div>`}).join("")}</div></div>`+
+   `<div class="ovHs">${OVHD.map(x=>`<div class="ovHd" data-a="ovSub" data-v="${x[0]}"><b>${ic(x[1])}</b><span>${T(x[2],x[3])}</span></div>`).join("")}</div>`}
+ if(sub==="stk")return back("smile",T("মুভিং স্টিকার","Moving stickers"))+`<div class="ovEmG">${STK.map((e,i)=>`<div class="ovEm m-${MVS[1+i%12][0]}" data-a="ovEmo" data-v="${i}">${ic(e)}</div>`).join("")}</div>`;
  if(!ov)return back("",T("লেয়ার নেই","No layer"));
  const m=ovM(ov);
- if(sub==="op"){const op=ov.op==null?100:ov.op;return back("🌫️",T("আবছা","Fade"))+sl(T("আবছা","Opacity"),"ov:op",5,100,op,op+"%")}
+ if(sub==="op"){const op=ov.op==null?100:ov.op;return back("ovFade",T("আবছা","Fade"))+sl(T("আবছা","Opacity"),"ov:op",5,100,op,op+"%")}
  if(sub==="key"){const ck=ov.ck||"none",ct=ov.ct==null?40:ov.ct;
-  return back("🟩",T("স্ক্রিন","Screen"))+lab(T("মোড","Mode"))+grid(BMS.map((x,i)=>ot("ovbm",x[0],BME[i],T(x[1],x[2]),(ov.bm||"source-over")===x[0])).join(""))+lab(T("স্ক্রিন সরান","Remove screen"))+grid(CKS.map((x,i)=>ot("ovck",x[0],CKE[i],T(x[1],x[2]),ck===x[0])).join(""))+(ck!=="none"?sl(T("কতটা সরবে","Strength"),"ov:ct",0,100,ct,ct):"")}
- if(sub==="mask"){const mk2=ov.mk||"none",mf=ov.mf||0;return back("🎭",T("মাস্ক","Mask"))+grid(MKS.map((x,i)=>ot("ovmk",x[0],MKE[i],T(x[1],x[2]),mk2===x[0])).join(""))+(mk2!=="none"?sl(T("ফেড","Fade"),"ov:mf",0,100,mf,mf):"")}
- if(sub==="mv")return back("🏃",T("মুভমেন্ট","Motion"))+grid(MVS.map((x,i)=>ot("ovmv",x[0],MVE[i],T(x[1],x[2]),(ov.mv||"none")===x[0])).join(""));
- if(sub==="bg")return back("✂️",T("বিজি রিমুভ","BG remove"))+grid(ot("ovAuto","1","✂️",T("অটো রিমুভ","Auto remove"),!!ov.ab)+(m&&m._orig?ot("ovRst","1","↩️",T("মূল ছবি","Original"),false):""))+(ov.ab?sl(T("রিমুভ মাত্রা","Remove level"),"ov:at",10,150,ov.at==null?60:ov.at,ov.at==null?60:ov.at):"");
+  return back("ovKey",T("স্ক্রিন","Screen"))+lab(T("মোড","Mode"))+grid(BMS.map((x,i)=>ot("ovbm",x[0],BME[i],T(x[1],x[2]),(ov.bm||"source-over")===x[0])).join(""))+lab(T("স্ক্রিন সরান","Remove screen"))+grid(CKS.map((x,i)=>ot("ovck",x[0],CKE[i],T(x[1],x[2]),ck===x[0])).join(""))+(ck!=="none"?sl(T("কতটা সরবে","Strength"),"ov:ct",0,100,ct,ct):"")}
+ if(sub==="mask"){const mk2=ov.mk||"none",mf=ov.mf||0;return back("ovMask",T("মাস্ক","Mask"))+grid(MKS.map((x,i)=>ot("ovmk",x[0],MKE[i],T(x[1],x[2]),mk2===x[0])).join(""))+(mk2!=="none"?sl(T("ফেড","Fade"),"ov:mf",0,100,mf,mf):"")}
+ if(sub==="mv")return back("ovMv",T("মুভমেন্ট","Motion"))+grid(MVS.map((x,i)=>ot("ovmv",x[0],MVE[i],T(x[1],x[2]),(ov.mv||"none")===x[0])).join(""));
+ if(sub==="bg")return back("cut",T("বিজি রিমুভ","BG remove"))+grid(ot("ovAuto","1","cut",T("অটো রিমুভ","Auto remove"),!!ov.ab)+(m&&m._orig?ot("ovRst","1","rot",T("মূল ছবি","Original"),false):""))+(ov.ab?sl(T("রিমুভ মাত্রা","Remove level"),"ov:at",10,150,ov.at==null?60:ov.at,ov.at==null?60:ov.at):"");
  return ""}
 function ovSet(k,v,inp){const it=E.items[E.sel];if(!it||it.k!=="v")return;const tot=totD(),lb=inp.previousElementSibling;let tx=v;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
  if(k==="s"){it.s=v/100;tx=v+"%"}else if(k==="x"){it.x=v/100}else if(k==="y"){it.y=v/100}else if(k==="r"){it.r=v*Math.PI/180;tx=v+"°"}else if(k==="op"){it.op=v;tx=v+"%"}else if(k==="ct"){it.ct=v;tx=v}else if(k==="ms"){it.ms=v;tx=v+"%"}else if(k==="mx"){it.mx=v;tx=v}else if(k==="my"){it.my=v;tx=v}else if(k==="mf"){it.mf=v;tx=v}else if(k==="at"){it.at=v;tx=v;ovAutoBg(it,1)}
  else if(k==="st"){const d=(it.en!=null?it.en:tot)-(it.st||0);it.st=v/10;it.en=Math.min(tot,it.st+d);tx=(v/10).toFixed(1)+"s";tl()}
  else if(k==="d"){it.en=Math.min(tot,(it.st||0)+v/10);tx=(v/10).toFixed(1)+"s";tl()}
