@@ -4350,7 +4350,25 @@ label.cc{position:relative;overflow:hidden;width:100%;height:46px;margin-top:8px
 .tlCl .tlAn{top:auto;bottom:0;height:14px;line-height:14px;font-size:8.5px;border-radius:5px;padding:0 3px;z-index:2}
 .tlFx{position:sticky;left:52px;z-index:6;flex:0 0 0;width:0;height:100%}.tlAd.fx{left:0;top:50%;margin-top:-14px;background:linear-gradient(135deg,#ffe259,#ff5fa2);box-shadow:0 0 12px #ff5fa2;color:#1a0a14}
 #mvCm{position:static;flex:0 0 auto;display:none;flex-direction:row;gap:2px;padding:5px 6px;margin:0;border-radius:0;border:0;border-top:1px solid #4a4a7a;background:#14142a;box-shadow:none;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x;z-index:8}
-#mvCm button{flex:0 0 auto;min-width:58px}
+#mvCm{overflow:hidden;padding:0}
+#mvCm .cmF{flex:0 0 auto;display:flex;gap:2px;padding:5px 4px 5px 6px;border-right:1px solid #4a4a7a;background:#14142a;z-index:2}
+#mvCm .cmS{flex:1 1 auto;min-width:0;display:flex;gap:2px;padding:5px 6px 5px 4px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+#mvCm button{flex:0 0 auto;min-width:56px}#mvCm button.ud{color:#ffd23f}#mvCm button.rpl{color:#38f9d7}
+.tlRow.mr .tlTr{top:12px;width:24px;height:24px;font-size:17px}
+#mvPn .mvAB{height:14px;border-radius:7px}#mvPn .mvAB div{border-radius:7px}#mvPn .mvAB u{width:12px;border-radius:4px}#mvPn .mvAW{padding:4px 0}
+#mvTrM{position:absolute;left:0;right:0;bottom:0;z-index:14;max-height:58vh;display:flex;flex-direction:column;background:linear-gradient(180deg,#22223f 0,#12121f 45%,#0d0d18 100%);border-radius:26px 26px 0 0;box-shadow:0 -12px 44px rgba(0,0,0,.7),0 -2px 26px rgba(255,95,162,.45);animation:mvTrUp .35s cubic-bezier(.22,1,.36,1)}
+@keyframes mvTrUp{from{transform:translateY(100%)}to{transform:none}}
+#mvTrM{color:#fff}#mvTrM .trH{display:flex;align-items:center;gap:8px;padding:12px 14px 6px;font-size:14px;font-weight:800}#mvTrM .trH b{flex:1}
+#mvTrM .trH button,#mvTrM .trAct button{all:unset;box-sizing:border-box;cursor:pointer;color:#fff}
+#mvTrM .trH button{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.12);text-align:center;line-height:32px;font-size:16px}
+#mvTrM .trAct{display:flex;gap:8px;padding:2px 14px 8px}
+#mvTrM .trAct button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:38px;border-radius:12px;font-size:12.5px;font-weight:800;background:linear-gradient(135deg,#00f5a0,#00d9f5);color:#04210f}
+#mvTrM .trAct button.ud{flex:0 0 34%;background:rgba(255,210,63,.16);color:#ffd23f;border:1px solid #ffd23f55}
+#mvTrM .trAct svg{width:18px!important;height:18px!important}
+#mvTrM .trG{overflow-y:auto;padding:4px 12px 12px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;-webkit-overflow-scrolling:touch}
+#mvTrM .trT{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px 2px;border-radius:12px;border:2px solid transparent;font-size:10px;font-weight:800;color:#fff;text-align:center}
+#mvTrM .trT.on{border-color:#fff;background:rgba(255,255,255,.1)}#mvTrM .trT canvas{width:100%;max-width:72px;aspect-ratio:1;border-radius:10px;background:#000}
+#mvTrM .trD{padding:0 16px 8px}#mvTrM .trD .mvH{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
 .tlAd,.tlTr{position:absolute;z-index:3;display:flex;align-items:center;justify-content:center;font-weight:900;cursor:pointer;line-height:1}
 .tlAd{top:5px;width:28px;height:28px;border-radius:50%;font-size:20px;color:#04210f;background:linear-gradient(135deg,#00f5a0,#00d9f5);box-shadow:0 0 12px #00f5a0}
 .tlAd.md{top:37px;width:22px;height:22px;font-size:16px}
@@ -4379,7 +4397,7 @@ const pal=i=>PAL[i%PAL.length];
 const lbl=a=>T(a[2],a[1]);
 
 /* ---------- pick boards: Filters / Effects / Overlays / Stickers (grid + tick) ---------- */
-Object.assign(P,{rep:"M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4",minus:"M5 12h14",edit:"M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4",extF:"M4 12h12M12 7l5 5-5 5M20 5v14",extB:"M20 12H8M12 7l-5 5 5 5M4 5v14"});
+Object.assign(P,{undo:"M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3",rep:"M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4",minus:"M5 12h14",edit:"M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4",extF:"M4 12h12M12 7l5 5-5 5M20 5v14",extB:"M20 12H8M12 7l-5 5 5 5M4 5v14"});
 const PICK={filters:"f",effects:"x",overlays:"o",stickers:"s"};
 const LAY={f:[FILTERS,"filter",0,1],x:[EFFECTS,"fx",1,3],o:[OVERLAYS,"layers",1,5]};
 const usedN=(k,id)=>E.items.reduce((n,x)=>n+(x.k===k&&x.id===id?1:0),0);
@@ -4484,7 +4502,7 @@ function cmExt(r,g,v){const tot=totD();
  if(r.k==="i"){const it=r.it;if(v==="ef")it.en=tot;else it.st=0}
  else if(r.k!=="m"){const a=(rgOf(r)||[[0,tot]]).map(x=>x.slice()),c=a[g];if(!c)return;if(v==="ef")c[1]=a[g+1]?a[g+1][0]:tot;else c[0]=g>0?a[g-1][1]:0;rgSet(r,a);if(r.k==="a")musGate(clamp(curT(),0,tot),true)}
  tl();showCm()}
-function outTap(e){if(!E)return;const t=e.target;if(t&&t.closest&&$("mvTi")&&!t.closest("#mvTi"))tiClose();if(!t||!t.closest||t.closest(".tlCl,#mvCm,#mvSh,#mvTabs,#mvTi,#mvTH,.tlPl,.tlDt,.tlAd,.tlTr,.tlAn,#mvAll,.mvMd"))return;
+function outTap(e){if(!E)return;const t=e.target;if(t&&t.closest&&$("mvTi")&&!t.closest("#mvTi"))tiClose();if(!t||!t.closest||t.closest(".tlCl,#mvCm,#mvSh,#mvTabs,#mvTi,#mvTH,.tlPl,.tlDt,.tlAd,.tlTr,.tlAn,#mvAll,.mvMd,#mvTrM"))return;
  const had=!!E.cs||!!E.tsl;E.cs=null;hideCm();
  if(!E.sh&&!t.closest("#mvStg")&&E.sel>=0){E.sel=-1;had||0;E.tsl=1}
  if(E.tsl){E.tsl=0;if(!E.sh){E.tab="";tabs()}tl()}else if(had)tl()}
@@ -4563,16 +4581,16 @@ function selTrack(r,g){if(E.sh&&E.tab==="motion"&&r.k==="m"){E.aci=g||0;E.cg=g||
 function hideCm(){const c=$("mvCm");if(c)c.style.display="none"}
 function rowIdx(cs){return TR.findIndex(x=>x.k===cs.k&&x.fx===cs.fx&&x.i===cs.i)}
 function showCm(){const cm=$("mvCm");if(!cm||!E||!E.cs)return;const n=rowIdx(E.cs),c=n<0?null:document.querySelector(`#mvTl .tlCl[data-t="${n}"][data-g="${E.cs.g}"]`);if(!c){hideCm();return}
- const bt=x=>`<button data-a="cm" data-v="${x[0]}" class="${x[0]==="d"?"dl":""}">${ic(x[1])}<span>${x[2]}</span></button>`,rw=TR[n];
- const a=[["f","trimF",T("সামনে ট্রিম","Trim start")],["s","cut",T("মাঝে ভাগ","Split")],["b","trimB",T("পেছনে ট্রিম","Trim end")],["d","trash",T("ডিলিট","Delete")]];
- if(rw.k==="m"){const q=E.segs[E.cs.g];a.push(["rp","rep",T("রিপ্লেস","Replace")]);if(E.segs.length>1)a.push(["ml","extB",T("আগে নিন","Move left")],["mr","extF",T("পরে নিন","Move right")]);if(q&&!isV(q))a.push(["dm","minus",T("সময় −১সে","−1 sec")],["dp","plus",T("সময় +১সে","+1 sec")]);if(E.cs.g<E.segs.length-1)a.push(["tr","fx",T("ট্রানজিশন","Transition")])}
+ const bt=(x,k)=>`<button data-a="cm" data-v="${x[0]}" class="${x[0]==="d"?"dl":k||""}">${ic(x[1])}<span>${x[2]}</span></button>`,rw=TR[n];
+ const F=[["u","undo",T("আনডু","Undo")]],a=[["f","trimF",T("সামনে ট্রিম","Trim start")],["s","cut",T("মাঝে ভাগ","Split")],["b","trimB",T("পেছনে ট্রিম","Trim end")],["d","trash",T("ডিলিট","Delete")]];
+ if(rw.k==="m"){const q=E.segs[E.cs.g];F.push(["rp","rep",T("রিপ্লেস","Replace")]);if(E.segs.length>1)a.push(["ml","extB",T("আগে নিন","Move left")],["mr","extF",T("পরে নিন","Move right")]);if(q&&!isV(q))a.push(["dm","minus",T("সময় −১সে","−1 sec")],["dp","plus",T("সময় +১সে","+1 sec")]);if(E.cs.g<E.segs.length-1)a.push(["tr","fx",T("ট্রানজিশন","Transition")])}
  else a.push(["eb","extB",T("পেছনে বাড়ান","Extend back")],["ed","edit",T("এডিট","Edit")],["ef","extF",T("সামনে বাড়ান","Extend fwd")]);
- cm.innerHTML=a.map(bt).join("");cm.style.display="flex";cm.scrollLeft=0}
+ cm.innerHTML=`<div class="cmF">${F.map(x=>bt(x,x[0]==="u"?"ud":"rpl")).join("")}</div><div class="cmS">${a.map(x=>bt(x)).join("")}</div>`;cm.style.display="flex"}
 function selectClip(r,g){if(E.playing)setPlay(false);selTrack(r,g);E.cs={k:r.k,fx:r.fx,i:r.i,g};showCm()}
 function clampAll(){const tot=totD();E.items.forEach(it=>{if(it.en!=null&&it.en>tot)it.en=tot;if((it.st||0)>tot-.3)it.st=Math.max(0,tot-.3)});
  const fix=r=>{const a=rgOf(r);if(!a)return;const b=a.map(g=>[Math.min(g[0],tot),Math.min(g[1],tot)]).filter(g=>g[1]-g[0]>.05);if(b.length)rgSet(r,b);else rmFx(r)};
  tracks().forEach(r=>{if(r.k!=="m"&&r.k!=="i")fix(r)})}
-function cutAct(v){const cs=E.cs;if(!cs)return;const n=rowIdx(cs);if(n<0){hideCm();return}const r=TR[n],g=cs.g,tot=totD(),pt=clamp(curT(),0,tot),M=.08;
+function cutAct(v){if(v==="u"){undoAct();return}const cs=E.cs;if(!cs)return;if(v!=="rp"&&v!=="tr")snap();const n=rowIdx(cs);if(n<0){hideCm();return}const r=TR[n],g=cs.g,tot=totD(),pt=clamp(curT(),0,tot),M=.08;
  const bad=()=>toast_(T("লাইনটি এই ক্লিপের ভেতরে আনুন","Move the line inside this clip"));
  if(v==="ef"||v==="eb"||v==="ed"){cmExt(r,g,v);return}
   if(r.k==="m"){const s=E.segs[g];if(!s)return;const o=offs(),len=segLen(s),k=isV(s)?E.speed:1;
@@ -4603,7 +4621,7 @@ function bindTl(){const el=$("mvTl"),M=new Map();let D=null,pz=null,TP=null;
   const c=e.target.closest(".tlCl");if(!c){TP=null;if(!e.target.closest(".tlLb"))hideCm();return}
   const r=TR[+c.dataset.t];if(!r)return;const g=+c.dataset.g||0;TP={x:e.clientX,y:e.clientY,t:performance.now(),r,g};
   if(c.classList.contains("on")&&r.k!=="m"){const tot=totD(),b=c.getBoundingClientRect(),x=e.clientX-b.left,w=b.width;if(r.k==="i"){const it=r.it;if(it.en==null)it.en=tot;it.st=it.st||0}
-   const cl=clipsOf(r,tot)[g];D={m:x<18?"l":x>w-18?"r":"m",r,g,x0:e.clientX,s0:cl[0],e0:cl[1],mv:0}}});
+   const cl=clipsOf(r,tot)[g];E.pre2=mkSnap();D={m:x<18?"l":x>w-18?"r":"m",r,g,x0:e.clientX,s0:cl[0],e0:cl[1],mv:0}}});
  el.addEventListener("pointermove",e=>{if(!E||!M.has(e.pointerId))return;M.set(e.pointerId,[e.clientX,e.clientY]);
   if(M.size===2&&pz){const v=[...M.values()];E.pps=clamp(pz.p*Math.hypot(v[1][0]-v[0][0],v[1][1]-v[0][1])/pz.d,12,400);hideCm();tl();return}
   if(TP&&Math.hypot(e.clientX-TP.x,e.clientY-TP.y)>9&&!D)TP=null;
@@ -4612,7 +4630,7 @@ function bindTl(){const el=$("mvTl"),M=new Map();let D=null,pz=null,TP=null;
   if(r.k!=="i"){const a=rgOf(r);if(a){if(D.g>0)lo=a[D.g-1][1];if(D.g<a.length-1)hi=a[D.g+1][0]}}
   let s=D.s0,en=D.e0;if(D.m==="m"){s=clamp(D.s0+dt,lo,Math.max(lo,hi-len));en=s+len}else if(D.m==="l")s=clamp(D.s0+dt,lo,D.e0-.3);else en=clamp(D.e0+dt,D.s0+.3,hi);
   setCl(r,D.g,s,en);tl()});
- const up=e=>{const was=M.has(e.pointerId);M.delete(e.pointerId);if(M.size<2)pz=null;
+ const up=e=>{if(E&&D&&D.mv&&E.pre2)(E.und||(E.und=[])).push(E.pre2);if(E)E.pre2=null;const was=M.has(e.pointerId);M.delete(e.pointerId);if(M.size<2)pz=null;
   if(e.type==="pointerup"&&was&&TP&&!(D&&D.mv)&&performance.now()-TP.t<700&&Math.hypot(e.clientX-TP.x,e.clientY-TP.y)<10){const t=TP;TP=null;D=null;selectClip(t.r,t.g);return}
   if(e.type==="pointercancel")TP=null;if(!M.size){D=null;if(e.type==="pointerup")TP=null}};
  el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
@@ -4630,7 +4648,7 @@ function musGate(t,force){if(!E.mus)return;const a=E.rg.a;if(!a||!a.length)retur
  else if(!E.mus.paused){try{E.mus.pause()}catch(e){}}}
 function loop(){raf=requestAnimationFrame(loop);if(!E||E.busy)return;const cv=$("mvCv");if(!cv)return;
 
- if(E.playing&&E.stopAt!=null&&curT()>=E.stopAt)setPlay(false);
+ if(E.playing&&E.stopAt!=null&&curT()>=E.stopAt){const b=E.back;E.back=null;setPlay(false);if(b!=null)seekT(b)}
  if(E.playing&&step()){go(0);restartMusic()}
 
  let te=curTe();render(cv,te,true);if(E.playing)musGate(curT());
@@ -4650,20 +4668,23 @@ function hit(x,y){for(let i=E.items.length-1;i>=0;i--){const b=E.items[i]._bb;if
 const ptr=new Map();let G0=null;
 function gstart(){const it=E.items[E.sel],v=[...ptr.values()];if(v.length===2){const dx=v[1][0]-v[0][0],dy=v[1][1]-v[0][1];G0={d:Math.hypot(dx,dy)||1,a:Math.atan2(dy,dx),s:it?it.s:E.zoom,r:it?it.r:0}}else G0=null}
 function bindStage(){const st=$("mvStg");
- st.addEventListener("pointerdown",e=>{if(e.target.id!=="mvCv"&&e.target.id!=="mvStg")return;hideCm();E.cs=null;try{st.setPointerCapture(e.pointerId)}catch(_){}const[x,y]=c2p(e);ptr.set(e.pointerId,[x,y]);
+ st.addEventListener("pointerdown",e=>{if(e.target.id!=="mvCv"&&e.target.id!=="mvStg")return;hideCm();E.cs=null;E.pre=mkSnap();try{st.setPointerCapture(e.pointerId)}catch(_){}const[x,y]=c2p(e);ptr.set(e.pointerId,[x,y]);
   if(ptr.size===1){const i=hit(x,y),ws=E.sel>=0&&i<0;if(i!==E.sel){E.sel=i;if(i>=0){E.tab=E.items[i].k==="t"?"text":"stickers";E.tsub="edit";E.tbd=0;tabs();panel();shSet(1)}else panel()}E.mv={x,y,i,moved:0,px:E.px,py:E.py,ws}}else if(E.mv)E.mv.moved=1;gstart()});
  st.addEventListener("pointermove",e=>{if(!ptr.has(e.pointerId))return;const[x,y]=c2p(e),cv=$("mvCv");ptr.set(e.pointerId,[x,y]);const it=E.items[E.sel];
   if(ptr.size===1&&E.mv){const dx=x-E.mv.x,dy=y-E.mv.y;if(Math.hypot(dx,dy)>3)E.mv.moved=1;if(it){it.x=clamp(it.x+(x-E.mv.x)/cv.width,-.1,1.1);it.y=clamp(it.y+(y-E.mv.y)/cv.height,-.1,1.1);E.mv.x=x;E.mv.y=y}else{E.px=E.mv.px+dx/cv.width;E.py=E.mv.py+dy/cv.height}}
   else if(ptr.size===2&&G0){const v=[...ptr.values()],dx=v[1][0]-v[0][0],dy=v[1][1]-v[0][1],d=Math.hypot(dx,dy),a=Math.atan2(dy,dx);if(it){it.s=clamp(G0.s*d/G0.d,.15,10);it.r=G0.r+(a-G0.a)}else E.zoom=clamp(G0.s*d/G0.d,1,4)}});
- const up=e=>{const tap=E&&E.mv&&e.type==="pointerup"&&ptr.size===1&&!E.mv.moved&&E.mv.i<0&&!E.mv.ws;ptr.delete(e.pointerId);if(tap)setPlay(!E.playing);if(ptr.size===1){const v=[...ptr.values()][0];E.mv={x:v[0],y:v[1],px:E.px,py:E.py,moved:1}}gstart();if(!ptr.size&&E.tab==="crop")panel()};
+ const up=e=>{try{if(E&&E.pre&&E.mv&&E.mv.moved&&E.sel>=0&&e.type==="pointerup")(E.und||(E.und=[])).push(E.pre);if(E)E.pre=null;if(E&&e.type==="pointerup"){const q=E.items[E.sel];if(q&&q.k==="s")E.lsp={x:q.x,y:q.y,s:q.s,r:q.r}}}catch(_){}const tap=E&&E.mv&&e.type==="pointerup"&&ptr.size===1&&!E.mv.moved&&E.mv.i<0&&!E.mv.ws;ptr.delete(e.pointerId);if(tap)setPlay(!E.playing);if(ptr.size===1){const v=[...ptr.values()][0];E.mv={x:v[0],y:v[1],px:E.px,py:E.py,moved:1}}gstart();if(!ptr.size&&E.tab==="crop")panel()};
  st.addEventListener("pointerup",up);st.addEventListener("pointercancel",up)}
 
 /* ---------- actions ---------- */
-function addItem(o){E.items.push(Object.assign({x:.5,y:.45,s:1,r:0,anim:"none"},o));E.sel=E.items.length-1}
+function addItem(o){snap();const it=Object.assign({x:.5,y:.45,s:1,r:0,anim:"none"},o);
+ if(o.k==="s"){let b=E.lsp;if(!b)for(let i=E.items.length-1;i>=0;i--)if(E.items[i].k==="s"){const q=E.items[i];b={x:q.x,y:q.y,s:q.s,r:q.r};break}if(b){it.x=b.x;it.y=b.y;it.s=b.s;it.r=b.r}E.lsp={x:it.x,y:it.y,s:it.s,r:it.r}}
+ E.items.push(it);E.sel=E.items.length-1}
 function onClick(e){const el=e.target.closest("[data-a]");if(!el||!E)return;const a=el.dataset.a,v=el.dataset.v,it=E.items[E.sel];if(a==="cm"){cutAct(v);return}if(a!=="play")hideCm();
  switch(a){
  case"tladd":{const at=+v;pickMany(f=>addMedia(at,f))}break;case"tltr":trMenu(+v);break;
-  case"trs":{const q=v.split(":"),sg=E.segs[+q[0]];if(sg){if(q[1]==="none")delete sg.tr;else sg.tr={t:q[1],d:sg.tr?sg.tr.d:.8};tl();trMenu(+q[0])}}break;
+  case"trs":{const q=v.split(":"),sg=E.segs[+q[0]];if(sg){snap();if(q[1]==="none")delete sg.tr;else sg.tr={t:q[1],d:sg.tr?sg.tr.d:.8};tl();trMenu(+q[0]);if(sg.tr)trPrev(+q[0])}}break;
+  case"trx":{const m=$("mvTrM");m&&m.remove()}break;case"trundo":undoAct();break;case"tradd":{const m=$("mvTrM");m&&m.remove();const at=+v;pickMany(f=>addMedia(at,f))}break;
   case"trok":{const m=$("mvTrM");m&&m.remove();const i=+v;if(E.segs[i]&&E.segs[i].tr){seekT(Math.max(0,offs()[i+1]-1.2));setPlay(true)}}break;
   case"aclip":E.aci=+v;seekT(offs()[+v]+.001);panel();break;case"akd":E.akd=v;panel();break;
   case"cap":{const q=v.split(":");moPick(q[0],q[1])}break;
@@ -4688,7 +4709,7 @@ function onClick(e){const el=e.target.closest("[data-a]");if(!el||!E)return;cons
   case"anp":if(it){const q=v.split(":");it[q[0]==="in"?"ain":q[0]==="lp"?"alp":"aout"]=q[1];anSync(it);E.prev=q[1]!=="none"?{kind:q[0],name:q[1],t0:performance.now()}:null;panel()}break;case"tiok":tiClose();break;case"tall":{if(!it)break;const k=E.tsub;if(k==="anim")anNorm(it);let n=0;E.items.forEach(x=>{if(x.k!=="t"||x===it)return;n++;if(k==="font")x.font=it.font;else if(k==="col")x.col=it.col;else if(k==="sty"){x.sp=JSON.parse(JSON.stringify(spOf(it)));x.op=it.op}else if(k==="anim")["ain","alp","aout","din","dout","anim"].forEach(p=>x[p]=it[p])});toast_(T("সব লেখায় প্রয়োগ হয়েছে ✓ ("+n+")","Applied to all texts ✓ ("+n+")"));panel()}break;
   case"tlplus":{const q=E.items[+v];if(!q)break;const tot=totD();let st=q.en!=null?q.en:tot;if(st>tot-.3)st=Math.max(0,tot-.3);addItem({k:"t",text:T("আপনার লেখা","Your text"),col:"#ffffff",font:0,sty:2,anim:"pop",ain:"pop",alp:"none",aout:"none",din:.8,dout:.8,op:100,sp:JSON.parse(JSON.stringify(SPD)),st:st,en:Math.min(tot,st+2),ln:+el.dataset.ln});panel();tiOpen(1)}break;
   case"tlall":{const mem=(el.dataset.mem||"").split(",").filter(Boolean).map(Number);if(!mem.length){if(E.segs.length<2)toast_(T("এখন একটিই ছবি/ভিডিও আছে — একাধিক হলে কাজ করবে","Only one photo/video for now"));else showAllM();break}if(mem.length<2){toast_(T("এই লাইনে একটিই লেখা আছে","Only one text in this line"));break}E.tla={mem,src:mem.includes(E.sel)?E.sel:mem[0]};showAll()}break;
-  case"anap":{const o=$("mvAll");o&&o.remove();const s0=E.segs[E.ana];if(!s0||!s0.an||(v==="io"&&!s0.an.in&&!s0.an.out)){toast_(T("আগে ওই ছবিতে অ্যানিমেশন দিন","Add an animation to that clip first"));break}
+  case"anap":{snap();const o=$("mvAll");o&&o.remove();const s0=E.segs[E.ana];if(!s0||!s0.an||(v==="io"&&!s0.an.in&&!s0.an.out)){toast_(T("আগে ওই ছবিতে অ্যানিমেশন দিন","Add an animation to that clip first"));break}
  const cp=x=>JSON.parse(JSON.stringify(x));E.segs.forEach(q=>{if(q===s0)return;if(v==="all")q.an=cp(s0.an);else{const a=q.an||(q.an={});["in","out"].forEach(k=>{if(s0.an[k])a[k]=cp(s0.an[k]);else delete a[k]});if(!Object.keys(a).length)delete q.an}});
  toast_(T("সব ছবিতে বসে গেছে ✓✓","Applied to all clips ✓✓"));tl()}break;
 case"tlap":{const g=E.tla,o=$("mvAll");o&&o.remove();if(!g)break;const s0=E.items[g.src];if(!s0)break;anNorm(s0);g.mem.forEach(i=>{const x=E.items[i];if(!x||x===s0)return;if(v!=="st"){["ain","alp","aout","din","dout","anim"].forEach(p=>x[p]=s0[p]);try{anSync(x)}catch(_){}}if(v!=="an"){x.font=s0.font;x.col=s0.col;x.op=s0.op;x.sp=JSON.parse(JSON.stringify(spOf(s0)))}});toast_(T("এই লাইনের সব লেখায় কপি হয়েছে ✓","Copied to all texts in this line ✓"));tl()}break;
@@ -4738,22 +4759,49 @@ function trAt(t){if(t==null||E.segs.length<2)return null;const i=E.si||0,q=E.seg
   if(half||r.t==="fadein"){X.va=Math.max(X.va,1-u);X.vc=r.t==="white"?"#fff":"#000"}
   else{X.prev=pv;if(r.t==="dissolve")X.al=u;else if(r.t==="left")X.dx=1-u;else if(r.t==="right")X.dx=u-1;else if(r.t==="up")X.dy=1-u;else if(r.t==="down")X.dy=u-1;else if(r.t==="wipe")X.clip=u;else{X.al=u;X.zm=1+.5*(1-u)}}}}
  return X}
-function addBtns(cls,pps){const c=cls[cls.length-1];return`<div class="tlAd" data-a="tladd" data-v="${cls.length}" style="left:${c[1]*pps+8}px" aria-label="add">+</div>`}
-function trMenu(i){let m=$("mvTrM");m&&m.remove();const q=E.segs[i];if(!q)return;if(E.playing)setPlay(false);const cur=q.tr?q.tr.t:"none";m=document.createElement("div");m.id="mvTrM";m.className="mvMd";
- m.innerHTML=`<div><b style="font-size:15px">${T("ট্রানজিশন","Transition")}</b><div class="mvRow" style="flex-wrap:wrap;justify-content:center">${TRS.map(x=>chip("trs",i+":"+x[0],lbl(x),cur===x[0])).join("")}</div>`+(q.tr?`<div class="mvH"><span>${T("সময়","Duration")}</span><span id="mvTrD">${q.tr.d.toFixed(1)}s</span></div><input class="mvr" type="range" data-k="trd" data-i="${i}" min="2" max="20" value="${Math.round(q.tr.d*10)}">`:"")+`<button class="mvB save" data-a="trok" data-v="${i}">${ic("check")}${T("ঠিক আছে","Done")}</button></div>`;
- $("mvE").appendChild(m)}
+function mkSnap(){const cp=x=>x==null?x:JSON.parse(JSON.stringify(x));return{segs:E.segs.map(q=>{const n=Object.assign({},q);if(q.tr)n.tr=cp(q.tr);if(q.an)n.an=cp(q.an);return n}),items:E.items.map(it=>Object.assign({},it)),rg:cp(E.rg)}}
+function snap(){if(!E)return;(E.und||(E.und=[])).push(mkSnap());if(E.und.length>30)E.und.shift()}
+function undoAct(){if(!E)return;if(E.playing)setPlay(false);const u=E.und&&E.und.pop();if(!u){toast_(T("আনডু করার মতো কিছু নেই","Nothing to undo"));return}
+ E.segs=u.segs;E.items=u.items;E.rg=u.rg;E.sel=-1;E.cs=null;E.cg=0;E.aci=0;hideCm();sync();clampAll();tabs();tl();panel();seekT(Math.min(curT(),Math.max(0,totD()-.01)));const m=$("mvTrM");if(m)trMenu(+m.dataset.i);toast_(T("আনডু হয়েছে ↶","Undone ↶"))}
+function shiftAfter(t,d){const e=1e-6,sh=r=>r&&r.map(g=>g[0]>=t-e?[g[0]+d,g[1]+d]:(g[1]>t+e?[g[0],g[1]+d]:g));
+ E.items.forEach(it=>{const st=it.st||0;if(st>=t-e){it.st=st+d;if(it.en!=null)it.en+=d}else if(it.en!=null&&it.en>t+e)it.en+=d});
+ const R=E.rg;if(R){R.f=sh(R.f);R.x=sh(R.x);R.a=sh(R.a);for(const k in R.o)R.o[k]=sh(R.o[k])}}
+function addBtns(cls,pps){let h="";cls.forEach((c,i)=>{const x=c[1]*pps;if(i===cls.length-1)h+=`<div class="tlAd" data-a="tladd" data-v="${i+1}" style="left:${x+8}px" aria-label="add">+</div>`;else h+=`<div class="tlTr ${E.segs[i].tr?"on":""}" data-a="tltr" data-v="${i}" style="left:${x-12}px" aria-label="transition">+</div>`});return h}
+let trRaf=0;const trImgs={};
+function trImg(src){let i=trImgs[src];if(!i){i=new Image();i.src=src;trImgs[src]=i}return i}
+function trDraw(c,n,u,A,B){const g=c.getContext("2d"),W=72;g.globalAlpha=1;g.fillStyle="#000";g.fillRect(0,0,W,W);
+ const im=(i,dx,dy,al,sc)=>{if(!i||!i.complete||!i.naturalWidth)return;g.save();g.globalAlpha=al==null?1:al;g.translate(W/2+dx*W,W/2+(dy||0)*W);g.scale(sc||1,sc||1);g.drawImage(i,-W/2,-W/2,W,W);g.restore()},ov=(col,a)=>{g.globalAlpha=Math.max(0,Math.min(1,a));g.fillStyle=col;g.fillRect(0,0,W,W);g.globalAlpha=1};
+ if(n==="none")im(u<.5?A:B,0,0);
+ else if(n==="dissolve"){im(A,0,0);im(B,0,0,u)}
+ else if(n==="fade"||n==="white"){const col=n==="white"?"#fff":"#000";if(u<.5){im(A,0,0);ov(col,u*2)}else{im(B,0,0);ov(col,(1-u)*2)}}
+ else if(n==="fadein"){im(B,0,0);ov("#000",1-u)}
+ else if(n==="fadeout"){im(A,0,0);ov("#000",u)}
+ else if(n==="left"){im(A,0,0);im(B,1-u,0)}
+ else if(n==="right"){im(A,0,0);im(B,u-1,0)}
+ else if(n==="up"){im(A,0,0);im(B,0,1-u)}
+ else if(n==="down"){im(A,0,0);im(B,0,u-1)}
+ else if(n==="wipe"){im(A,0,0);g.save();g.beginPath();g.rect(0,0,W*u,W);g.clip();im(B,0,0);g.restore()}
+ else{im(A,0,0);im(B,0,0,u,1+.5*(1-u))}}
+function trLoop(){const m=$("mvTrM");if(!m||!E){trRaf=0;return}const i=+m.dataset.i,a=E.segs[i],b=E.segs[i+1];if(a&&b){const A=trImg(a.m.th),B=trImg(b.m.th),u=Math.min(1,((performance.now()%2400)/2400)/.6);m.querySelectorAll("canvas[data-tr]").forEach(c=>trDraw(c,c.dataset.tr,u,A,B))}trRaf=requestAnimationFrame(trLoop)}
+/* plays the transition once on the stage, then the playhead returns where it was */
+function trPrev(i){const sg=E.segs[i];if(!sg||!sg.tr||!E.segs[i+1])return;const b=(E.playing&&E.back!=null)?E.back:curT();if(E.playing)setPlay(false);E.back=b;const o=offs()[i+1],d=sg.tr.d;seekT(Math.max(0,o-d-.3));setPlay(true);E.stopAt=Math.min(o+d+.3,totD()-.05)}
+function trMenu(i){let m=$("mvTrM");const q=E.segs[i];if(!q||!E.segs[i+1]){m&&m.remove();return}if(E.playing&&E.back==null)setPlay(false);
+ const cur=q.tr?q.tr.t:"none",keep=m&&m.dataset.i===String(i),g0=m&&m.querySelector(".trG"),sc=keep&&g0?g0.scrollTop:0;if(m)m.remove();
+ m=document.createElement("div");m.id="mvTrM";m.dataset.i=i;if(keep)m.style.animation="none";
+ m.innerHTML=`<div class="trH"><b>${T("ট্রানজিশন","Transition")}</b><button data-a="trx" aria-label="close">✕</button></div><div class="trAct"><button data-a="tradd" data-v="${i+1}">${ic("plus")}<span>${T("এখানে ছবি/ভিডিও যোগ","Add photo/video here")}</span></button><button class="ud" data-a="trundo">${ic("undo")}<span>${T("আনডু","Undo")}</span></button></div>`+(q.tr?`<div class="trD"><div class="mvH"><span>${T("সময়","Duration")}</span><span id="mvTrD">${q.tr.d.toFixed(1)}s</span></div><input class="mvr" type="range" data-k="trd" data-i="${i}" min="2" max="20" value="${Math.round(q.tr.d*10)}"></div>`:"")+`<div class="trG">${TRS.map(x=>`<button class="trT ${cur===x[0]?"on":""}" data-a="trs" data-v="${i}:${x[0]}"><canvas data-tr="${x[0]}" width="72" height="72"></canvas><span>${lbl(x)}</span></button>`).join("")}</div>`;
+ $("mvE").appendChild(m);const g1=m.querySelector(".trG");if(g1)g1.scrollTop=sc;if(!trRaf)trRaf=requestAnimationFrame(trLoop)}
 function pickMany(cb){const i=document.createElement("input");i.type="file";i.accept="image/*,video/*";i.multiple=true;i.style.cssText="position:fixed;left:-9999px";document.body.appendChild(i);i.onchange=()=>{if(i.files.length)cb(Array.from(i.files));setTimeout(()=>i.remove(),500)};i.click()}
 function pickOne(cb){const i=document.createElement("input");i.type="file";i.accept="image/*,video/*";i.style.cssText="position:fixed;left:-9999px";document.body.appendChild(i);i.onchange=()=>{if(i.files.length)cb(i.files[0]);setTimeout(()=>i.remove(),500)};i.click()}
 /* replace one clip's media; the new media takes exactly the old clip's length (video is cut if longer) */
 async function repMedia(g,f){const s0=E;if(!s0||s0.adding||!f)return;const q=E.segs[g];if(!q)return;s0.adding=1;if(s0.playing)setPlay(false);toast_(T("লোড হচ্ছে…","Loading…"));
  try{const m=await loadMedia(f);if(E!==s0){URL.revokeObjectURL(m.url);return}if(m.kind==="v"&&(!isFinite(m.dur)||m.dur<.1))throw 0;m.th=mkThumb(m);wire(m);
   const len=segLen(q);let b;if(m.kind==="v"){const need=len*E.speed,mx=Math.min(m.dur,120);b=Math.min(mx,need);if(need>mx+.05)toast_(T("নতুন ভিডিও ছোট — পুরো ভিডিও বসেছে","New video is shorter — whole video used"))}else b=len;
-  const n={a:0,b,m};if(q.tr)n.tr=q.tr;if(q.an)n.an=q.an;E.segs[g]=n;sync();clampAll();E.cg=g;E.cs={k:"m",g};tabs();tl();seekT(offs()[g]+.001);showCm()}
+  snap();const n={a:0,b,m};if(q.tr)n.tr=q.tr;if(q.an)n.an=q.an;E.segs[g]=n;sync();clampAll();E.cg=g;E.cs={k:"m",g};tabs();tl();seekT(offs()[g]+.001);showCm()}
  catch(e){toast_(T("ফাইল খোলা যায়নি","Could not open the file"))}finally{if(E===s0)s0.adding=0}}
 async function addMedia(at,files){const s0=E;if(!s0||s0.adding||!files.length)return;s0.adding=1;if(s0.playing)setPlay(false);toast_(T("লোড হচ্ছে…","Loading…"));const list=[];let bad=0;
  for(const f of files){try{const m=await loadMedia(f);if(E!==s0){URL.revokeObjectURL(m.url);return}if(m.kind==="v"&&(!isFinite(m.dur)||m.dur<.1))throw 0;m.th=mkThumb(m);wire(m);list.push({a:0,b:m.kind==="v"?Math.min(m.dur,120):3,m})}catch(e){bad++}}
  if(E!==s0)return;E.adding=0;if(bad)toast_(T("কিছু ফাইল খোলা যায়নি","Some files could not be opened"));if(!list.length)return;
- E.segs.splice(at,0,...list);sync();E.pps=0;E.cs=null;hideCm();tabs();tl();seekT(offs()[at]+.001)}
+ const mid=at<E.segs.length;if(E.segs.length)snap();if(mid){const T0=offs()[at],D=list.reduce((a,x)=>a+(x.b-x.a)/(x.m.kind==="v"?E.speed:1),0);shiftAfter(T0,D)}E.segs.splice(at,0,...list);sync();if(!mid)E.pps=0;E.cs=null;hideCm();tabs();tl();seekT(offs()[at]+.001)}
 /* editor with an empty timeline (no file chosen yet) */
 function openEmpty(ctx){if($("mvE"))return;const d=document.createElement("div");d.id="mvE";d.setAttribute("data-keep","1");
  d.innerHTML=`<div class="mvTop"><button class="mvB sq cls" data-x="close" aria-label="close">${ic("x")}</button><span class="mvTtl">MIRVO EDIT</span></div><div id="mvStg"><span style="opacity:.6;font-size:13px">${T("+ চেপে ছবি / ভিডিও যোগ করুন","Tap + to add photos / videos")}</span></div><div id="mvTw"><div id="mvTl"><div class="tlRow mr" style="justify-content:center"><div class="tlAd" data-x="add" style="position:static" aria-label="add">+</div></div></div></div>`;
@@ -4797,7 +4845,7 @@ function moEff(q){const a=q&&q.an,r={};if(!a)return r;const L=segLen(q);
  return r}
 function moAt(t){const o=mo0(),i=E.si||0,q=E.segs[i];if(t==null||!q.an)return o;const lt=clamp(t-offs()[i],0,segLen(q)),w=moEff(q);
  for(const k in w){const c=w[k],x=lt-c.st;if(x>=0&&x<=c.d+1e-3)moCalc(k,c.n,clamp(x/c.d,0,1),x,c.d,o)}return o}
-function moPick(k,n){const q=E.segs[E.aci];if(n==="none"){if(q.an){delete q.an[k];if(!Object.keys(q.an).length)delete q.an}panel();return}
+function moPick(k,n){snap();const q=E.segs[E.aci];if(n==="none"){if(q.an){delete q.an[k];if(!Object.keys(q.an).length)delete q.an}panel();return}
  const L=segLen(q),a=q.an||(q.an={});
  if(a[k])a[k].n=n;
  else if(k==="mid"){if(a.in)a.in.d=Math.min(a.in.d,L*.35);if(a.out)a.out.d=Math.min(a.out.d,L*.35);a.mid={n,st:a.in?a.in.d:0,d:L}}
@@ -4808,13 +4856,12 @@ function moResize(k,d){const q=E.segs[E.aci],w=moEff(q),L=segLen(q);if(!w[k])ret
  if(k==="mid"){const hi=L-(w.out?w.out.d:0),lo=w.in?w.in.d:0;q.an.mid.d=clamp(d,.2,hi-lo);q.an.mid.st=clamp(w.mid.st,lo,hi-q.an.mid.d)}
  else{const other=w[k==="in"?"out":"in"];q.an[k].d=clamp(d,.2,Math.max(.2,L-(other?other.d:0)-(w.mid?.2:0)))}}
 /* plays just that animation once on the editing screen */
-function moPlay(k){const i=E.aci,c=moEff(E.segs[i])[k];if(!c)return;if(E.playing)setPlay(false);const o=offs()[i];seekT(o+c.st+.001);setPlay(true);E.stopAt=o+c.st+c.d-.04}
+function moPlay(k){const i=E.aci,c=moEff(E.segs[i])[k];if(!c)return;const b=(E.playing&&E.back!=null)?E.back:curT();if(E.playing)setPlay(false);E.back=b;const o=offs()[i];seekT(o+c.st+.001);setPlay(true);E.stopAt=o+c.st+c.d-.04}
 function moBar(){const q=E.segs[E.aci],w=moEff(q),L=segLen(q),pc=v=>(v/L*100).toFixed(2)+"%";
  const seg=(k,h)=>w[k]?`<div class="${k}" data-h="${k==="mid"?"mm":k}" style="left:${pc(w[k].st)};width:${pc(w[k].d)}">${h}</div>`:"";
- return`<div class="mvAB">${seg("in",'<u class="r" data-h="in"></u>')}${seg("mid",'<u class="l" data-h="ml"></u><u class="r" data-h="mr"></u>')}${seg("out",'<u class="l" data-h="out"></u>')}</div><div class="mvAC">${MK.map(x=>{const c=w[x[0]],b=(a,v,t)=>`<button data-a="${a}" data-v="${v}">${t}</button>`;
-  return`<div class="${E.akd===x[0]?"on":""}"><b>${T(x[2],x[1])}</b><br><span data-t="${x[0]}">${c?c.d.toFixed(1)+"s":"—"}</span>${c?`<br>${b("cstep",x[0]+":-0.1","−")}${b("cstep",x[0]+":0.1","+")}${b("cdel",x[0],"✕")}`+(x[0]==="mid"?`<br>${b("cpos",-.1,"◀")}<span data-t="pos">${c.st.toFixed(1)}s</span>${b("cpos",.1,"▶")}`:""):""}</div>`}).join("")}</div>`}
+ return`<div class="mvAB">${seg("in",'<u class="r" data-h="in"></u>')}${seg("mid",'<u class="l" data-h="ml"></u><u class="r" data-h="mr"></u>')}${seg("out",'<u class="l" data-h="out"></u>')}</div>`}
 function moBoard(){E.aci=clamp(E.aci||0,0,E.segs.length-1);E.akd=E.akd||"in";const k=E.akd,q=E.segs[E.aci],cur=q.an&&q.an[k]?q.an[k].n:"none";
- return`<div class="mvAW">${moBar()}</div>`+(E.segs.length>1?`<div class="mvRow">${E.segs.map((x,i)=>chip("aclip",i,T("ক্লিপ ","Clip ")+(i+1)+(x.an?" ✓✓":""),i===E.aci)).join("")}</div>`:"")+
+ return`<div class="mvAW">${moBar()}</div>`+
  `<div class="mvRow">${MK.map(x=>chip("akd",x[0],T(x[2],x[1])+(q.an&&q.an[x[0]]?" ✓✓":""),k===x[0])).join("")}${chip("cap",k+":none",T("নেই","None"),cur==="none","ban")}</div>`+
  `<div class="mvGrid">${moList(k).map((x,i)=>tile("cap",k+":"+x[0],lbl(x),`<canvas data-ca="${x[0]}" width="72" height="72"></canvas><i class="mvAI">${ic(x[3])}</i>${cur===x[0]?'<i class="mvTk">✓✓</i>':""}`,pal(i),cur===x[0])).join("")}</div>`}
 let moRaf=0,moImg=null;
@@ -4830,7 +4877,7 @@ function moDraw(){const cs=E&&E.sh&&E.tab==="motion"?document.querySelectorAll("
 function moStart(){if(!moRaf)moRaf=requestAnimationFrame(moDraw)}
 /* the single control bar: drag edges for duration, drag the middle block for position */
 function moDrag(e){const h=e.target.closest&&e.target.closest(".mvAB [data-h]");if(!h||!E)return;const bar=h.closest(".mvAB"),mode=h.dataset.h,k=mode==="in"||mode==="out"?mode:"mid",q=E.segs[E.aci],w=moEff(q),c=w[k];if(!c)return;
- e.preventDefault();if(E.playing)setPlay(false);E.akd=k;const L=segLen(q),x0=e.clientX,wd=bar.getBoundingClientRect().width,lo=w.in?w.in.d:0,hi=L-(w.out?w.out.d:0),o=offs()[E.aci];
+ e.preventDefault();snap();if(E.playing)setPlay(false);E.akd=k;const L=segLen(q),x0=e.clientX,wd=bar.getBoundingClientRect().width,lo=w.in?w.in.d:0,hi=L-(w.out?w.out.d:0),o=offs()[E.aci];
  try{bar.setPointerCapture(e.pointerId)}catch(_){}
  const show=()=>{const n=moEff(q);MK.forEach(x=>{const y=n[x[0]],el=bar.querySelector("."+x[0]),t=bar.parentNode.querySelector(`[data-t="${x[0]}"]`);if(el){el.style.display=y?"":"none";if(y){el.style.left=y.st/L*100+"%";el.style.width=y.d/L*100+"%"}}if(t)t.textContent=y?y.d.toFixed(1)+"s":"—"});
   const t=bar.parentNode.querySelector('[data-t="pos"]');if(t&&n.mid)t.textContent=n.mid.st.toFixed(1)+"s";const y=n[k];if(y)seekT(o+Math.min(L-.02,y.st+y.d*.5))};
