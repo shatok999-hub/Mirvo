@@ -4534,6 +4534,31 @@ label.cc{position:relative;overflow:hidden;width:100%;height:46px;margin-top:8px
 .ovBk span{display:flex;align-items:center;gap:6px}.ovBk span svg{width:18px!important;height:18px!important}
 .ovEm{font-size:0;color:#fff}.ovEm svg{width:26px!important;height:26px!important}
 
+/* ===== v84: darker boards, top undo/redo, compact action bar, touchpad ===== */
+#mvE #mvSh,#mvE #mvTrM{background:rgba(10,10,24,.94)!important;-webkit-backdrop-filter:blur(16px)!important;backdrop-filter:blur(16px)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:0 -6px 30px rgba(0,0,0,.65)!important}
+#mvE #mvTi,#mvE #mvTH{background:rgba(10,10,24,.96)!important}
+#mvE #mvSh .mvShT b,#mvE #mvSh .mvH span,#mvE #mvSh .mvT span{color:#fff!important;text-shadow:0 1px 2px #000}
+#mvE .mvFB{background:rgba(8,8,20,.92)!important;border:1px solid rgba(255,255,255,.14)!important}
+#mvE .mvTop{gap:6px}
+#mvE .mvTop .mvTtl{font-size:12px;letter-spacing:1px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:clip}
+#mvE .mvTop .mvB.save,#mvE .mvTop .mvB.mvpost{padding:0 10px}
+#mvE .mvTop .ud2{width:34px;height:34px;min-width:0;padding:0;border-radius:11px;--c1:#4b3fd6;--c2:#7c5cff;color:#fff;animation:none;flex:none}
+#mvE .mvTop .ud2 svg{width:18px!important;height:18px!important}
+#mvE #mvCm{background:rgba(10,10,24,.96)}
+#mvE #mvCm .cmF,#mvE #mvCm .cmS{gap:0;padding:2px}
+#mvE #mvCm .cmS{flex:1 1 auto}
+#mvE #mvCm button{flex:1 0 auto;min-width:40px;padding:3px 5px;gap:1px;font-size:8px;border-radius:8px;white-space:nowrap}
+#mvE #mvCm button svg{width:15px!important;height:15px!important}
+#mvPad{display:none;position:absolute;z-index:6;right:6px;top:50px;bottom:8px;width:26%;min-width:92px;max-width:150px;flex-direction:column;gap:6px;padding:6px;border-radius:16px;background:rgba(10,10,24,.62);border:1.5px solid rgba(155,92,255,.75);box-shadow:0 0 16px rgba(155,92,255,.35);touch-action:none;-webkit-user-select:none;user-select:none}
+#mvPad.on{display:flex}
+#mvPad .pdT{font-size:8.5px;font-weight:800;letter-spacing:1px;text-align:center;color:#fff;opacity:.7}
+#mvPad .pdS{flex:1;min-height:0;border-radius:11px;touch-action:none;background:radial-gradient(circle,rgba(255,255,255,.22) 1px,transparent 1.5px) 0 0/16px 16px,rgba(255,255,255,.05);border:1px dashed rgba(255,255,255,.3)}
+#mvPad .pdS.act{background-color:rgba(155,92,255,.2);border-color:#fff}
+#mvPad .pdB{display:flex;gap:6px}
+#mvPad .pdB button{flex:1;height:32px;border:0;border-radius:10px;font-size:20px;font-weight:800;line-height:1;color:#fff;background:linear-gradient(135deg,#4b3fd6,#7c5cff);touch-action:none}
+#mvPad .pdB button:active{transform:scale(.92)}
+#mvStg.fs #mvPad{display:none!important}
+
 `;
 function css(){if($("mvEcss"))return;document.addEventListener("input",e=>{const t=e.target;if(t&&t.classList&&t.classList.contains("mvr")){const mn=+t.min||0,mx=+t.max||100;t.style.setProperty("--p",((t.value-mn)/((mx-mn)||1)*100).toFixed(1)+"%")}},true);const s=document.createElement("style");s.id="mvEcss";s.textContent=CSS;document.head.appendChild(s)}
 const fmtT=s=>{s=Math.max(0,s);const m=Math.floor(s/60);return m+":"+String(Math.floor(s%60)).padStart(2,"0")+"."+Math.floor(s*10%10)};
@@ -4545,7 +4570,7 @@ const pal=i=>PAL[i%PAL.length];
 const lbl=a=>T(a[2],a[1]);
 
 /* ---------- pick boards: Filters / Effects / Overlays / Stickers (grid + tick) ---------- */
-Object.assign(P,{undo:"M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3",rep:"M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4",minus:"M5 12h14",edit:"M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4",extF:"M4 12h12M12 7l5 5-5 5M20 5v14",extB:"M20 12H8M12 7l-5 5 5 5M4 5v14"});
+Object.assign(P,{redo:"M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3",undo:"M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3",rep:"M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4",minus:"M5 12h14",edit:"M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4",extF:"M4 12h12M12 7l5 5-5 5M20 5v14",extB:"M20 12H8M12 7l-5 5 5 5M4 5v14"});
 const PICK={filters:"f",effects:"x",overlays:"o",stickers:"s"};
 const LAY={f:[FILTERS,"filter",0,1],x:[EFFECTS,"fx",1,3],o:[OVERLAYS,"ovfx",1,5]};
 const usedN=(k,id)=>E.items.reduce((n,x)=>n+(x.k===k&&x.id===id?1:0),0);
@@ -4653,7 +4678,7 @@ function cmExt(r,g,v){const tot=totD();
 function outTap(e){if(!E)return;const t=e.target;if(t&&t.closest&&$("mvTi")&&!t.closest("#mvTi"))tiClose();if(!t||!t.closest||t.closest(".tlCl,#mvCm,#mvSh,#mvTabs,#mvTi,#mvTH,.tlPl,.tlDt,.tlAd,.tlTr,.tlAn,#mvAll,.mvMd,#mvTrM"))return;
  const had=!!E.cs||!!E.tsl;E.cs=null;hideCm();
  if(!E.sh&&!t.closest("#mvStg")&&E.sel>=0){E.sel=-1;had||0;E.tsl=1}
- if(E.tsl){E.tsl=0;if(!E.sh){E.tab="";tabs()}tl()}else if(had)tl()}
+ if(E.tsl){E.tsl=0;if(!E.sh||E.sel<0){E.tab="";if(E.sh)shSet(0);tabs()}tl()}else if(had)tl()}
 
 function panel(){const p=$("mvPn");if(!p||!E)return;const it=E.items[E.sel];let h="";
  switch(E.tab){
@@ -4729,14 +4754,14 @@ function selTrack(r,g){if(E.sh&&E.tab==="motion"&&r.k==="m"){E.aci=g||0;E.cg=g||
 /* ---- small action box (front trim / split / back trim / delete) ---- */
 function hideCm(){const c=$("mvCm");if(c)c.style.display="none";document.querySelectorAll("#mvTl .tlPinW").forEach(x=>x.remove())}
 /* selected clip from a lower row is shown pinned on top (a copy; the real row never moves) */
-function tlPin(){try{const el=$("mvTl");if(!el||!E||!E.cs)return;el.querySelectorAll(".tlPinW").forEach(x=>x.remove());const n=rowIdx(E.cs);if(n<0)return;const cl=el.querySelector(`.tlCl[data-t="${n}"]`);if(!cl)return;const row=cl.closest(".tlRow"),inn=el.querySelector(".tlIn");if(!row||!inn)return;const top=row.offsetTop,sT=el.scrollTop,vis=top>=sT+22&&top+row.offsetHeight<=sT+22+row.offsetHeight*2.2;if(vis&&sT<8&&top<110)return;const cp=row.cloneNode(true);cp.querySelectorAll(".tlCl").forEach(c=>{if(+c.dataset.t!==n)c.remove()});cp.querySelectorAll(".tlPl,.tlDt,.tlFx").forEach(c=>c.remove());cp.classList.add("tlPinR");cp.style.height=row.offsetHeight+"px";const w=document.createElement("div");w.className="tlPinW";w.appendChild(cp);const ru=inn.querySelector(".tlRul");ru.after(w)}catch(_){}}
+function tlPin(){return;try{const el=$("mvTl");if(!el||!E||!E.cs)return;el.querySelectorAll(".tlPinW").forEach(x=>x.remove());const n=rowIdx(E.cs);if(n<0)return;const cl=el.querySelector(`.tlCl[data-t="${n}"]`);if(!cl)return;const row=cl.closest(".tlRow"),inn=el.querySelector(".tlIn");if(!row||!inn)return;const top=row.offsetTop,sT=el.scrollTop,vis=top>=sT+22&&top+row.offsetHeight<=sT+22+row.offsetHeight*2.2;if(vis&&sT<8&&top<110)return;const cp=row.cloneNode(true);cp.querySelectorAll(".tlCl").forEach(c=>{if(+c.dataset.t!==n)c.remove()});cp.querySelectorAll(".tlPl,.tlDt,.tlFx").forEach(c=>c.remove());cp.classList.add("tlPinR");cp.style.height=row.offsetHeight+"px";const w=document.createElement("div");w.className="tlPinW";w.appendChild(cp);const ru=inn.querySelector(".tlRul");ru.after(w)}catch(_){}}
 function rowIdx(cs){return TR.findIndex(x=>x.k===cs.k&&x.fx===cs.fx&&x.i===cs.i)}
 function showCm(){const cm=$("mvCm");if(!cm||!E||!E.cs)return;const n=rowIdx(E.cs),c=n<0?null:document.querySelector(`#mvTl .tlCl[data-t="${n}"][data-g="${E.cs.g}"]`);if(!c){hideCm();return}
  const bt=(x,k)=>`<button data-a="cm" data-v="${x[0]}" class="${x[0]==="d"?"dl":k||""}">${ic(x[1])}<span>${x[2]}</span></button>`,rw=TR[n];
- const F=[["u","undo",T("আনডু","Undo")]],a=[["f","trimF",T("সামনে ট্রিম","Trim start")],["s","cut",T("মাঝে ভাগ","Split")],["b","trimB",T("পেছনে ট্রিম","Trim end")],["d","trash",T("ডিলিট","Delete")]];
+ const F=[],a=[["f","trimF",T("সামনে ট্রিম","Trim start")],["s","cut",T("মাঝে ভাগ","Split")],["b","trimB",T("পেছনে ট্রিম","Trim end")],["d","trash",T("ডিলিট","Delete")]];
  if(rw.k==="m"){const q=E.segs[E.cs.g];F.push(["rp","rep",T("রিপ্লেস","Replace")]);if(E.segs.length>1)a.push(["ml","extB",T("আগে নিন","Move left")],["mr","extF",T("পরে নিন","Move right")]);if(q&&!isV(q))a.push(["dm","minus",T("সময় −১সে","−1 sec")],["dp","plus",T("সময় +১সে","+1 sec")]);if(E.cs.g<E.segs.length-1)a.push(["tr","fx",T("ট্রানজিশন","Transition")])}
  else a.push(["eb","extB",T("পেছনে বাড়ান","Extend back")],["ed","edit",T("এডিট","Edit")],["ef","extF",T("সামনে বাড়ান","Extend fwd")]);
- cm.innerHTML=`<div class="cmF">${F.map(x=>bt(x,x[0]==="u"?"ud":"rpl")).join("")}</div><div class="cmS">${a.map(x=>bt(x)).join("")}</div>`;cm.style.display="flex"}
+ cm.innerHTML=`${F.length?`<div class="cmF">${F.map(x=>bt(x,"rpl")).join("")}</div>`:""}<div class="cmS">${a.map(x=>bt(x)).join("")}</div>`;cm.style.display="flex"}
 function selectClip(r,g){if(E.playing)setPlay(false);E.gt=performance.now();selTrack(r,g);E.cs={k:r.k,fx:r.fx,i:r.i,g};tlPin();showCm()}
 function clampAll(){const tot=totD();E.items.forEach(it=>{if(it.en!=null&&it.en>tot)it.en=tot;if((it.st||0)>tot-.3)it.st=Math.max(0,tot-.3)});
  const fix=r=>{const a=rgOf(r);if(!a)return;const b=a.map(g=>[Math.min(g[0],tot),Math.min(g[1],tot)]).filter(g=>g[1]-g[0]>.05);if(b.length)rgSet(r,b);else rmFx(r)};
@@ -4782,7 +4807,7 @@ function bindTl(){const el=$("mvTl"),M=new Map();let D=null,pz=null,TP=null;
   if(r.k!=="i"){const a=rgOf(r);if(a){if(D.g>0)lo=a[D.g-1][1];if(D.g<a.length-1)hi=a[D.g+1][0]}}
   let s=D.s0,en=D.e0;if(D.m==="m"){s=clamp(D.s0+dt,lo,Math.max(lo,hi-len));en=s+len}else if(D.m==="l")s=clamp(D.s0+dt,lo,D.e0-.3);else en=clamp(D.e0+dt,D.s0+.3,hi);
   setCl(r,D.g,s,en);tl()});
- const up=e=>{if(E&&D&&D.mv&&E.pre2)(E.und||(E.und=[])).push(E.pre2);if(E)E.pre2=null;const was=M.has(e.pointerId);M.delete(e.pointerId);if(M.size<2)pz=null;
+ const up=e=>{if(E&&D&&D.mv&&E.pre2){(E.und||(E.und=[])).push(E.pre2);E.red=[];udUp()}if(E)E.pre2=null;const was=M.has(e.pointerId);M.delete(e.pointerId);if(M.size<2)pz=null;
   if(e.type==="pointerup"&&was&&TP&&!(D&&D.mv)&&performance.now()-TP.t<700&&Math.hypot(e.clientX-TP.x,e.clientY-TP.y)<10&&!(E.vs&&performance.now()-E.vs<220)){const t=TP;TP=null;D=null;selectClip(t.r,t.g);return}
   if(e.type==="pointercancel")TP=null;if(!M.size){D=null;if(e.type==="pointerup")TP=null}};
  el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
@@ -4798,7 +4823,7 @@ function curTe(){const t=curT();return E.playing?t:Math.max(.5,t)}
 function musGate(t,force){if(!E.mus)return;const a=E.rg.a;if(!a||!a.length)return;const g=a.find(x=>t>=x[0]&&t<x[1]);
  if(g){if(E.mus.paused&&(E.playing||force)){try{const d=E.mus.duration,o=Math.max(0,t-g[0]);E.mus.currentTime=isFinite(d)&&d>0?o%d:o;E.mus.play().catch(()=>{})}catch(e){}}}
  else if(!E.mus.paused){try{E.mus.pause()}catch(e){}}}
-function loop(){raf=requestAnimationFrame(loop);if(!E||E.busy)return;const cv=$("mvCv");if(!cv)return;
+function loop(){raf=requestAnimationFrame(loop);if(!E||E.busy)return;const cv=$("mvCv");if(!cv)return;padSync();
 
  if(E.playing&&E.stopAt!=null&&curT()>=E.stopAt){const b=E.back;E.back=null;setPlay(false);if(b!=null)seekT(b)}
  if(E.playing&&step()){go(0);restartMusic()}
@@ -4825,14 +4850,14 @@ function bindStage(){const st=$("mvStg");
  st.addEventListener("pointermove",e=>{if(!ptr.has(e.pointerId))return;const[x,y]=c2p(e),cv=$("mvCv");ptr.set(e.pointerId,[x,y]);const it=E.items[E.sel];
   if(ptr.size===1&&E.mv){const dx=x-E.mv.x,dy=y-E.mv.y;if(Math.hypot(dx,dy)>3)E.mv.moved=1;if(it){it.x=clamp(it.x+(x-E.mv.x)/cv.width,-.1,1.1);it.y=clamp(it.y+(y-E.mv.y)/cv.height,-.1,1.1);E.mv.x=x;E.mv.y=y}else{E.px=E.mv.px+dx/cv.width;E.py=E.mv.py+dy/cv.height}}
   else if(ptr.size===2&&G0){const v=[...ptr.values()],dx=v[1][0]-v[0][0],dy=v[1][1]-v[0][1],d=Math.hypot(dx,dy),a=Math.atan2(dy,dx);if(it){it.s=clamp(G0.s*d/G0.d,.15,10);it.r=G0.r+(a-G0.a)}else E.zoom=clamp(G0.s*d/G0.d,1,4)}});
- const up=e=>{try{if(E&&E.pre&&E.mv&&E.mv.moved&&E.sel>=0&&e.type==="pointerup")(E.und||(E.und=[])).push(E.pre);if(E)E.pre=null;if(E&&e.type==="pointerup"){const q=E.items[E.sel];if(q&&q.k==="s")E.lsp={x:q.x,y:q.y,s:q.s,r:q.r}}}catch(_){}const tap=E&&E.mv&&e.type==="pointerup"&&ptr.size===1&&!E.mv.moved&&E.mv.i<0&&!E.mv.ws;ptr.delete(e.pointerId);if(tap)setPlay(!E.playing);if(ptr.size===1){const v=[...ptr.values()][0];E.mv={x:v[0],y:v[1],px:E.px,py:E.py,moved:1}}gstart();if(!ptr.size&&E.tab==="crop")panel()};
+ const up=e=>{try{if(E&&E.pre&&E.mv&&E.mv.moved&&E.sel>=0&&e.type==="pointerup"){(E.und||(E.und=[])).push(E.pre);E.red=[];udUp()}if(E)E.pre=null;if(E&&e.type==="pointerup"){const q=E.items[E.sel];if(q&&q.k==="s")E.lsp={x:q.x,y:q.y,s:q.s,r:q.r}}}catch(_){}const tap=E&&E.mv&&e.type==="pointerup"&&ptr.size===1&&!E.mv.moved&&E.mv.i<0&&!E.mv.ws;ptr.delete(e.pointerId);if(tap)setPlay(!E.playing);if(ptr.size===1){const v=[...ptr.values()][0];E.mv={x:v[0],y:v[1],px:E.px,py:E.py,moved:1}}gstart();if(!ptr.size&&E.tab==="crop")panel()};
  st.addEventListener("pointerup",up);st.addEventListener("pointercancel",up)}
 
 /* ---------- actions ---------- */
 function addItem(o){snap();const it=Object.assign({x:.5,y:.45,s:1,r:0,anim:"none"},o);
  if(o.k==="s"){let b=E.lsp;if(!b)for(let i=E.items.length-1;i>=0;i--)if(E.items[i].k==="s"){const q=E.items[i];b={x:q.x,y:q.y,s:q.s,r:q.r};break}if(b){it.x=b.x;it.y=b.y;it.s=b.s;it.r=b.r}E.lsp={x:it.x,y:it.y,s:it.s,r:it.r}}
  E.items.push(it);E.sel=E.items.length-1}
-function onClick(e){const el=e.target.closest("[data-a]");if(!el||!E)return;const a=el.dataset.a,v=el.dataset.v,it=E.items[E.sel];if(a==="cm"){cutAct(v);return}if(a!=="play")hideCm();
+function onClick(e){const el=e.target.closest("[data-a]");if(!el||!E)return;const a=el.dataset.a,v=el.dataset.v,it=E.items[E.sel];if(a==="undo"){undoAct();return}if(a==="redo"){redoAct();return}if(a==="cm"){cutAct(v);return}if(a!=="play")hideCm();
  switch(a){
  case"tladd":{const at=+v;pickMany(f=>addMedia(at,f))}break;case"tltr":trMenu(+v);break;
   case"trs":{const q=v.split(":"),sg=E.segs[+q[0]];if(sg){snap();if(q[1]==="none")delete sg.tr;else sg.tr={t:q[1],d:sg.tr?sg.tr.d:.8};tl();trMenu(+q[0]);if(sg.tr)trPrev(+q[0])}}break;
@@ -4920,9 +4945,31 @@ function trAt(t){if(t==null||E.segs.length<2)return null;const i=E.si||0,q=E.seg
   else{X.prev=pv;if(r.t==="dissolve")X.al=u;else if(r.t==="left")X.dx=1-u;else if(r.t==="right")X.dx=u-1;else if(r.t==="up")X.dy=1-u;else if(r.t==="down")X.dy=u-1;else if(r.t==="wipe")X.clip=u;else{X.al=u;X.zm=1+.5*(1-u)}}}}
  return X}
 function mkSnap(){const cp=x=>x==null?x:JSON.parse(JSON.stringify(x));return{segs:E.segs.map(q=>{const n=Object.assign({},q);if(q.tr)n.tr=cp(q.tr);if(q.an)n.an=cp(q.an);return n}),items:E.items.map(it=>Object.assign({},it)),rg:cp(E.rg)}}
-function snap(){if(!E)return;(E.und||(E.und=[])).push(mkSnap());if(E.und.length>30)E.und.shift()}
+/* ---- touchpad: move / resize the selected text, sticker or overlay like a laptop mouse ---- */
+function padSync(){const p=$("mvPad");if(!p||!E)return;const it=E.items[E.sel],on=!!it&&(it.k==="t"||it.k==="s"||it.k==="v");if(p.classList.contains("on")!==on)p.classList.toggle("on",on)}
+function bindPad(){const p=$("mvPad"),sf=$("mvPdS");if(!p||!sf)return;const P2=new Map();let g0=null,moved=0,pre=null;
+ const cur=()=>E&&E.items[E.sel];
+ const stop=e=>e.stopPropagation();
+ ["pointerdown","pointermove","pointerup","pointercancel","click"].forEach(n=>p.addEventListener(n,stop));
+ sf.addEventListener("pointerdown",e=>{const it=cur();if(!it)return;try{sf.setPointerCapture(e.pointerId)}catch(_){}P2.set(e.pointerId,[e.clientX,e.clientY]);if(P2.size===1){pre=mkSnap();moved=0}
+  if(P2.size===2){const v=[...P2.values()];g0={d:Math.hypot(v[1][0]-v[0][0],v[1][1]-v[0][1])||1,a:Math.atan2(v[1][1]-v[0][1],v[1][0]-v[0][0]),s:it.s,r:it.r}}sf.classList.add("act");e.preventDefault()});
+ sf.addEventListener("pointermove",e=>{const o=P2.get(e.pointerId),it=cur();if(!o||!it)return;const cv=$("mvCv"),rc=cv.getBoundingClientRect(),n=[e.clientX,e.clientY];
+  if(P2.size===1){const dx=n[0]-o[0],dy=n[1]-o[1],K=1.8;if(Math.hypot(dx,dy)>0)moved=1;it.x=clamp(it.x+dx*K/rc.width,-.1,1.1);it.y=clamp(it.y+dy*K/rc.height,-.1,1.1)}
+  P2.set(e.pointerId,n);
+  if(P2.size===2&&g0){const v=[...P2.values()],d=Math.hypot(v[1][0]-v[0][0],v[1][1]-v[0][1])||1,a=Math.atan2(v[1][1]-v[0][1],v[1][0]-v[0][0]);moved=1;it.s=clamp(g0.s*d/g0.d,.15,10);it.r=g0.r+(a-g0.a)}
+  e.preventDefault()});
+ const up=e=>{if(!P2.has(e.pointerId))return;P2.delete(e.pointerId);if(P2.size<2)g0=null;if(!P2.size){sf.classList.remove("act");if(moved&&pre&&E){(E.und||(E.und=[])).push(pre);E.red=[];udUp()}pre=null;moved=0}};
+ sf.addEventListener("pointerup",up);sf.addEventListener("pointercancel",up);
+ let tm=0,iv=0;const sz=k=>{const it=cur();if(it)it.s=clamp(it.s*(k>0?1.07:1/1.07),.15,10)},end=()=>{clearTimeout(tm);clearInterval(iv);tm=iv=0;if(pre&&E){(E.und||(E.und=[])).push(pre);E.red=[];udUp()}pre=null};
+ p.querySelectorAll("[data-pd]").forEach(b=>{const k=b.dataset.pd==="+"?1:-1;b.addEventListener("pointerdown",e=>{if(!cur())return;pre=mkSnap();sz(k);tm=setTimeout(()=>{iv=setInterval(()=>sz(k),60)},350);e.preventDefault()});["pointerup","pointercancel","pointerleave"].forEach(n=>b.addEventListener(n,()=>{if(tm||iv)end()}))})}
+function snap(){if(!E)return;(E.und||(E.und=[])).push(mkSnap());E.red=[];if(E.und.length>30)E.und.shift();udUp()}
+function udUp(){const a=$("mvUd"),b=$("mvRd");if(a)a.style.opacity=E&&E.und&&E.und.length?1:.38;if(b)b.style.opacity=E&&E.red&&E.red.length?1:.38}
 function undoAct(){if(!E)return;if(E.playing)setPlay(false);const u=E.und&&E.und.pop();if(!u){toast_(T("আনডু করার মতো কিছু নেই","Nothing to undo"));return}
- E.segs=u.segs;E.items=u.items;E.rg=u.rg;E.sel=-1;E.cs=null;E.cg=0;E.aci=0;hideCm();sync();clampAll();tabs();tl();panel();seekT(Math.min(curT(),Math.max(0,totD()-.01)));const m=$("mvTrM");if(m)trMenu(+m.dataset.i);toast_(T("আনডু হয়েছে ↶","Undone ↶"))}
+ (E.red||(E.red=[])).push(mkSnap());
+ E.segs=u.segs;E.items=u.items;E.rg=u.rg;E.sel=-1;E.cs=null;E.cg=0;E.aci=0;hideCm();sync();clampAll();tabs();tl();panel();seekT(Math.min(curT(),Math.max(0,totD()-.01)));const m=$("mvTrM");if(m)trMenu(+m.dataset.i);udUp();toast_(T("আনডু হয়েছে ↶","Undone ↶"))}
+function redoAct(){if(!E)return;if(E.playing)setPlay(false);const u=E.red&&E.red.pop();if(!u){toast_(T("রিডু করার মতো কিছু নেই","Nothing to redo"));return}
+ (E.und||(E.und=[])).push(mkSnap());
+ E.segs=u.segs;E.items=u.items;E.rg=u.rg;E.sel=-1;E.cs=null;E.cg=0;E.aci=0;hideCm();sync();clampAll();tabs();tl();panel();seekT(Math.min(curT(),Math.max(0,totD()-.01)));udUp();toast_(T("রিডু হয়েছে ↷","Redone ↷"))}
 function shiftAfter(t,d){const e=1e-6,sh=r=>r&&r.map(g=>g[0]>=t-e?[g[0]+d,g[1]+d]:(g[1]>t+e?[g[0],g[1]+d]:g));
  E.items.forEach(it=>{const st=it.st||0;if(st>=t-e){it.st=st+d;if(it.en!=null)it.en+=d}else if(it.en!=null&&it.en>t+e)it.en+=d});
  const R=E.rg;if(R){R.f=sh(R.f);R.x=sh(R.x);R.a=sh(R.a);for(const k in R.o)R.o[k]=sh(R.o[k])}}
@@ -5214,14 +5261,14 @@ async function open(file,ctx){
  if(m.kind==="i"&&m.w/m.h>1.2)E.asp="orig";
  E.segs=[{a:0,b:m.kind==="v"?E.te:E.pdur,m}];E.si=0;E.cg=0;E.cs=null;E.rg={f:null,x:null,a:null,o:{}};E.sc=0;
  const d=document.createElement("div");d.id="mvE";d.setAttribute("data-keep","1");
- d.innerHTML=`<div class="mvTop"><button class="mvB sq cls" data-a="close" aria-label="close">${ic("x")}</button><span class="mvTtl">MIRVO EDIT</span><button class="mvB save" data-a="save">${ic("save")}${T("সেভ","Save")}</button><button class="mvB mvpost" data-a="post">${ic("check")}${E.ctx==="story"?T("স্ট্যাটাস পোস্ট","Post Status"):T("পোস্ট","Post")}</button></div>
- <div id="mvStg"><canvas id="mvCv"></canvas><button class="mvFs" id="mvFs" data-a="fs" aria-label="fullscreen">${ic("expand")}</button><button class="mvFp" id="mvFp" data-a="play">${ic("play")}</button></div>
+ d.innerHTML=`<div class="mvTop"><button class="mvB sq cls" data-a="close" aria-label="close">${ic("x")}</button><button class="mvB sq ud2" id="mvUd" data-a="undo" aria-label="undo">${ic("undo")}</button><button class="mvB sq ud2" id="mvRd" data-a="redo" aria-label="redo">${ic("redo")}</button><span class="mvTtl">MIRVO EDIT</span><button class="mvB save" data-a="save">${ic("save")}${T("সেভ","Save")}</button><button class="mvB mvpost" data-a="post">${ic("check")}${E.ctx==="story"?T("স্ট্যাটাস পোস্ট","Post Status"):T("পোস্ট","Post")}</button></div>
+ <div id="mvStg"><canvas id="mvCv"></canvas><button class="mvFs" id="mvFs" data-a="fs" aria-label="fullscreen">${ic("expand")}</button><button class="mvFp" id="mvFp" data-a="play">${ic("play")}</button><div id="mvPad"><div class="pdT">TOUCHPAD</div><div class="pdS" id="mvPdS"></div><div class="pdB"><button data-pd="-" aria-label="smaller">−</button><button data-pd="+" aria-label="bigger">+</button></div></div></div>
  <div class="mvBar"><button class="mvB sq sm" data-a="play" id="mvPlay" style="--c1:#38bdf8;--c2:#9b5cff">${ic("play")}</button><input class="mvr" id="mvSc" type="range" min="0" max="1000" value="0"><span id="mvTm">0:00.0</span></div>
  <div id="mvHd"><i></i></div><div id="mvTw"><div id="mvTl"></div><div id="mvPhc"></div></div><div id="mvCm"></div><div id="mvSh"><div id="mvShH"><i class="mvShG"></i><div class="mvShT"><b id="mvShB"></b><button class="mvShX" data-a="shx" aria-label="close">${ic("x")}</button></div></div><div id="mvPn"></div></div><div id="mvTabs"></div>`;
  d.style.setProperty("--sh",Math.round(innerHeight*.38)+"px");document.body.appendChild(d);tell(1);
  d.addEventListener("click",ev=>{if(E&&E.gt&&performance.now()-E.gt<550&&ev.target.closest&&!ev.target.closest(".tlCl")&&ev.target.closest("#mvCm,#mvSh,#mvTabs,#mvTi,#mvTH,#mvPn")){ev.stopPropagation();ev.preventDefault()}},true);d.addEventListener("click",onClick);d.addEventListener("pointerdown",moDrag);d.addEventListener("pointerdown",ovTlDrag);d.addEventListener("pointerdown",outTap);d.addEventListener("input",onInput);d.addEventListener("change",onChange);
  const sc=$("mvSc");sc.addEventListener("pointerdown",()=>E.drag=1);sc.addEventListener("pointerup",()=>E.drag=0);sc.addEventListener("input",()=>{seekT(sc.value/1000*totD())});
- initAudio();bindStage();tabs();panel();shDrag();
+ initAudio();bindStage();bindPad();tabs();panel();shDrag();udUp();
  bindTl();bindHd(d);try{E.ro=new ResizeObserver(()=>fitCanvas());E.ro.observe($("mvStg"))}catch(e){}
  requestAnimationFrame(()=>{fitCanvas();m.th=mkThumb(m);if(E.kind==="v")E.el.currentTime=0;setPlay(false);tl();if(more.length)addMedia(1,more)});
  addEventListener("resize",fitCanvas);cancelAnimationFrame(raf);loop()}
