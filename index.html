@@ -4009,7 +4009,7 @@ const TABS=[
 let E=null,raf=0,base=null,tmp=null,tmp2=null,noise=null,thumbs={};
 const OL=1080,PL=900;
 const isFx=k=>E.fx===k;
-function ratio(){const a=ASP.find(x=>x[0]===E.asp);let r=a&&a[1];if(!r)r=E.mw/E.mh;return clamp(r,.5,1.91)}
+function ratio(){const a=ASP.find(x=>x[0]===E.asp);let r=a&&a[1];if(!r)r=E.segs?E.segs[0].m.w/E.segs[0].m.h:E.mw/E.mh;return clamp(r,.5,1.91)}
 function dims(L){const r=ratio();let w,h;if(r<=1){h=L;w=Math.round(L*r)}else{w=L;h=Math.round(L/r)}return[w&~1,h&~1]}
 function mk(w,h){const c=document.createElement("canvas");c.width=w;c.height=h;return c}
 function sized(c,w,h){if(c.width!==w)c.width=w;if(c.height!==h)c.height=h;return c}
@@ -4039,8 +4039,12 @@ function render0(cv,te,pv){
  if(isFx("zoomout"))zoom*=1+.28*k*(1-(te%5)/5);
  if(isFx("sway")){sway=Math.sin(te*2)*.06*k;zoom*=1.1}
  const sw=E.rot%2?E.mh:E.mw,sh=E.rot%2?E.mw:E.mh,sc=Math.max(W/sw,H/sh)*zoom;
- bg.save();bg.translate(W/2+E.px*W+sx,H/2+E.py*H+sy);bg.rotate(E.rot*Math.PI/2+sway);bg.scale(E.flip?-sc:sc,sc);
- try{bg.filter=filterStr()}catch(e){}
+ const X=trAt(E.still?null:pv?curT():te);
+ bg.save();try{bg.filter=filterStr()}catch(e){}
+ if(X){if(X.prev){const m=X.prev.m,q=Math.max(W/m.w,H/m.h);try{bg.drawImage(m.el,(W-m.w*q)/2,(H-m.h*q)/2,m.w*q,m.h*q)}catch(e){}}
+  bg.globalAlpha=X.al;if(X.clip<1){bg.beginPath();bg.rect(0,0,W*X.clip,H);bg.clip()}bg.translate(X.dx*W,X.dy*H)}
+ const zz=sc*(X?X.zm:1);
+ bg.translate(W/2+E.px*W+sx,H/2+E.py*H+sy);bg.rotate(E.rot*Math.PI/2+sway);bg.scale(E.flip?-zz:zz,zz);
  try{bg.drawImage(E.el,-E.mw/2,-E.mh/2,E.mw,E.mh)}catch(e){}
  bg.restore();bg.filter="none";
  const f=(FILTERS.find(x=>x[0]===E.filt)||FILTERS[0])[3];
@@ -4048,6 +4052,7 @@ function render0(cv,te,pv){
  const wm=E.adj.wm/100;if(wm){bg.globalCompositeOperation="soft-light";bg.globalAlpha=Math.abs(wm)*.7;bg.fillStyle=wm>0?"#ff9a3c":"#3c8dff";bg.fillRect(0,0,W,H)}
  const fd=E.adj.fd/100;if(fd>0){bg.globalCompositeOperation="screen";bg.globalAlpha=fd*.35;bg.fillStyle="#fff";bg.fillRect(0,0,W,H)}
  bg.globalCompositeOperation="source-over";bg.globalAlpha=1;
+ if(X&&X.va>0){bg.globalAlpha=X.va;bg.fillStyle=X.vc;bg.fillRect(0,0,W,H);bg.globalAlpha=1}
  /* post effects */
  g.globalCompositeOperation="source-over";g.globalAlpha=1;g.filter="none";g.imageSmoothingEnabled=true;
  const fx=E.fx;
@@ -4338,6 +4343,12 @@ label.cc{position:relative;overflow:hidden;width:100%;height:46px;margin-top:8px
 #mvAll .bx{width:80%;max-width:320px;padding:14px;border-radius:22px;background:rgba(14,14,28,.94);border:1px solid #33335a;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.7)}
 #mvAll .mt{text-align:center;font-size:11.5px;font-weight:800;background:linear-gradient(90deg,#ff5fa2,#ffb347,#38f9d7);-webkit-background-clip:text;background-clip:text;color:transparent}
 #mvAll .mvHb{flex-direction:row;height:44px;width:100%;font-size:13px;gap:8px}#mvAll .mvHb svg{width:20px!important;height:20px!important}
+.tlRow.mr{height:60px}.tlRow.mr .tlCl{top:3px}.tlRow.mr .tlLb{z-index:4}
+.tlAd,.tlTr{position:absolute;z-index:3;display:flex;align-items:center;justify-content:center;font-weight:900;cursor:pointer;line-height:1}
+.tlAd{top:5px;width:28px;height:28px;border-radius:50%;font-size:20px;color:#04210f;background:linear-gradient(135deg,#00f5a0,#00d9f5);box-shadow:0 0 12px #00f5a0}
+.tlAd.md{top:37px;width:22px;height:22px;font-size:16px}
+.tlTr{top:9px;width:20px;height:20px;border-radius:6px;font-size:15px;color:#111;background:#fff;box-shadow:0 0 6px #000}
+.tlTr.on{color:#fff;background:linear-gradient(135deg,#ff5fa2,#9b5cff)}
 `;
 function css(){if($("mvEcss"))return;const s=document.createElement("style");s.id="mvEcss";s.textContent=CSS;document.head.appendChild(s)}
 const fmtT=s=>{s=Math.max(0,s);const m=Math.floor(s/60);return m+":"+String(Math.floor(s%60)).padStart(2,"0")+"."+Math.floor(s*10%10)};
@@ -4349,7 +4360,7 @@ const pal=i=>PAL[i%PAL.length];
 const lbl=a=>T(a[2],a[1]);
 
 /* ---------- pick boards: Filters / Effects / Overlays / Stickers (grid + tick) ---------- */
-Object.assign(P,{edit:"M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4",extF:"M4 12h12M12 7l5 5-5 5M20 5v14",extB:"M20 12H8M12 7l-5 5 5 5M4 5v14"});
+Object.assign(P,{minus:"M5 12h14",edit:"M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4",extF:"M4 12h12M12 7l5 5-5 5M20 5v14",extB:"M20 12H8M12 7l-5 5 5 5M4 5v14"});
 const PICK={filters:"f",effects:"x",overlays:"o",stickers:"s"};
 const LAY={f:[FILTERS,"filter",0,1],x:[EFFECTS,"fx",1,3],o:[OVERLAYS,"layers",1,5]};
 const usedN=(k,id)=>E.items.reduce((n,x)=>n+(x.k===k&&x.id===id?1:0),0);
@@ -4453,7 +4464,7 @@ function cmExt(r,g,v){const tot=totD();
  if(r.k==="i"){const it=r.it;if(v==="ef")it.en=tot;else it.st=0}
  else if(r.k!=="m"){const a=(rgOf(r)||[[0,tot]]).map(x=>x.slice()),c=a[g];if(!c)return;if(v==="ef")c[1]=a[g+1]?a[g+1][0]:tot;else c[0]=g>0?a[g-1][1]:0;rgSet(r,a);if(r.k==="a")musGate(clamp(curT(),0,tot),true)}
  tl();showCm()}
-function outTap(e){if(!E)return;const t=e.target;if(t&&t.closest&&$("mvTi")&&!t.closest("#mvTi"))tiClose();if(!t||!t.closest||t.closest(".tlCl,#mvCm,#mvSh,#mvTabs,#mvTi,#mvTH,.tlPl,.tlDt,#mvAll,.mvMd"))return;
+function outTap(e){if(!E)return;const t=e.target;if(t&&t.closest&&$("mvTi")&&!t.closest("#mvTi"))tiClose();if(!t||!t.closest||t.closest(".tlCl,#mvCm,#mvSh,#mvTabs,#mvTi,#mvTH,.tlPl,.tlDt,.tlAd,.tlTr,#mvAll,.mvMd"))return;
  const had=!!E.cs||!!E.tsl;E.cs=null;hideCm();
  if(!E.sh&&!t.closest("#mvStg")&&E.sel>=0){E.sel=-1;had||0;E.tsl=1}
  if(E.tsl){E.tsl=0;if(!E.sh){E.tab="";tabs()}tl()}else if(had)tl()}
@@ -4491,11 +4502,12 @@ function tabs(){const t=$("mvTabs");t.innerHTML=TABS.filter(x=>x[0]!=="trim"&&!(
 
 /* ---------- timeline (layers, thumbnails, drag/pinch) ---------- */
 const LW=46,KI={m:"img",f:"filter",x:"fx",o:"layers",i:"text",a:"music"};let TR=[];
-function segLen(s){return(s.b-s.a)/(E.kind==="v"?E.speed:1)}
+const isV=s=>s.m.kind==="v";
+function segLen(s){return(s.b-s.a)/(isV(s)?E.speed:1)}
 function offs(){let o=0;return E.segs.map(s=>{const r=o;o+=segLen(s);return r})}
 function totD(){return E.segs.reduce((a,s)=>a+segLen(s),0)}
-function sync(){const s=E.segs;E.ts=s[0].a;E.te=s[s.length-1].b;if(E.kind==="i")E.pdur=Math.round(totD()*10)/10}
-function t2s(t){const o=offs(),n=E.segs.length,k=E.kind==="v"?E.speed:1;let i=n-1;for(let j=0;j<n;j++){if(t<o[j]+segLen(E.segs[j])-1e-6){i=j;break}}const s=E.segs[i];return{i,src:s.a+clamp((t-o[i])*k,0,s.b-s.a)}}
+function sync(){const s=E.segs;E.kind=s.some(isV)?"v":"i";E.ts=s[0].a;E.te=s[s.length-1].b;if(E.kind==="i")E.pdur=Math.round(totD()*10)/10}
+function t2s(t){const o=offs(),n=E.segs.length;let i=n-1;for(let j=0;j<n;j++){if(t<o[j]+segLen(E.segs[j])-1e-6){i=j;break}}const s=E.segs[i];return{i,src:s.a+clamp((t-o[i])*(isV(s)?E.speed:1),0,s.b-s.a)}}
 function rgOf(r){const R=E.rg;return r.k==="f"?R.f:r.k==="x"?R.x:r.k==="a"?R.a:r.k==="o"?R.o[r.fx]:null}
 function rgSet(r,v){const R=E.rg;if(r.k==="f")R.f=v;else if(r.k==="x")R.x=v;else if(r.k==="a")R.a=v;else if(r.k==="o"){if(v)R.o[r.fx]=v;else delete R.o[r.fx]}}
 function inRg(a,t){return!a||!a.length||a.some(g=>t>=g[0]&&t<=g[1])}
@@ -4504,7 +4516,7 @@ function clipsOf(r,tot){if(r.k==="m"){const o=offs();return E.segs.map((s,i)=>[o
  if(r.k==="i"){const it=r.it;return[[it.st||0,it.en!=null?Math.min(it.en,tot):tot]]}
  const a=rgOf(r);return a&&a.length?a.map(g=>[g[0],Math.min(g[1],tot)]):[[0,tot]]}
 function setCl(r,g,s,e){if(r.k==="i"){r.it.st=s;r.it.en=e;return}const tot=totD(),a=(rgOf(r)||[[0,tot]]).map(x=>x.slice());a[g]=[s,e];rgSet(r,a)}
-function mkThumb(){try{const c=mk(96,96),g=c.getContext("2d"),k=Math.max(96/E.mw,96/E.mh);g.drawImage(E.el,(96-E.mw*k)/2,(96-E.mh*k)/2,E.mw*k,E.mh*k);return c.toDataURL("image/jpeg",.6)}catch(e){return""}}
+function mkThumb(m){try{const c=mk(96,96),g=c.getContext("2d"),k=Math.max(96/m.w,96/m.h);g.drawImage(m.el,(96-m.w*k)/2,(96-m.h*k)/2,m.w*k,m.h*k);return c.toDataURL("image/jpeg",.6)}catch(e){return""}}
 function tracks(){const r=[{k:"m",ic:E.kind==="v"?"vid":"img",lab:E.kind==="v"?T("ভিডিও","Video"):T("ছবি","Photo"),c:["#ff5f6d","#ffc371"],th:1,tab:"trim"}];
  if(E.filt!=="orig"){const f=FILTERS.find(x=>x[0]===E.filt);r.push({k:"f",ic:"filter",lab:lbl(f),c:pal(1),tab:"filters"})}
  if(E.fx!=="none"){const f=EFFECTS.find(x=>x[0]===E.fx);r.push({k:"x",fx:E.fx,lab:lbl(f),c:pal(3),tab:"effects"})}
@@ -4516,12 +4528,13 @@ function phUp(f){if(!E)return;E.curF=f;const el=$("mvTl");if(!el||!E.pps)return;
 function tl(){try{thDock()}catch(_){}const el=$("mvTl");if(!el||!E)return;const sT=el.scrollTop,tot=totD(),X0=Math.round(el.clientWidth/2);if(!E.pps)E.pps=Math.max(24,(el.clientWidth-LW-12)/tot);const pps=E.pps,W=tot*pps;TR=tracks();
  const step=[1,2,5,10,15,30,60].find(s=>s*pps>=44)||60;let tk="";for(let t=0;t<=tot+.001;t+=step)tk+=`<i style="left:${t*pps}px">${fmtT(t).slice(0,-2)}</i>`;
  el.innerHTML=`<div class="tlIn" style="--x0:${X0}px;width:${W+X0*2}px"><div class="tlRul"><b class="tlLb"></b><div class="tlLn" style="width:${W}px">${tk}</div></div>`+(()=>{const LN={},ends=[],first={};TR.forEach((r,n)=>{if(r.k==="i"&&r.it&&r.it.k==="t"&&!r.lk){const c=clipsOf(r,tot)[0],p=r.it.ln;let l=(p!=null&&ends[p]!=null&&c[0]>=ends[p]-.02)?p:ends.findIndex(e=>c[0]>=e-.02);if(l<0){l=ends.length;ends.push(c[1])}else ends[l]=Math.max(ends[l],c[1]);LN[n]=l;if(first[l]==null)first[l]=n}});
- const mk2=(r,n)=>{const isI=r.k==="i",on0=isI?(E.sel===r.i||(!!r.lk&&!!E.cs&&E.cs.k==="i"&&E.cs.i===r.i)):(E.sel<0&&r.tab===E.tab),cls=clipsOf(r,tot);return{cls,h:cls.map((c,g)=>{const on=on0&&(isI||g===(E.cg||0));return`<div class="tlCl ${on?"on":""} ${r.k==="m"?"mn":""}" data-t="${n}" data-g="${g}" style="left:${c[0]*pps}px;width:${Math.max(16,(c[1]-c[0])*pps)}px;--c1:${r.c[0]};--c2:${r.c[1]}${r.th&&E.th?`;background-image:linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,.22)),url(${E.th});background-size:auto 100%`:""}">${r.fx?fxi(r.fx):ic(r.ic)}<span>${esc(r.lab||"")}</span><u></u><u class=r></u></div>`}).join("")}};
+ const mk2=(r,n)=>{const isI=r.k==="i",on0=isI?(E.sel===r.i||(!!r.lk&&!!E.cs&&E.cs.k==="i"&&E.cs.i===r.i)):(E.sel<0&&r.tab===E.tab),cls=clipsOf(r,tot);return{cls,h:cls.map((c,g)=>{const on=on0&&(isI||g===(E.cg||0)),m=r.k==="m"?E.segs[g].m:null;return`<div class="tlCl ${on?"on":""} ${r.k==="m"?"mn":""}" data-t="${n}" data-g="${g}" style="left:${c[0]*pps}px;width:${Math.max(16,(c[1]-c[0])*pps)}px;--c1:${r.c[0]};--c2:${r.c[1]}${m&&m.th?`;background-image:linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,.22)),url(${m.th});background-size:auto 100%`:""}">${r.fx?fxi(r.fx):ic(m?(m.kind==="v"?"vid":"img"):r.ic)}<span>${esc(m?(m.kind==="v"?T("ভিডিও","Video"):T("ছবি","Photo")):r.lab||"")}</span><u></u><u class=r></u></div>`}).join("")}};
  return TR.map((r,n)=>{const T0=LN[n]!=null;if(T0&&first[LN[n]]!==n)return"";const mem=T0?TR.map((q,m)=>m).filter(m=>LN[m]===LN[n]):[n],ps=mem.map(m=>mk2(TR[m],m));let pl="",dt="";
   if(T0){let bm=mem[0],be=-1;mem.forEach((m,j)=>{const e=ps[j].cls[0][1];if(e>be){be=e;bm=m}});pl=`<div class="tlPl" data-a="tlplus" data-v="${TR[bm].i}" data-ln="${LN[n]}" style="left:${be*pps+8}px">+</div>`;dt=`<b class="tlDt" data-a="tlall" data-v="${n}" data-mem="${mem.map(m=>TR[m].i).join(",")}">✓✓</b>`}else if(r.k==="m")dt=`<b class="tlDt" data-a="tlall" data-v="${n}">✓✓</b>`;
-  return`<div class="tlRow"><div class="tlLb">${ic(r.lk||KI[r.k])}${dt}</div><div class="tlLn" style="width:${W}px">`+ps.map(p=>p.h).join("")+pl+`</div></div>`}).join("")})()+`</div>`;
+  if(r.k==="m")pl=addBtns(ps[0].cls,pps);
+   return`<div class="tlRow${r.k==="m"?" mr":""}"><div class="tlLb">${ic(r.lk||KI[r.k])}${dt}</div><div class="tlLn" style="width:${W}px">`+ps.map(p=>p.h).join("")+pl+`</div></div>`}).join("")})()+`</div>`;
  el.scrollTop=sT;const ph=$("mvPhc");if(ph)ph.style.left=X0+"px";phUp(E.curF||0)}
-function seekT(t){t=clamp(t,0,totD());if(E.kind==="v"){const m=t2s(t);E.si=m.i;E.el.currentTime=m.src}else{E.pt=t;E.t0=performance.now()-t*1000}phUp(t/(totD()||1))}
+function seekT(t){t=clamp(t,0,totD());{const m=t2s(t);use(m.i);if(isV(E.segs[m.i]))E.el.currentTime=m.src;E.pt=t;E.t0=performance.now()-t*1000}phUp(t/(totD()||1))}
 function selTrack(r,g){E.cg=g||0;E.cs={k:r.k,fx:r.fx,i:r.i,g:g||0};E.tsl=1;
  if(r.k==="i"){E.sel=r.lk?-1:r.i;E.tab=TABOF[r.it.k]||"text";E.tsub="edit";E.tbd=0}else{E.sel=-1;E.tab=r.tab}
  tabs();tl()}
@@ -4532,6 +4545,7 @@ function showCm(){const cm=$("mvCm"),w=$("mvTw");if(!cm||!w||!E||!E.cs)return;co
  const bt=x=>`<button data-a="cm" data-v="${x[0]}" class="${x[0]==="d"?"dl":""}">${ic(x[1])}<span>${x[2]}</span></button>`,rw=n>=0?TR[n]:null;
   cm.style.flexDirection="column";
   cm.innerHTML=`<div class="cmr">`+[["f","trimF",T("সামনে ট্রিম","Trim start")],["s","cut",T("মাঝে ভাগ","Split")],["b","trimB",T("পেছনে ট্রিম","Trim end")],["d","trash",T("ডিলিট","Delete")]].map(bt).join("")+`</div>`+(rw&&rw.k!=="m"?`<div class="cml"></div><div class="cmr">`+[["eb","extB",T("পেছনে বাড়ান","Extend back")],["ed","edit",T("এডিট","Edit")],["ef","extF",T("সামনে বাড়ান","Extend fwd")]].map(bt).join("")+`</div>`:"");
+  if(rw&&rw.k==="m"){const q=E.segs[E.cs.g],a=[];if(E.segs.length>1)a.push(["ml","extB",T("আগে নিন","Move left")],["mr","extF",T("পরে নিন","Move right")]);if(q&&!isV(q))a.push(["dm","minus",T("সময় −১সে","−1 sec")],["dp","plus",T("সময় +১সে","+1 sec")]);if(a.length)cm.innerHTML+=`<div class="cml"></div><div class="cmr">`+a.map(bt).join("")+`</div>`}
  cm.style.display="flex";const b=c.getBoundingClientRect(),wb=w.getBoundingClientRect(),pw=cm.offsetWidth,ph=cm.offsetHeight,l=Math.max(b.left,wb.left+LW),r=Math.min(b.right,wb.right),cx=((l+Math.max(l,r))/2)-wb.left;
  let x=clamp(cx-pw/2,4,Math.max(4,wb.width-pw-4)),y=b.top-wb.top-ph-6;if(y<0)y=b.bottom-wb.top+6;cm.style.left=x+"px";cm.style.top=y+"px"}
 function selectClip(r,g){if(E.playing)setPlay(false);selTrack(r,g);E.cs={k:r.k,fx:r.fx,i:r.i,g};showCm()}
@@ -4541,12 +4555,14 @@ function clampAll(){const tot=totD();E.items.forEach(it=>{if(it.en!=null&&it.en>
 function cutAct(v){const cs=E.cs;if(!cs)return;const n=rowIdx(cs);if(n<0){hideCm();return}const r=TR[n],g=cs.g,tot=totD(),pt=clamp(curT(),0,tot),M=.08;
  const bad=()=>toast_(T("লাইনটি এই ক্লিপের ভেতরে আনুন","Move the line inside this clip"));
  if(v==="ef"||v==="eb"||v==="ed"){cmExt(r,g,v);return}
-  if(r.k==="m"){const o=offs(),s=E.segs[g],len=segLen(s),k=E.kind==="v"?E.speed:1;if(!s)return;
-  if(v==="d"){if(E.segs.length<2){toast_(T("কমপক্ষে একটি অংশ থাকতে হবে","At least one part must stay"));return}E.segs.splice(g,1);sync();clampAll();E.cg=Math.min(g,E.segs.length-1);E.cs=null;hideCm();tl();seekT(Math.min(offs()[Math.min(g,E.segs.length-1)],totD()-.01));hdr();return}
+  if(r.k==="m"){const s=E.segs[g];if(!s)return;const o=offs(),len=segLen(s),k=isV(s)?E.speed:1;
+ if(v==="ml"||v==="mr"){const j=g+(v==="ml"?-1:1),q=E.segs[j];if(!q)return;const t1=s.tr,t2=q.tr;E.segs[g]=q;E.segs[j]=s;q.tr=t1;s.tr=t2;E.cg=j;E.cs={k:"m",g:j};sync();seekT(offs()[j]);tl();showCm();return}
+ if(v==="dm"||v==="dp"){s.b=s.a+clamp(s.b-s.a+(v==="dp"?1:-1),1,60);sync();clampAll();tl();seekT(offs()[g]);showCm();return}
+  if(v==="d"){if(E.segs.length<2){toast_(T("কমপক্ষে একটি অংশ থাকতে হবে","At least one part must stay"));return}E.segs.splice(g,1);sync();tabs();clampAll();E.cg=Math.min(g,E.segs.length-1);E.cs=null;hideCm();tl();seekT(Math.min(offs()[Math.min(g,E.segs.length-1)],totD()-.01));hdr();return}
   if(!(pt>o[g]+M&&pt<o[g]+len-M)){bad();return}const d=(pt-o[g])*k;
   if(v==="f"){s.a+=d;sync();clampAll();E.cs=null;hideCm();tl();seekT(o[g]);hdr()}
   else if(v==="b"){s.b=s.a+d;sync();clampAll();E.cs=null;hideCm();tl();seekT(Math.max(0,Math.min(pt,totD())-.01));hdr()}
-  else{const s2={a:s.a+d,b:s.b};s.b=s.a+d;E.segs.splice(g+1,0,s2);sync();E.cg=g+1;E.cs={k:"m",g:g+1};tl();showCm();if(E.kind==="v"){const m=t2s(pt+.001);E.si=m.i}hdr()}
+  else{const s2={a:s.a+d,b:s.b,m:s.m,tr:s.tr};delete s.tr;s.b=s.a+d;E.segs.splice(g+1,0,s2);sync();E.cg=g+1;E.cs={k:"m",g:g+1};tl();showCm();{const m=t2s(pt+.001);use(m.i)}hdr()}
   return}
  if(r.k==="i"){const it=r.it,s=it.st||0,e=it.en!=null?it.en:tot;
   if(v==="d"){E.items.splice(r.i,1);E.sel=-1;E.cs=null;hideCm();tabs();panel();return}
@@ -4560,7 +4576,7 @@ function cutAct(v){const cs=E.cs;if(!cs)return;const n=rowIdx(cs);if(n<0){hideCm
  rgSet(r,a);E.cs=null;hideCm();tl();if(r.k==="a"){musGate(pt,true)}}
 function bindTl(){const el=$("mvTl"),M=new Map();let D=null,pz=null,TP=null;
  el.addEventListener("scroll",()=>{if(!E||!E.pps)return;const sT=el.scrollTop;if(E.sT!==sT){E.sT=sT;hideCm()}if(Math.abs(el.scrollLeft-(E.sc||0))<1.5)return;E.ut=performance.now();hideCm();if(E.playing)setPlay(false);seekT(clamp(el.scrollLeft/E.pps,0,totD()))});
- el.addEventListener("pointerdown",e=>{if(!E)return;M.set(e.pointerId,[e.clientX,e.clientY]);try{el.setPointerCapture(e.pointerId)}catch(_){}
+ el.addEventListener("pointerdown",e=>{if(!E||e.target.closest(".tlAd,.tlTr"))return;M.set(e.pointerId,[e.clientX,e.clientY]);try{el.setPointerCapture(e.pointerId)}catch(_){}
   if(M.size===2){const v=[...M.values()];pz={d:Math.hypot(v[1][0]-v[0][0],v[1][1]-v[0][1])||1,p:E.pps};D=null;TP=null;return}
   const c=e.target.closest(".tlCl");if(!c){TP=null;if(!e.target.closest(".tlLb"))hideCm();return}
   const r=TR[+c.dataset.t];if(!r)return;const g=+c.dataset.g||0;TP={x:e.clientX,y:e.clientY,t:performance.now(),r,g};
@@ -4585,22 +4601,23 @@ function bindHd(d){const h=$("mvHd");let y0=null;h.addEventListener("pointerdown
  const u=()=>{y0=null};h.addEventListener("pointerup",u);h.addEventListener("pointercancel",u)}
 
 /* ---------- media timing / playback ---------- */
-function curT(){if(E.kind==="v"){const s=E.segs[E.si||0]||E.segs[0];return clamp(offs()[E.si||0]+(E.el.currentTime-s.a)/E.speed,0,totD())}return E.playing?(performance.now()-E.t0)/1000:E.pt}
+function curT(){const i=E.si||0,q=E.segs[i];if(isV(q))return clamp(offs()[i]+(q.m.el.currentTime-q.a)/E.speed,0,totD());return E.playing?clamp((performance.now()-E.t0)/1000,0,totD()):E.pt}
 function curTe(){const t=curT();return E.playing?t:Math.max(.5,t)}
 function musGate(t,force){if(!E.mus)return;const a=E.rg.a;if(!a||!a.length)return;const g=a.find(x=>t>=x[0]&&t<x[1]);
  if(g){if(E.mus.paused&&(E.playing||force)){try{const d=E.mus.duration,o=Math.max(0,t-g[0]);E.mus.currentTime=isFinite(d)&&d>0?o%d:o;E.mus.play().catch(()=>{})}catch(e){}}}
  else if(!E.mus.paused){try{E.mus.pause()}catch(e){}}}
 function loop(){raf=requestAnimationFrame(loop);if(!E||E.busy)return;const cv=$("mvCv");if(!cv)return;
- if(E.kind==="v"&&E.playing){const s=E.segs,i=E.si||0,cur=E.el.currentTime;if(cur>=s[i].b-.03||E.el.ended){if(i<s.length-1){E.si=i+1;if(Math.abs(s[i+1].a-s[i].b)>.06)E.el.currentTime=s[i+1].a}else{E.si=0;E.el.currentTime=s[0].a;try{E.el.play()}catch(e){}restartMusic()}}}
- if(E.kind==="i"){const d=totD();if(E.playing&&(performance.now()-E.t0)/1000>d){E.t0=performance.now();restartMusic()}}
+
+ if(E.playing&&step()){go(0);restartMusic()}
+
  let te=curTe();render(cv,te,true);if(E.playing)musGate(curT());
  const sc=$("mvSc");if(sc&&!E.drag){const tot=totD(),cur=clamp(curT(),0,tot);sc.value=cur/tot*1000;$("mvTm").textContent=fmtT(cur)+" / "+fmtT(tot);if(!(performance.now()-(E.ut||0)<250))phUp(cur/tot)}}
-function setPlay(p){E.playing=p;if(E.kind==="v"){try{p?E.el.play():E.el.pause()}catch(e){}}else{if(p)E.t0=performance.now()-(E.pt||0)*1000;else E.pt=((performance.now()-E.t0)/1000)%totD()}if(E.mus){try{p?E.mus.play():E.mus.pause()}catch(e){}if(p)musGate(curT())}
+function setPlay(p){if(!p&&E.playing)E.pt=curT();E.playing=p;if(isV(E.segs[E.si||0])){if(p)playV(E.el);else E.el.pause()}else if(p){if(E.pt>=totD()-.02){E.pt=0;go(0)}E.t0=performance.now()-E.pt*1000}if(E.mus){try{p?E.mus.play():E.mus.pause()}catch(e){}if(p)musGate(curT())}
  $("mvPlay").innerHTML=ic(p?"pause":"play");{const f=$("mvFp");if(f)f.innerHTML=ic(p?"pause":"play")}if(E.ac&&E.ac.state==="suspended")E.ac.resume()}
 function restartMusic(){if(E.mus&&E.playing){try{E.mus.currentTime=0;E.mus.play()}catch(e){}}}
 function applyAudio(){if(!E)return;try{if(E.vg)E.vg.gain.value=E.mute?0:E.vol;if(E.mg)E.mg.gain.value=E.mvol}catch(e){}}
 function initAudio(){try{const AC=window.AudioContext||window.webkitAudioContext;E.ac=new AC();E.msd=E.ac.createMediaStreamDestination();
- if(E.kind==="v"){E.vg=E.ac.createGain();E.ac.createMediaElementSource(E.el).connect(E.vg);E.vg.connect(E.ac.destination);E.vg.connect(E.msd)}}catch(e){E.ac=null}}
+ E.vg=E.ac.createGain();E.vg.connect(E.ac.destination);E.vg.connect(E.msd);E.segs.forEach(q=>wire(q.m))}catch(e){E.ac=null}}
 function loadMusic(f){try{if(E.mus){E.mus.pause();URL.revokeObjectURL(E.mus.src)}const a=new Audio();a.src=URL.createObjectURL(f);a.loop=true;E.mus=a;E.music=f;
  if(E.ac){if(!E.mg){E.mg=E.ac.createGain();E.mg.connect(E.ac.destination);E.mg.connect(E.msd)}if(E.msrc)try{E.msrc.disconnect()}catch(e){}E.msrc=E.ac.createMediaElementSource(a);E.msrc.connect(E.mg)}else a.volume=E.mvol;applyAudio();if(E.playing)a.play().catch(()=>{})}catch(e){toast_(T("গান লোড হয়নি","Could not load music"))}}
 
@@ -4622,7 +4639,10 @@ function bindStage(){const st=$("mvStg");
 function addItem(o){E.items.push(Object.assign({x:.5,y:.45,s:1,r:0,anim:"none"},o));E.sel=E.items.length-1}
 function onClick(e){const el=e.target.closest("[data-a]");if(!el||!E)return;const a=el.dataset.a,v=el.dataset.v,it=E.items[E.sel];if(a==="cm"){cutAct(v);return}if(a!=="play")hideCm();
  switch(a){
- case"tab":E.tbd=0;E.cg=0;E.tab=v;E.pk=null;E.pv=null;E.pe=null;E.cs=null;E.tsl=0;{const pn=$("mvPn");if(pn)pn.scrollTop=0}if(v==="text"&&it&&it.k!=="t")E.sel=-1;if(v==="stickers"&&it&&it.k!=="s")E.sel=-1;tabs();panel();if(v==="text"&&E.sel>=0&&E.items[E.sel]&&E.items[E.sel].k==="t")tiOpen(0);else shSet(1);break;case"shx":shSet(0);break;
+ case"tladd":{const at=+v;pickMany(f=>addMedia(at,f))}break;case"tltr":trMenu(+v);break;
+  case"trs":{const q=v.split(":"),sg=E.segs[+q[0]];if(sg){if(q[1]==="none")delete sg.tr;else sg.tr={t:q[1],d:sg.tr?sg.tr.d:.8};tl();trMenu(+q[0])}}break;
+  case"trok":{const m=$("mvTrM");m&&m.remove();const i=+v;if(E.segs[i]&&E.segs[i].tr){seekT(Math.max(0,offs()[i+1]-1.2));setPlay(true)}}break;
+  case"tab":E.tbd=0;E.cg=0;E.tab=v;E.pk=null;E.pv=null;E.pe=null;E.cs=null;E.tsl=0;{const pn=$("mvPn");if(pn)pn.scrollTop=0}if(v==="text"&&it&&it.k!=="t")E.sel=-1;if(v==="stickers"&&it&&it.k!=="s")E.sel=-1;tabs();panel();if(v==="text"&&E.sel>=0&&E.items[E.sel]&&E.items[E.sel].k==="t")tiOpen(0);else shSet(1);break;case"shx":shSet(0);break;
   case"pk":{const ix=v.indexOf(":"),pk=v.slice(0,ix),pid=v.slice(ix+1),same=!!(E.pk&&E.pk.k===pk&&E.pk.id===pid);E.pk=same?null:{k:pk,id:pid};E.pv=(!same&&pk!=="s")?{k:pk,id:pid}:null;document.querySelectorAll('#mvPn [data-a="pk"]').forEach(n=>n.classList.toggle("on",!same&&n.dataset.v===v));const okb=$("mvShOk");if(okb)okb.classList.toggle("rdy",!!E.pk);break}
   case"pkok":pkOk();break;
  case"filt":if(E.filt!==v)E.rg.f=null;E.filt=v;panel();break;case"fx":if(E.fx!==v)E.rg.x=null;E.fx=v;panel();break;case"ov":E.ovs[v]=!E.ovs[v];delete E.rg.o[v];panel();break;case"ak":E.ak=v;panel();break;
@@ -4653,6 +4673,7 @@ function onClick(e){const el=e.target.closest("[data-a]");if(!el||!E)return;cons
  case"music":pickFile("audio/*",f=>{loadMusic(f);E.rg.a=null;panel()});break;case"rmmusic":try{E.mus.pause()}catch(_){}E.mus=null;E.music=null;E.rg.a=null;panel();break;
  case"play":setPlay(!E.playing);break;case"fs":E.fs=!E.fs;$("mvStg").classList.toggle("fs",!!E.fs);$("mvFs").innerHTML=ic(E.fs?"x":"expand");break;case"close":closeEd(true);break;case"save":doExport("save");break;case"post":doExport("post");break}}
 function onInput(e){const k=e.target.dataset.k;if(!k||!E)return;const v=+e.target.value,it=E.items[E.sel];
+ if(k==="trd"){const q=E.segs[+e.target.dataset.i];if(q&&q.tr){q.tr.d=v/10;$("mvTrD").textContent=(v/10).toFixed(1)+"s"}return}
  {let m=/^hsl:(.+):([hsl])$/.exec(k);if(m&&it&&it.k==="t"){const w=e.target.closest(".mvHsl"),r=w.querySelectorAll("input"),hx=h2x(+r[0].value,+r[1].value,+r[2].value);w.style.setProperty("--hc","hsl("+r[0].value+",100%,50%)");if(m[1]==="tcc")it.col=hx;else{const q=m[1].slice(4).split("."),sp=spOf(it);sp[q[0]][q[1]]=hx;sp[q[0]].on=1}const pv=w.previousElementSibling&&w.previousElementSibling.querySelector(".cpv");if(pv)pv.style.background=hx;tl();return}
  m=/^tx:([srxy])$/.exec(k);if(m&&it&&it.k==="t"){const c=m[1];if(c==="s")it.s=v/100;else if(c==="r")it.r=v*Math.PI/180;else if(c==="x")it.x=v/100;else it.y=v/100;const lb=e.target.previousElementSibling;if(lb&&lb.lastElementChild)lb.lastElementChild.textContent=c==="r"?v+"°":v;return}}
  if(it&&it.k==="t"){const m=/^(sp|spc|dur):(.+)$/.exec(k);if(m){const pr=m[1],pa=m[2],lb=e.target.previousElementSibling;let sh=null;
@@ -4671,20 +4692,50 @@ function pickFile(acc,cb){const i=document.createElement("input");i.type="file";
 /* ---------- layout ---------- */
 function fitCanvas(){const cv=$("mvCv"),st=$("mvStg");if(!cv||!E)return;const[w,h]=dims(PL);cv.width=w;cv.height=h;const sw=st.clientWidth-16,sh=st.clientHeight-16,r=w/h;let cw=sw,ch=sw/r;if(ch>sh){ch=sh;cw=sh*r}cv.style.width=Math.max(60,cw)+"px";cv.style.height=Math.max(60,ch)+"px"}
 
+/* ---------- multiple clips + transitions ---------- */
+const TRS=[["none","None","নেই"],["fadein","Fade In","ফেড ইন"],["fadeout","Fade Out","ফেড আউট"],["fade","Fade","ফেড"],["white","Fade White","সাদা ফেড"],["dissolve","Dissolve","ডিজলভ"],["left","Slide Left","বামে স্লাইড"],["right","Slide Right","ডানে স্লাইড"],["up","Slide Up","উপরে স্লাইড"],["down","Slide Down","নিচে স্লাইড"],["wipe","Wipe","ওয়াইপ"],["zoom","Zoom","জুম"]];
+const playV=v=>{const q=v.play();q&&q.catch(()=>{})};
+function wire(m){if(E.ac&&E.vg&&m.kind==="v"&&!m.node)try{m.node=E.ac.createMediaElementSource(m.el);m.node.connect(E.vg)}catch(e){}}
+function use(i){const m=E.segs[i].m;E.si=i;if(E.el===m.el)return;if(E.el&&E.el.pause)E.el.pause();E.el=m.el;E.mw=m.w;E.mh=m.h;if(m.kind==="v"){m.el.playbackRate=E.speed;if(E.playing)playV(m.el)}}
+function go(j){const p=E.segs[j-1],n=E.segs[j];use(j);if(isV(n)){if(!(p&&p.m===n.m&&Math.abs(n.a-p.b)<=.06))E.el.currentTime=n.a;if(E.playing&&E.el.paused)playV(E.el)}else E.t0=performance.now()-offs()[j]*1000}
+/* moves to the next clip when the current one ends; true = end of timeline */
+function step(){const i=E.si||0,q=E.segs[i],end=isV(q)?(q.m.el.currentTime>=q.b-.03||q.m.el.ended):curT()>=offs()[i]+segLen(q)-.001;if(!end)return false;if(i>=E.segs.length-1)return true;go(i+1);return false}
+function trAt(t){if(t==null||E.segs.length<2)return null;const i=E.si||0,q=E.segs[i],o=offs()[i],len=segLen(q),X={al:1,dx:0,dy:0,zm:1,va:0,vc:"#000",clip:1,prev:null};
+ const nx=i<E.segs.length-1&&q.tr;if(nx&&["fade","fadeout","white"].includes(nx.t)){const d=Math.min(len,nx.t==="fadeout"?nx.d:nx.d/2),a=1-(o+len-t)/d;if(a>0){X.va=Math.min(1,a);X.vc=nx.t==="white"?"#fff":"#000"}}
+ const pv=i>0&&E.segs[i-1],r=pv&&pv.tr;if(r&&r.t!=="fadeout"){const half=r.t==="fade"||r.t==="white",u=clamp((t-o)/Math.min(len,half?r.d/2:r.d),0,1);if(u<1){
+  if(half||r.t==="fadein"){X.va=Math.max(X.va,1-u);X.vc=r.t==="white"?"#fff":"#000"}
+  else{X.prev=pv;if(r.t==="dissolve")X.al=u;else if(r.t==="left")X.dx=1-u;else if(r.t==="right")X.dx=u-1;else if(r.t==="up")X.dy=1-u;else if(r.t==="down")X.dy=u-1;else if(r.t==="wipe")X.clip=u;else{X.al=u;X.zm=1+.5*(1-u)}}}}
+ return X}
+function addBtns(cls,pps){const b=(i,x,c)=>`<div class="tlAd ${c}" data-a="tladd" data-v="${i}" style="left:${x}px" aria-label="add">+</div>`;let h=b(0,-34,"");
+ cls.forEach((c,i)=>{const x=c[1]*pps;if(i===cls.length-1)h+=b(i+1,x+8,"");else h+=b(i+1,x-11,"md")+`<div class="tlTr ${E.segs[i].tr?"on":""}" data-a="tltr" data-v="${i}" style="left:${x-10}px" aria-label="transition">+</div>`});return h}
+function trMenu(i){let m=$("mvTrM");m&&m.remove();const q=E.segs[i];if(!q)return;if(E.playing)setPlay(false);const cur=q.tr?q.tr.t:"none";m=document.createElement("div");m.id="mvTrM";m.className="mvMd";
+ m.innerHTML=`<div><b style="font-size:15px">${T("ট্রানজিশন","Transition")}</b><div class="mvRow" style="flex-wrap:wrap;justify-content:center">${TRS.map(x=>chip("trs",i+":"+x[0],lbl(x),cur===x[0])).join("")}</div>`+(q.tr?`<div class="mvH"><span>${T("সময়","Duration")}</span><span id="mvTrD">${q.tr.d.toFixed(1)}s</span></div><input class="mvr" type="range" data-k="trd" data-i="${i}" min="2" max="20" value="${Math.round(q.tr.d*10)}">`:"")+`<button class="mvB save" data-a="trok" data-v="${i}">${ic("check")}${T("ঠিক আছে","Done")}</button></div>`;
+ $("mvE").appendChild(m)}
+function pickMany(cb){const i=document.createElement("input");i.type="file";i.accept="image/*,video/*";i.multiple=true;i.style.cssText="position:fixed;left:-9999px";document.body.appendChild(i);i.onchange=()=>{if(i.files.length)cb(Array.from(i.files));setTimeout(()=>i.remove(),500)};i.click()}
+async function addMedia(at,files){const s0=E;if(!s0||s0.adding||!files.length)return;s0.adding=1;if(s0.playing)setPlay(false);toast_(T("লোড হচ্ছে…","Loading…"));const list=[];let bad=0;
+ for(const f of files){try{const m=await loadMedia(f);if(E!==s0){URL.revokeObjectURL(m.url);return}if(m.kind==="v"&&(!isFinite(m.dur)||m.dur<.1))throw 0;m.th=mkThumb(m);wire(m);list.push({a:0,b:m.kind==="v"?Math.min(m.dur,120):3,m})}catch(e){bad++}}
+ if(E!==s0)return;E.adding=0;if(bad)toast_(T("কিছু ফাইল খোলা যায়নি","Some files could not be opened"));if(!list.length)return;
+ E.segs.splice(at,0,...list);sync();E.pps=0;E.cs=null;hideCm();tabs();tl();seekT(offs()[at]+.001)}
+/* editor with an empty timeline (no file chosen yet) */
+function openEmpty(ctx){if($("mvE"))return;const d=document.createElement("div");d.id="mvE";d.setAttribute("data-keep","1");
+ d.innerHTML=`<div class="mvTop"><button class="mvB sq cls" data-x="close" aria-label="close">${ic("x")}</button><span class="mvTtl">MIRVO EDIT</span></div><div id="mvStg"><span style="opacity:.6;font-size:13px">${T("+ চেপে ছবি / ভিডিও যোগ করুন","Tap + to add photos / videos")}</span></div><div id="mvTw"><div id="mvTl"><div class="tlRow mr" style="justify-content:center"><div class="tlAd" data-x="add" style="position:static" aria-label="add">+</div></div></div></div>`;
+ d.style.setProperty("--sh",Math.round(innerHeight*.38)+"px");document.body.appendChild(d);tell(1);
+ d.onclick=e=>{const b=e.target.closest("[data-x]");if(!b)return;if(b.dataset.x==="close"){d.remove();tell(0)}else pickMany(f=>{d.remove();tell(0);open(f,ctx)})}}
+
 /* ---------- open / close ---------- */
 function loadMedia(f){return new Promise((res,rej)=>{const url=URL.createObjectURL(f);if(f.type.startsWith("video")){const v=document.createElement("video");v.playsInline=true;v.preload="auto";v.loop=false;v.crossOrigin="anonymous";v.onloadeddata=()=>res({kind:"v",el:v,url,w:v.videoWidth,h:v.videoHeight,dur:v.duration});v.onerror=()=>rej(new Error("video"));v.src=url}
  else{const im=new Image();im.onload=()=>res({kind:"i",el:im,url,w:im.naturalWidth,h:im.naturalHeight});im.onerror=()=>rej(new Error("image"));im.src=url}})}
 async function open(file,ctx){
- css();if(!file){return pickFile("image/*,video/*",f=>open(f,ctx))}
+ css();if(!file)return openEmpty(ctx);const more=Array.isArray(file)?file.slice(1):[];if(Array.isArray(file))file=file[0];
  if($("mvE"))return;toast_(T("লোড হচ্ছে…","Loading…"));let m;
- try{m=await loadMedia(file)}catch(e){return toast_(T("এই ফাইল খোলা যায়নি (ফরম্যাট সাপোর্ট করে না)","Could not open this file (unsupported format)"))}
- if(m.kind==="v"&&(!isFinite(m.dur)||m.dur<.1)){return toast_(T("ভিডিও পড়া যায়নি","Could not read the video"))}
- E={ctx:ctx||"post",kind:m.kind,file,el:m.el,url:m.url,mw:m.w,mh:m.h,dur:m.dur||0,ts:0,te:m.dur||0,pdur:6,speed:1,asp:"9:16",rot:0,flip:false,zoom:1,px:0,py:0,
+ try{m=await loadMedia(file)}catch(e){if(more.length)return open(more,ctx);return toast_(T("এই ফাইল খোলা যায়নি (ফরম্যাট সাপোর্ট করে না)","Could not open this file (unsupported format)"))}
+ if(m.kind==="v"&&(!isFinite(m.dur)||m.dur<.1)){if(more.length)return open(more,ctx);return toast_(T("ভিডিও পড়া যায়নি","Could not read the video"))}
+ E={ctx:ctx||"post",kind:m.kind,file,el:m.el,url:m.url,mw:m.w,mh:m.h,dur:m.dur||0,ts:0,te:m.dur||0,pdur:more.length?3:6,speed:1,asp:"9:16",rot:0,flip:false,zoom:1,px:0,py:0,
   filt:"orig",fInt:1,adj:{br:0,ct:0,sa:0,wm:0,fd:0,vg:0,bl:0,gr:0},ak:"br",fx:"none",fxInt:.7,ovs:{},ovInt:.8,items:[],sel:-1,tab:"filters",tsub:"edit",playing:false,t0:performance.now(),
   vol:1,mvol:.7,mute:false,mus:null,music:null,busy:false,pt:0,pps:0,fs:0,th:"",curF:0};
  if(m.kind==="v"&&E.te>120){E.te=120}
  if(m.kind==="i"&&m.w/m.h>1.2)E.asp="orig";
- E.segs=[{a:0,b:m.kind==="v"?E.te:E.pdur}];E.si=0;E.cg=0;E.cs=null;E.rg={f:null,x:null,a:null,o:{}};E.sc=0;
+ E.segs=[{a:0,b:m.kind==="v"?E.te:E.pdur,m}];E.si=0;E.cg=0;E.cs=null;E.rg={f:null,x:null,a:null,o:{}};E.sc=0;
  const d=document.createElement("div");d.id="mvE";d.setAttribute("data-keep","1");
  d.innerHTML=`<div class="mvTop"><button class="mvB sq cls" data-a="close" aria-label="close">${ic("x")}</button><span class="mvTtl">MIRVO EDIT</span><button class="mvB save" data-a="save">${ic("save")}${T("সেভ","Save")}</button><button class="mvB mvpost" data-a="post">${ic("check")}${E.ctx==="story"?T("স্ট্যাটাস পোস্ট","Post Status"):T("পোস্ট","Post")}</button></div>
  <div id="mvStg"><canvas id="mvCv"></canvas><button class="mvFs" id="mvFs" data-a="fs" aria-label="fullscreen">${ic("expand")}</button><button class="mvFp" id="mvFp" data-a="play">${ic("play")}</button></div>
@@ -4695,10 +4746,10 @@ async function open(file,ctx){
  const sc=$("mvSc");sc.addEventListener("pointerdown",()=>E.drag=1);sc.addEventListener("pointerup",()=>E.drag=0);sc.addEventListener("input",()=>{hideCm();seekT(sc.value/1000*totD())});
  initAudio();bindStage();tabs();panel();shDrag();
  bindTl();bindHd(d);try{E.ro=new ResizeObserver(()=>fitCanvas());E.ro.observe($("mvStg"))}catch(e){}
- requestAnimationFrame(()=>{fitCanvas();E.th=mkThumb();if(E.kind==="v")E.el.currentTime=0;setPlay(false);tl()});
+ requestAnimationFrame(()=>{fitCanvas();m.th=mkThumb(m);if(E.kind==="v")E.el.currentTime=0;setPlay(false);tl();if(more.length)addMedia(1,more)});
  addEventListener("resize",fitCanvas);cancelAnimationFrame(raf);loop()}
-function closeEd(ask){if(!E)return;const go=()=>{tiOff();cancelAnimationFrame(raf);try{E.ro&&E.ro.disconnect()}catch(e){}try{E.el.pause&&E.el.pause();E.mus&&E.mus.pause();E.ac&&E.ac.close()}catch(e){}try{URL.revokeObjectURL(E.url)}catch(e){}removeEventListener("resize",fitCanvas);const d=$("mvE");d&&d.remove();E=null;ptr.clear();tell(0)};
- if(ask&&(E.items.length||E.filt!=="orig"||E.fx!=="none"||Object.values(E.ovs).some(Boolean))){modal(T("এডিট বাতিল করবেন?","Discard your edits?"),[[T("বাতিল করুন","Discard"),"cls",go],[T("এডিট চালিয়ে যান","Keep editing"),"save",()=>{}]])}else go()}
+function closeEd(ask){if(!E)return;const go=()=>{tiOff();cancelAnimationFrame(raf);try{E.ro&&E.ro.disconnect()}catch(e){}try{E.segs.forEach(q=>q.m.el.pause&&q.m.el.pause());E.mus&&E.mus.pause();E.ac&&E.ac.close()}catch(e){}try{E.segs.forEach(q=>URL.revokeObjectURL(q.m.url))}catch(e){}removeEventListener("resize",fitCanvas);const d=$("mvE");d&&d.remove();E=null;ptr.clear();tell(0)};
+ if(ask&&(E.segs.length>1||E.items.length||E.filt!=="orig"||E.fx!=="none"||Object.values(E.ovs).some(Boolean))){modal(T("এডিট বাতিল করবেন?","Discard your edits?"),[[T("বাতিল করুন","Discard"),"cls",go],[T("এডিট চালিয়ে যান","Keep editing"),"save",()=>{}]])}else go()}
 function modal(msg,btns){const m=document.createElement("div");m.className="mvMd";m.innerHTML=`<div><b style="font-size:15px">${msg}</b>${btns.map((b,i)=>`<button class="mvB ${b[1]}" data-i="${i}">${b[0]}</button>`).join("")}</div>`;m.onclick=e=>{const b=e.target.closest("[data-i]");if(b){m.remove();btns[+b.dataset.i][2]()}else if(e.target===m)m.remove()};$("mvE").appendChild(m)}
 
 /* ---------- export ---------- */
@@ -4706,9 +4757,9 @@ function animated(){return E.fx!=="none"&&E.fx!=="mirror"&&true||Object.keys(E.o
 function busy(on,txt){let b=$("mvBusy");if(!on){b&&b.remove();return}if(!b){b=document.createElement("div");b.id="mvBusy";b.className="mvBusy";b.innerHTML=`<div id="mvBt" style="font-weight:700"></div><div class="bar"><i id="mvBi"></i></div><button class="mvB cls sm" id="mvBc">${T("বাতিল","Cancel")}</button>`;$("mvE").appendChild(b);$("mvBc").onclick=()=>{E.cancel=1}}$("mvBt").textContent=txt}
 async function doExport(mode){
  if(E.busy)return;if(E.kind==="i"&&!E.items.length&&E.filt==="orig"&&E.fx==="none"&&!Object.values(E.ovs).some(Boolean)&&!E.music&&E.asp==="orig"&&E.rot===0&&!E.flip&&E.zoom===1&&!E.adj.br&&!E.adj.ct&&!E.adj.sa&&!E.adj.wm&&!E.adj.fd&&!E.adj.vg&&!E.adj.bl&&!E.adj.gr&&false){}
- let asVideo=E.kind==="v";
+ let asVideo=E.kind==="v"||E.segs.length>1;
  const go=async v=>{asVideo=v;E.busy=true;try{setPlay(false);let r=asVideo?await exportVideo():await exportPhoto();if(!r){E.busy=false;busy(false);return}await deliver(r,mode)}catch(err){console.error(err);toast_(T("এক্সপোর্ট হয়নি: ","Export failed: ")+(err&&err.message||""))}if(E){E.busy=false;busy(false)}};
- if(E.kind==="i"&&(animated())){modal(T("কীভাবে সেভ করবেন?","Export as"),[[T("অ্যানিমেটেড ভিডিও","Animated video"),"mvpost",()=>go(true)],[T("স্থির ছবি","Still photo"),"save",()=>go(false)]])}else go(asVideo)}
+ if(!asVideo&&animated()){modal(T("কীভাবে সেভ করবেন?","Export as"),[[T("অ্যানিমেটেড ভিডিও","Animated video"),"mvpost",()=>go(true)],[T("স্থির ছবি","Still photo"),"save",()=>go(false)]])}else go(asVideo)}
 async function exportPhoto(){const[w,h]=dims(1920),cv=mk(w,h);E.still=1;render(cv,1.5,false);E.still=0;return await new Promise(r=>cv.toBlob(b=>r({blob:b,kind:"i",cv}),"image/jpeg",.92))}
 async function exportVideo(){
  if(!window.MediaRecorder)throw new Error("MediaRecorder");const[w,h]=dims(E.kind==="v"&&E.mw*E.mh>1920*1080?1080:1080),cv=mk(w,h);
@@ -4716,12 +4767,13 @@ async function exportVideo(){
  const cs=cv.captureStream(30);if(E.msd){try{E.ac.resume()}catch(e){}E.msd.stream.getAudioTracks().forEach(t=>cs.addTrack(t));
   if(E.vg){try{E.vg.disconnect(E.ac.destination)}catch(e){}}if(E.mg){try{E.mg.disconnect(E.ac.destination)}catch(e){}}}
  const rec=new MediaRecorder(cs,Object.assign(mt?{mimeType:mt}:{},{videoBitsPerSecond:5e6,audioBitsPerSecond:128e3})),ch=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
- const v=E.el,vid=E.kind==="v",tot=totD();E.cancel=0;busy(true,T("এক্সপোর্ট হচ্ছে… স্ক্রিন খোলা রাখুন","Exporting… keep this screen open"));
- if(vid){v.pause();E.si=0;await new Promise(r=>{const f=()=>{v.removeEventListener("seeked",f);r()};v.addEventListener("seeked",f);setTimeout(r,1500);v.currentTime=E.segs[0].a});v.playbackRate=E.speed}
- const done=new Promise(r=>rec.onstop=r);rec.start(500);const t0=performance.now();if(vid)await v.play().catch(()=>{});if(E.mus&&!(E.rg.a&&E.rg.a.length)){try{E.mus.currentTime=0;await E.mus.play()}catch(e){}}
- await new Promise(res=>{const tick=()=>{if(E.cancel)return res();if(vid){const s=E.segs,i=E.si||0;if(v.currentTime>=s[i].b-.03||v.ended){if(i<s.length-1){E.si=i+1;if(Math.abs(s[i+1].a-s[i].b)>.06)v.currentTime=s[i+1].a}else return res()}}const el=vid?curT():(performance.now()-t0)/1000;render(cv,Math.max(0,el),false);if(E.rg.a)musGate(el,true);$("mvBi")&&($("mvBi").style.width=Math.min(100,el/tot*100)+"%");
+ const tot=totD();E.cancel=0;busy(true,T("এক্সপোর্ট হচ্ছে… স্ক্রিন খোলা রাখুন","Exporting… keep this screen open"));
+ E.segs.forEach(q=>{if(isV(q)){q.m.el.pause();if(q!==E.segs[0]&&q.m!==E.segs[0].m)q.m.el.currentTime=q.a}});
+ use(0);if(isV(E.segs[0])){const v=E.el;await new Promise(r=>{const f=()=>{v.removeEventListener("seeked",f);r()};v.addEventListener("seeked",f);setTimeout(r,1500);v.currentTime=E.segs[0].a});v.playbackRate=E.speed}
+ const done=new Promise(r=>rec.onstop=r);rec.start(500);if(isV(E.segs[0]))await E.el.play().catch(()=>{});const t0=performance.now();E.playing=true;E.t0=t0;if(E.mus&&!(E.rg.a&&E.rg.a.length)){try{E.mus.currentTime=0;await E.mus.play()}catch(e){}}
+ await new Promise(res=>{const tick=()=>{if(E.cancel)return res();if(step())return res();const el=curT();render(cv,Math.max(0,el),false);if(E.rg.a)musGate(el,true);$("mvBi")&&($("mvBi").style.width=Math.min(100,el/tot*100)+"%");
   if(el>=tot-.03||performance.now()-t0>(tot+8+E.segs.length*2)*1000)return res();requestAnimationFrame(tick)};tick()});
- rec.state!=="inactive"&&rec.stop();await done;try{v.pause();E.mus&&E.mus.pause()}catch(e){}
+ E.playing=false;E.pt=0;rec.state!=="inactive"&&rec.stop();await done;try{E.segs.forEach(q=>isV(q)&&q.m.el.pause());E.mus&&E.mus.pause()}catch(e){}
  if(E.vg)try{E.vg.connect(E.ac.destination)}catch(e){}if(E.mg)try{E.mg.connect(E.ac.destination)}catch(e){}
  cs.getTracks().forEach(t=>t.stop());if(E.cancel)return null;
  const blob=new Blob(ch,{type:(rec.mimeType||mt||"video/webm").split(";")[0]});if(!blob.size)throw new Error("empty");return{blob,kind:"v",cv}}
