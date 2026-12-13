@@ -4573,24 +4573,8 @@ label.cc{position:relative;overflow:hidden;width:100%;height:46px;margin-top:8px
 #mvPad .pdB button{background:transparent!important;border:1.5px solid rgba(255,255,255,.6);box-shadow:none;text-shadow:0 1px 3px #000}
 #mvE .mvShOk{opacity:1}
 #mvE .mvShOk:not(.rdy){opacity:.75}
-#mvE .ovHs .ovHd{border:1.5px solid rgba(255,255,255,.55)!important;color:#fff!important;box-shadow:0 3px 10px rgba(0,0,0,.45)}
-#mvE .ovHd:nth-child(6n+1){background:linear-gradient(135deg,#ec4899,#f97316)!important}
-#mvE .ovHd:nth-child(6n+2){background:linear-gradient(135deg,#0ea5e9,#6366f1)!important}
-#mvE .ovHd:nth-child(6n+3){background:linear-gradient(135deg,#10b981,#0d9488)!important}
-#mvE .ovHd:nth-child(6n+4){background:linear-gradient(135deg,#a855f7,#ec4899)!important}
-#mvE .ovHd:nth-child(6n+5){background:linear-gradient(135deg,#f59e0b,#ef4444)!important}
-#mvE .ovHd:nth-child(6n+6){background:linear-gradient(135deg,#14b8a6,#3b82f6)!important}
-#mvE .ovHd b,#mvE .ovHd svg,#mvE .ovHd svg *{color:#fff!important;stroke:#fff!important}
-#mvE .ovHd span{color:#fff!important;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.55)}
-#mvE .ovPlus{width:44px;height:44px;border-radius:15px 15px 15px 5px;background:linear-gradient(135deg,#7c6cff,#ec4899)!important;color:#fff}
+#mvE .ovPlus{width:44px;height:44px;border-radius:15px 15px 15px 5px;background:var(--mvA)!important;color:#fff}
 #mvE .ovPlus svg,#mvE .ovPlus svg *{stroke:#fff!important;color:#fff!important}
-#mvE .mvK{border:1.5px solid rgba(255,255,255,.55);box-shadow:0 3px 10px rgba(0,0,0,.4);transform:none}
-#mvE .mvK:nth-child(1){background:linear-gradient(135deg,#ff5fa2,#ffb347)}
-#mvE .mvK:nth-child(2){background:linear-gradient(135deg,#38bdf8,#a78bfa)}
-#mvE .mvK:nth-child(3){background:linear-gradient(135deg,#43e97b,#38f9d7)}
-#mvE .mvK b{color:#0b0b18;font-size:14px;font-weight:900;text-shadow:none}
-#mvE .mvK.on{outline:2.5px solid #fff;outline-offset:1px;box-shadow:0 0 16px rgba(255,255,255,.55)}
-#mvE .mvK i{background:#0b0b18}
 
 /* ===== v86 ===== */
 #mvE.mvPeek #mvSh{opacity:0!important;transition:opacity .08s!important}
@@ -4621,6 +4605,58 @@ label.cc{position:relative;overflow:hidden;width:100%;height:46px;margin-top:8px
 #mvSetP .spC.on{background:var(--mvA);border-color:#fff}
 #mvE .adjG{grid-template-columns:repeat(4,minmax(0,1fr))}
 
+/* ===== v87: Mirvo Edit = black / white + one purple accent ===== */
+#mvE .ovHd,#mvE .ovHs .ovHd{background:rgba(255,255,255,.12)!important;border:1.5px solid rgba(255,255,255,.55)!important;color:#fff!important;box-shadow:none!important}
+#mvE .ovHd b,#mvE .ovHd svg,#mvE .ovHd svg *{color:#fff!important;stroke:#fff!important}
+#mvE .ovHd span{color:#fff!important;font-weight:800;text-shadow:none}
+#mvE .mvK{background:rgba(255,255,255,.12)!important;border:1.5px solid rgba(255,255,255,.55)!important;box-shadow:none!important;color:#fff;transform:none}
+#mvE .mvK b{color:#fff!important;font-size:14px;font-weight:800;text-shadow:none}
+#mvE .mvK.on{background:var(--mvA)!important;border-color:#fff!important;outline:none}
+#mvE .mvK i{background:#fff}
+#mvE .mvHb{background:rgba(255,255,255,.12)!important;border:1.5px solid rgba(255,255,255,.5);color:#fff!important;box-shadow:none!important;text-shadow:none}
+#mvE .mvHb:before{display:none!important}
+#mvE .mvHb svg,#mvE .mvHb svg *{animation:none!important;color:#fff;stroke:#fff!important}
+#mvE .mvHb.on{background:var(--mvA)!important;border-color:#fff;box-shadow:0 0 0 1.5px #fff!important;transform:none}
+#mvE #mvTabs{background:#090916!important;border:1.5px solid rgba(255,255,255,.3)!important;box-shadow:0 -4px 16px rgba(0,0,0,.7)}
+#mvE #mvTabs .mvT .g{background:rgba(255,255,255,.17)!important;border:1.5px solid rgba(255,255,255,.55);box-shadow:none}
+#mvE #mvTabs .mvT .g svg,#mvE #mvTabs .mvT .g svg *{stroke:#fff!important;stroke-width:2!important;color:#fff!important}
+#mvE #mvTabs .mvT span{color:#fff!important;opacity:1!important;font-weight:800;font-size:10.5px;text-shadow:none}
+#mvE #mvTabs .mvT.on .g{background:var(--mvA)!important;border-color:#fff}
+#mvE .mvShOk,#mvE .mvShOk.rdy{background:#fff!important;color:#090916!important;box-shadow:none!important;border:0!important}
+#mvE .mvShOk svg,#mvE .mvShOk svg *{stroke:#090916!important}
+#mvE #mvShT2,#mvE #mvShT2.rdy{background:transparent!important;border:2px solid #fff!important;color:#fff!important}
+#mvE #mvShT2 svg,#mvE #mvShT2 svg *{stroke:#fff!important}
+#mvE .tlCl:not(.mn){background:#4a4a82!important}
+#mvE .tlCl.on{outline:2px solid #fff!important;box-shadow:none!important}
+#mvE .trAll{background:transparent!important;border:1.5px solid #fff;color:#fff}
+#mvE .trAll svg{width:15px!important;height:15px!important;margin:0 -3px}
+/* undo / redo hug the right edge, smaller */
+#mvE #mvUR{right:1px!important;bottom:3px!important;gap:0!important}
+#mvE #mvUR .urb{width:32px!important;height:30px!important}
+#mvE #mvUR .urb svg{width:21px!important;height:21px!important}
+/* size - / + live in the play-bar row */
+#mvE #mvSz{display:flex;visibility:hidden;gap:6px;flex:none;margin-left:6px}
+#mvE #mvSz.on{visibility:visible}
+#mvE #mvSz button{all:unset;box-sizing:border-box;width:42px;height:38px;border:1.5px solid rgba(255,255,255,.7);border-radius:12px;color:#fff;font-size:26px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:none}
+#mvE #mvSz button:active{background:rgba(255,255,255,.2);transform:scale(.92)}
+#mvPad{bottom:50px!important}
+/* empty editor */
+#mvE .emCv{height:calc(100% - 16px);aspect-ratio:9/16;background:#000;box-shadow:0 0 24px rgba(124,108,255,.4)}
+#emTl{position:relative;height:100%;overflow:hidden}
+#emTl .emRul{position:relative;height:28px;border-bottom:1px solid rgba(255,255,255,.12)}
+#emTl .emRul i{position:absolute;top:6px;font-style:normal;font-size:11px;color:rgba(255,255,255,.7);padding-left:6px;border-left:1px solid rgba(255,255,255,.3)}
+#emTl .emRow{display:flex;align-items:flex-start;gap:10px;padding:14px 0 0 6px}
+#emTl .emLb{width:34px;height:34px;display:flex;align-items:center;justify-content:center;color:#fff;opacity:.8}
+#emTl .emAdd{width:104px;height:104px;border-radius:22px;border:2px dashed rgba(255,255,255,.75);background:rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fff;cursor:pointer;text-align:center;padding:4px}
+#emTl .emAdd b{font-size:56px;font-weight:600;line-height:1;color:#fff!important;opacity:1!important}
+#emTl .emAdd span{font-size:11px;font-weight:800;line-height:1.15}
+#emTl .emAdd:active{background:var(--mvA)}
+#emTl .emPh{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 8px #fff;pointer-events:none}
+
+#mvE #mvCm .rpl,#mvE #mvCm .rpl svg,#mvE #mvCm .rpl span{color:#fff!important}
+#mvE #mvCm button{color:#fff}
+#mvE #mvCm button.dl,#mvE #mvCm button.dl span{color:#ff6b6b!important}
+
 `;
 function css(){if($("mvEcss"))return;document.addEventListener("input",e=>{const t=e.target;if(t&&t.classList&&t.classList.contains("mvr")){const mn=+t.min||0,mx=+t.max||100;t.style.setProperty("--p",((t.value-mn)/((mx-mn)||1)*100).toFixed(1)+"%")}},true);const s=document.createElement("style");s.id="mvEcss";s.textContent=CSS;document.head.appendChild(s)}
 const fmtT=s=>{s=Math.max(0,s);const m=Math.floor(s/60);return m+":"+String(Math.floor(s%60)).padStart(2,"0")+"."+Math.floor(s*10%10)};
@@ -4632,7 +4668,7 @@ const pal=i=>PAL[i%PAL.length];
 const lbl=a=>T(a[2],a[1]);
 
 /* ---------- pick boards: Filters / Effects / Overlays / Stickers (grid + tick) ---------- */
-Object.assign(P,{gear:"M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z",redo:"M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3",undo:"M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3",rep:"M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4",minus:"M5 12h14",edit:"M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4",extF:"M4 12h12M12 7l5 5-5 5M20 5v14",extB:"M20 12H8M12 7l-5 5 5 5M4 5v14"});
+Object.assign(P,{trans:"M3 6h7v12H3zM14 6h7v12h-7zM10 12h4M12.3 10.3L14 12l-1.7 1.7",reset:"M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 3L3 8M3 3v5h5",shrink:"M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7",bounce:"M12 3a3 3 0 100 6 3 3 0 000-6zM4 21h16M12 9v7M8.5 17l3.5 4 3.5-4",glitch:"M3 8h6l2-3 2 6 2-3h6M3 16h4l2 3 2-6 2 3h8",gear:"M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z",redo:"M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3",undo:"M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3",rep:"M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4",minus:"M5 12h14",edit:"M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4",extF:"M4 12h12M12 7l5 5-5 5M20 5v14",extB:"M20 12H8M12 7l-5 5 5 5M4 5v14"});
 const PICK={filters:"f",effects:"x",overlays:"o",stickers:"s"};
 const LAY={f:[FILTERS,"filter",0,1],x:[EFFECTS,"fx",1,3],o:[OVERLAYS,"ovfx",1,5]};
 const usedN=(k,id)=>E.items.reduce((n,x)=>n+(x.k===k&&x.id===id?1:0),0);
@@ -4665,7 +4701,7 @@ const pal5=(a,pre,cur)=>`<div class="mvPal">`+PAL2.map(c=>`<div class="mvSw ${cu
 const cust=(key,cur)=>{const[h,s,l]=x2h(cur);return `<label class="mvB cc">🎨 ${T("কালার চুজ করুন","Choose colour")}<input type="color" data-k="${key}" value="${/^#[0-9a-f]{6}$/i.test(cur)?cur:"#ffffff"}"></label>`};
 let fbT=0;function floatBars(){const p=$("mvPn");if(!p)return;const hs=[...p.querySelectorAll(".mvH")].filter(h=>h.nextElementSibling&&h.nextElementSibling.matches("input.mvr"));if(hs.length){const w=document.createElement("div");w.className="mvFB";hs.forEach(h=>{const n=h.nextElementSibling;w.appendChild(h);w.appendChild(n)});p.appendChild(w)}
  if(!p._fb){p._fb=1;p.addEventListener("scroll",()=>{const b=p.querySelector(".mvFB");if(!b)return;b.classList.add("hid");clearTimeout(fbT);fbT=setTimeout(()=>b.classList.remove("hid"),1500)},{passive:true})}}
-function showAllM(){const o=$("mvAll");o&&o.remove();const g=(E.cs&&E.cs.k==="m")?E.cs.g:(E.si||0);E.ana=g;const d=document.createElement("div");d.id="mvAll";d.innerHTML=`<div class="bx"><div class="mt">${T("ছবি/ভিডিও "+(g+1)+"-এর অ্যানিমেশন সবগুলোতে বসবে","Copies clip "+(g+1)+" animations to every clip")}</div><button class="mvHb" data-a="anap" data-v="io" style="--c1:#43e97b;--c2:#38f9d7">${ic("fx")}<span>${T("ফেড ইন / ফেড আউট (ইন ও আউট)","Fade in / Fade out (In & Out)")}</span></button><button class="mvHb" data-a="anap" data-v="all" style="--c1:#f953c6;--c2:#ff5fa2">${ic("check")}<span>${T("সব অ্যানিমেশন (All)","All animations")}</span></button></div>`;d.onclick=e=>{if(e.target===d)d.remove()};$("mvE").appendChild(d)}
+function showAllM(){const o=$("mvAll");o&&o.remove();let g=(E.cs&&E.cs.k==="m")?E.cs.g:(E.si||0);if(!(E.segs[g]&&(E.segs[g].an||E.segs[g].tr))){const f=E.segs.findIndex(q=>q.an||q.tr);if(f>=0)g=f}E.ana=g;const d=document.createElement("div");d.id="mvAll";d.innerHTML=`<div class="bx"><div class="mt">${T("ছবি/ভিডিও "+(g+1)+"-এর অ্যানিমেশন সবগুলোতে বসবে","Copies clip "+(g+1)+" animations to every clip")}</div><button class="mvHb" data-a="anap" data-v="io" style="--c1:#43e97b;--c2:#38f9d7">${ic("fx")}<span>${T("ফেড ইন / ফেড আউট (ইন ও আউট)","Fade in / Fade out (In & Out)")}</span></button><button class="mvHb" data-a="anap" data-v="all" style="--c1:#f953c6;--c2:#ff5fa2">${ic("check")}<span>${T("সব অ্যানিমেশন (All)","All animations")}</span></button></div>`;d.onclick=e=>{if(e.target===d)d.remove()};$("mvE").appendChild(d)}
 function showAll(){const o=$("mvAll");o&&o.remove();const d=document.createElement("div");d.id="mvAll";d.innerHTML=`<div class="bx"><div class="mt">${T("এই লাইনের সব লেখায় কপি হবে","Copies to every text in this line")}</div><button class="mvHb" data-a="tlap" data-v="an" style="--c1:#fddb92;--c2:#f6d365">${ic("fx")}<span>${T("শুধু অ্যানিমেশন","Animation only")}</span></button><button class="mvHb" data-a="tlap" data-v="st" style="--c1:#43e97b;--c2:#38f9d7">${ic("adjust")}<span>${T("শুধু রং ও স্টাইল","Colour & style only")}</span></button><button class="mvHb" data-a="tlap" data-v="all" style="--c1:#f953c6;--c2:#ff5fa2">${ic("check")}<span>${T("সবকিছু (All)","All")}</span></button></div>`;d.onclick=e=>{if(e.target===d)d.remove()};$("mvE").appendChild(d)}
 function thDock(){if(!E)return;const it=E.items[E.sel],ok=E.tab==="text"&&it&&it.k==="t"&&!E.sh&&!$("mvTi");let d=$("mvTH");if(!ok){d&&d.remove();return}const a=E.tlast||"";if(!d){d=document.createElement("div");d.id="mvTH";$("mvE").insertBefore(d,$("mvTabs"))}if(d.dataset.a!==a){d.dataset.a=a;d.innerHTML=tHead(a)}}
 const TBD={font:["ফন্ট","Font","text"],col:["রং","Color","adjust"],sty:["স্টাইল","Style","layers"],anim:["অ্যানিমেশন","Animation","fx"],size:["সাইজ","Size","expand"],rot:["ঘোরান","Rotate","rot"],pos:["পজিশন","Position","flip"]};
@@ -4747,7 +4783,7 @@ function panel(){const p=$("mvPn");if(!p||!E)return;const it=E.items[E.sel];let 
  case"trim":{const v=E.kind==="v";h=v?`<div class="mvH"><span>${T("শুরু","Start")} ${fmtT(E.ts)}</span><span>${T("শেষ","End")} ${fmtT(E.te)}</span><span>${T("মোট","Length")} ${fmtT(totD())}</span></div>${slider("ts",0,E.dur,E.ts,.05)}${slider("te",0,E.dur,E.te,.05)}`:`<div class="mvH"><span>${T("সময়","Duration")}</span><span>${E.pdur}s</span></div>${slider("pdur",3,30,E.pdur,1)}`;break}
   case"filters":h=pickH("f");break;
  case"motion":h=moBoard();break;
- case"adjust":{const a=ADJ.find(x=>x[0]===E.ak)||ADJ[0];h=`<div class="mvGrid adjG">${ADJ.map((x,i)=>tile("ak",x[0],lbl(x),`<canvas data-adj="${x[0]}" width="64" height="64"></canvas>`+(E.adj[x[0]]?`<i class="mvUsed">${E.adj[x[0]]>0&&x[0]!=="vg"&&x[0]!=="gr"&&x[0]!=="bl"&&x[0]!=="fd"?"+":""}${E.adj[x[0]]}</i>`:""),pal(i),x[0]===a[0])).join("")}</div><div class="mvH"><span>${lbl(a)}</span><span>${E.adj[a[0]]}</span></div>${slider("adj",a[0]==="vg"||a[0]==="gr"||a[0]==="bl"||a[0]==="fd"?0:-100,100,E.adj[a[0]])}<div class="mvRow"><div class="mvC" data-a="adjreset">${ic("rot")}${T("রিসেট","Reset")}</div></div>`;break}
+ case"adjust":{const a=ADJ.find(x=>x[0]===E.ak)||ADJ[0];h=`<div class="mvGrid adjG">${ADJ.map((x,i)=>tile("ak",x[0],lbl(x),`<canvas data-adj="${x[0]}" width="64" height="64"></canvas>`+(E.adj[x[0]]?`<i class="mvUsed">${E.adj[x[0]]>0&&x[0]!=="vg"&&x[0]!=="gr"&&x[0]!=="bl"&&x[0]!=="fd"?"+":""}${E.adj[x[0]]}</i>`:""),pal(i),x[0]===a[0])).join("")}</div><div class="mvH"><span>${lbl(a)}</span><span>${E.adj[a[0]]}</span></div>${slider("adj",a[0]==="vg"||a[0]==="gr"||a[0]==="bl"||a[0]==="fd"?0:-100,100,E.adj[a[0]])}<div class="mvRow"><div class="mvC" data-a="adjreset">${ic("reset")}${T("রিসেট","Reset")}</div></div>`;break}
   case"effects":h=pickH("x");break;
   case"overlays":h=pickH("o");break;
   case"olay":h=ovPanel();break;
@@ -4756,7 +4792,7 @@ function panel(){const p=$("mvPn");if(!p||!E)return;const it=E.items[E.sel];let 
   if(E.tbd&&hl){h=`<div class="mvHLw">${tHead(E.tsub)}${E.tsub==="sty"?subChips(it):""}</div>`+tBoard(it,E.tsub);break}
   h=`<div class="mvMain" data-a="addText" style="--c1:#fddb92">${ic("plus")}${T("নতুন লেখা যোগ করুন","Add new text")}</div>`+(hl?`<div class="mvH"><span>${T("এই লেখার অপশন","Options for this text")}</span></div><div class="mvHLw">${tHead(E.tlast||"")}</div>`:"");break}
   case"stickers":h=pickH("s");break;
- case"crop":h=frameRow('data-a="asp" data-v',E.asp)+`<div class="mvRow"><div class="mvC" data-a="rot">${ic("rot")}${T("ঘোরান","Rotate")}</div><div class="mvC ${E.flip?"on":""}" data-a="flip">${ic("flip")}${T("উল্টান","Flip")}</div><div class="mvC" data-a="cropreset">${ic("x")}${T("রিসেট","Reset")}</div></div><div class="mvH"><span>${T("জুম (খালি জায়গায় আঙুল দিয়েও)","Zoom (or pinch empty area)")}</span><span>${E.zoom.toFixed(2)}×</span></div>${slider("zoom",100,400,Math.round(E.zoom*100))}`;break;
+ case"crop":h=frameRow('data-a="asp" data-v',E.asp)+`<div class="mvRow"><div class="mvC" data-a="rot">${ic("rot")}${T("ঘোরান","Rotate")}</div><div class="mvC ${E.flip?"on":""}" data-a="flip">${ic("flip")}${T("উল্টান","Flip")}</div><div class="mvC" data-a="cropreset">${ic("reset")}${T("রিসেট","Reset")}</div></div><div class="mvH"><span>${T("জুম (খালি জায়গায় আঙুল দিয়েও)","Zoom (or pinch empty area)")}</span><span>${E.zoom.toFixed(2)}×</span></div>${slider("zoom",100,400,Math.round(E.zoom*100))}`;break;
  case"speed":h=E.kind==="v"?`<div class="mvRow">${[.5,.75,1,1.5,2].map(s=>chip("spd",s,s+"×",E.speed===s)).join("")}</div>`:`<div class="mvH"><span>${T("স্পিড শুধু ভিডিওর জন্য","Speed is for videos only")}</span></div>`;break;
  case"audio":h=`<div class="mvRow">${E.kind==="v"?`<div class="mvC ${E.mute?"on":""}" data-a="mute">${ic(E.mute?"mute":"vol")}${E.mute?T("মিউট","Muted"):T("আসল সাউন্ড","Original sound")}</div>`:""}<div class="mvC" data-a="music">${ic("music")}${E.music?T("গান বদলান","Change music"):T("গান যোগ","Add music")}</div>${E.music?`<div class="mvC" data-a="rmmusic">${ic("trash")}${T("গান সরান","Remove")}</div>`:""}</div>`+(E.kind==="v"&&!E.mute?`<div class="mvH"><span>${T("ভিডিও ভলিউম","Video volume")}</span><span>${Math.round(E.vol*100)}</span></div>${slider("vol",0,100,E.vol*100)}`:"")+(E.music?`<div class="mvH"><span>${T("গানের ভলিউম","Music volume")}</span><span>${Math.round(E.mvol*100)}</span></div>${slider("mvol",0,100,E.mvol*100)}`:"");break}
  const st0=(E.tab==="motion"||E.tab==="olay"||E.tab==="adjust"||PICK[E.tab]||(E.tab==="text"&&E.tbd))?p.scrollTop:0;p.innerHTML=h;if(st0)p.scrollTop=st0;if(E.tab==="motion")moStart();if(E.tab==="filters")drawThumbs();if(E.tab==="adjust")drawAdjThumbs();if(E.tab==="text"&&E.tbd&&E.tsub==="anim")miniStart();floatBars();thDock();tl()}
@@ -4826,7 +4862,7 @@ function rowIdx(cs){return TR.findIndex(x=>x.k===cs.k&&x.fx===cs.fx&&x.i===cs.i)
 function showCm(){const cm=$("mvCm");if(!cm||!E||!E.cs)return;const n=rowIdx(E.cs),c=n<0?null:document.querySelector(`#mvTl .tlCl[data-t="${n}"][data-g="${E.cs.g}"]`);if(!c){hideCm();return}
  const bt=(x,k)=>`<button data-a="cm" data-v="${x[0]}" class="${x[0]==="d"?"dl":k||""}">${ic(x[1])}<span>${x[2]}</span></button>`,rw=TR[n];
  const F=[],a=[["f","trimF",T("সামনে ট্রিম","Trim start")],["s","cut",T("মাঝে ভাগ","Split")],["b","trimB",T("পেছনে ট্রিম","Trim end")],["d","trash",T("ডিলিট","Delete")]];
- if(rw.k==="m"){const q=E.segs[E.cs.g];F.push(["rp","rep",T("রিপ্লেস","Replace")]);if(E.segs.length>1)a.push(["ml","extB",T("আগে নিন","Move left")],["mr","extF",T("পরে নিন","Move right")]);if(q&&!isV(q))a.push(["dm","minus",T("সময় −১সে","−1 sec")],["dp","plus",T("সময় +১সে","+1 sec")]);if(E.cs.g<E.segs.length-1)a.push(["tr","fx",T("ট্রানজিশন","Transition")])}
+ if(rw.k==="m"){const q=E.segs[E.cs.g];F.push(["rp","rep",T("রিপ্লেস","Replace")]);if(E.segs.length>1)a.push(["ml","al",T("আগে নিন","Move left")],["mr","arrow",T("পরে নিন","Move right")]);if(q&&!isV(q))a.push(["dm","minus",T("সময় −১সে","−1 sec")],["dp","plus",T("সময় +১সে","+1 sec")]);if(E.cs.g<E.segs.length-1)a.push(["tr","trans",T("ট্রানজিশন","Transition")])}
  else a.push(["eb","extB",T("পেছনে বাড়ান","Extend back")],["ed","edit",T("এডিট","Edit")],["ef","extF",T("সামনে বাড়ান","Extend fwd")]);
  cm.innerHTML=`${F.length?`<div class="cmF">${F.map(x=>bt(x,"rpl")).join("")}</div>`:""}<div class="cmS">${a.map(x=>bt(x)).join("")}</div>`;cm.style.display="flex"}
 function selectClip(r,g){if(E.playing)setPlay(false);E.gt=performance.now();selTrack(r,g);E.cs={k:r.k,fx:r.fx,i:r.i,g};tlPin();showCm()}
@@ -4928,7 +4964,7 @@ function onClick(e){const el=e.target.closest("[data-a]");if(!el||!E)return;cons
  switch(a){
  case"tladd":{const at=+v;pickMany(f=>addMedia(at,f))}break;case"tltr":trMenu(+v);break;
   case"trs":{const q=v.split(":"),sg=E.segs[+q[0]];if(sg){snap();if(q[1]==="none")delete sg.tr;else sg.tr={t:q[1],d:sg.tr?sg.tr.d:.8};tl();trMenu(+q[0]);if(sg.tr)trPrev(+q[0])}}break;
-  case"trx":{const m=$("mvTrM");m&&m.remove()}break;case"trundo":undoAct();break;case"tradd":{const m=$("mvTrM");m&&m.remove();const at=+v;pickMany(f=>addMedia(at,f))}break;
+  case"trall":{const i=+v,q=E.segs[i];if(!q||!q.tr)break;snap();E.segs.forEach((x,j)=>{if(j<E.segs.length-1)x.tr=JSON.parse(JSON.stringify(q.tr))});tl();trMenu(i);toast_(T("সব জোড়ায় বসে গেছে ✓✓","Applied to every join ✓✓"))}break;case"trx":{const m=$("mvTrM");m&&m.remove()}break;case"trundo":undoAct();break;case"tradd":{const m=$("mvTrM");m&&m.remove();const at=+v;pickMany(f=>addMedia(at,f))}break;
   case"trok":{const m=$("mvTrM");m&&m.remove();const i=+v;if(E.segs[i]&&E.segs[i].tr){seekT(Math.max(0,offs()[i+1]-1.2));setPlay(true)}}break;
   case"aclip":E.aci=+v;seekT(offs()[+v]+.001);panel();break;case"akd":E.akd=v;panel();break;
   case"cap":{const q=v.split(":");moPick(q[0],q[1])}break;
@@ -4953,8 +4989,8 @@ function onClick(e){const el=e.target.closest("[data-a]");if(!el||!E)return;cons
   case"anp":if(it){const q=v.split(":");it[q[0]==="in"?"ain":q[0]==="lp"?"alp":"aout"]=q[1];anSync(it);E.prev=q[1]!=="none"?{kind:q[0],name:q[1],t0:performance.now()}:null;panel()}break;case"tiok":tiClose();break;case"tall":{if(!it)break;const k=E.tsub;if(k==="anim")anNorm(it);let n=0;E.items.forEach(x=>{if(x.k!=="t"||x===it)return;n++;if(k==="font")x.font=it.font;else if(k==="col")x.col=it.col;else if(k==="sty"){x.sp=JSON.parse(JSON.stringify(spOf(it)));x.op=it.op}else if(k==="anim")["ain","alp","aout","din","dout","anim"].forEach(p=>x[p]=it[p])});toast_(T("সব লেখায় প্রয়োগ হয়েছে ✓ ("+n+")","Applied to all texts ✓ ("+n+")"));panel()}break;
   case"tlplus":{const q=E.items[+v];if(!q)break;const tot=totD();let st=q.en!=null?q.en:tot;if(st>tot-.3)st=Math.max(0,tot-.3);addItem({k:"t",text:T("আপনার লেখা","Your text"),col:"#ffffff",font:0,sty:2,anim:"pop",ain:"pop",alp:"none",aout:"none",din:.8,dout:.8,op:100,sp:JSON.parse(JSON.stringify(SPD)),st:st,en:Math.min(tot,st+2),ln:+el.dataset.ln});panel();tiOpen(1)}break;
   case"tlall":{const mem=(el.dataset.mem||"").split(",").filter(Boolean).map(Number);if(!mem.length){if(E.segs.length<2)toast_(T("এখন একটিই ছবি/ভিডিও আছে — একাধিক হলে কাজ করবে","Only one photo/video for now"));else showAllM();break}if(mem.length<2){toast_(T("এই লাইনে একটিই লেখা আছে","Only one text in this line"));break}E.tla={mem,src:mem.includes(E.sel)?E.sel:mem[0]};showAll()}break;
-  case"anap":{snap();const o=$("mvAll");o&&o.remove();const s0=E.segs[E.ana];if(!s0||!s0.an||(v==="io"&&!s0.an.in&&!s0.an.out)){toast_(T("আগে ওই ছবিতে অ্যানিমেশন দিন","Add an animation to that clip first"));break}
- const cp=x=>JSON.parse(JSON.stringify(x));E.segs.forEach(q=>{if(q===s0)return;if(v==="all")q.an=cp(s0.an);else{const a=q.an||(q.an={});["in","out"].forEach(k=>{if(s0.an[k])a[k]=cp(s0.an[k]);else delete a[k]});if(!Object.keys(a).length)delete q.an}});
+  case"anap":{snap();const o=$("mvAll");o&&o.remove();const s0=E.segs[E.ana],last=E.segs.length-1,hasTr=!!(s0&&s0.tr&&E.segs.indexOf(s0)<last),an0=s0&&s0.an;if(!s0||(!an0&&!hasTr)||(v==="io"&&!(an0&&(an0.in||an0.out))&&!hasTr)){toast_(T("আগে ওই ছবিতে অ্যানিমেশন বা ট্রানজিশন দিন","Add an animation or transition to that clip first"));break}
+ const cp=x=>JSON.parse(JSON.stringify(x));E.segs.forEach((q,qi)=>{if(q===s0)return;if(an0){if(v==="all")q.an=cp(an0);else{const a=q.an||(q.an={});["in","out"].forEach(k=>{if(an0[k])a[k]=cp(an0[k]);else delete a[k]});if(!Object.keys(a).length)delete q.an}}if(hasTr&&qi<last)q.tr=cp(s0.tr)});
  toast_(T("সব ছবিতে বসে গেছে ✓✓","Applied to all clips ✓✓"));tl()}break;
 case"tlap":{const g=E.tla,o=$("mvAll");o&&o.remove();if(!g)break;const s0=E.items[g.src];if(!s0)break;anNorm(s0);g.mem.forEach(i=>{const x=E.items[i];if(!x||x===s0)return;if(v!=="st"){["ain","alp","aout","din","dout","anim"].forEach(p=>x[p]=s0[p]);try{anSync(x)}catch(_){}}if(v!=="an"){x.font=s0.font;x.col=s0.col;x.op=s0.op;x.sp=JSON.parse(JSON.stringify(spOf(s0)))}});toast_(T("এই লাইনের সব লেখায় কপি হয়েছে ✓","Copied to all texts in this line ✓"));tl()}break;
   case"thedit":if(!$("mvTi"))tiOpen(0);break;
@@ -5013,7 +5049,7 @@ function trAt(t){if(t==null||E.segs.length<2)return null;const i=E.si||0,q=E.seg
  return X}
 function mkSnap(){const cp=x=>x==null?x:JSON.parse(JSON.stringify(x));return{segs:E.segs.map(q=>{const n=Object.assign({},q);if(q.tr)n.tr=cp(q.tr);if(q.an)n.an=cp(q.an);return n}),items:E.items.map(it=>Object.assign({},it)),rg:cp(E.rg)}}
 /* ---- touchpad: move / resize the selected text, sticker or overlay like a laptop mouse ---- */
-function padSync(){const p=$("mvPad");if(!p||!E)return;const it=E.items[E.sel],on=!!it&&(it.k==="t"||it.k==="s"||it.k==="v");if(p.classList.contains("on")!==on)p.classList.toggle("on",on)}
+function padSync(){const p=$("mvPad");if(!p||!E)return;const it=E.items[E.sel],on=!!it&&(it.k==="t"||it.k==="s"||it.k==="v");if(p.classList.contains("on")!==on){p.classList.toggle("on",on);const z=$("mvSz");z&&z.classList.toggle("on",on)}}
 function bindPad(){const p=$("mvPad"),sf=$("mvPdS");if(!p||!sf)return;const P2=new Map();let g0=null,moved=0,pre=null;
  const cur=()=>E&&E.items[E.sel];
  const stop=e=>e.stopPropagation();
@@ -5028,7 +5064,7 @@ function bindPad(){const p=$("mvPad"),sf=$("mvPdS");if(!p||!sf)return;const P2=n
  const up=e=>{if(!P2.has(e.pointerId))return;P2.delete(e.pointerId);if(P2.size<2)g0=null;if(!P2.size){sf.classList.remove("act");if(moved&&pre&&E){(E.und||(E.und=[])).push(pre);E.red=[];udUp()}pre=null;moved=0}};
  sf.addEventListener("pointerup",up);sf.addEventListener("pointercancel",up);
  let tm=0,iv=0;const sz=k=>{const it=cur();if(it)it.s=clamp(it.s*(k>0?1.07:1/1.07),.15,10)},end=()=>{clearTimeout(tm);clearInterval(iv);tm=iv=0;if(pre&&E){(E.und||(E.und=[])).push(pre);E.red=[];udUp()}pre=null};
- p.querySelectorAll("[data-pd]").forEach(b=>{const k=b.dataset.pd==="+"?1:-1;b.addEventListener("pointerdown",e=>{if(!cur())return;pre=mkSnap();sz(k);tm=setTimeout(()=>{iv=setInterval(()=>sz(k),60)},350);e.preventDefault()});["pointerup","pointercancel","pointerleave"].forEach(n=>b.addEventListener(n,()=>{if(tm||iv)end()}))})}
+ document.querySelectorAll("#mvE [data-pd]").forEach(b=>{const k=b.dataset.pd==="+"?1:-1;b.addEventListener("pointerdown",e=>{if(!cur())return;pre=mkSnap();sz(k);tm=setTimeout(()=>{iv=setInterval(()=>sz(k),60)},350);e.preventDefault()});["pointerup","pointercancel","pointerleave"].forEach(n=>b.addEventListener(n,()=>{if(tm||iv)end()}))})}
 /* ---- settings board (frame size, photo seconds, grid, export) ---- */
 function setHtml(){const ch=(act,v,l,on)=>`<div class="spC ${on?"on":""}" data-s="${act}:${v}">${l}</div>`,gd=E.grid||"off";
  return `<div class="spT">${T("ফ্রেম সাইজ","Frame size")}</div>`+frameRow('data-s="asp" data-sv',E.asp).replace(/data-s="asp" data-sv="([^"]+)"/g,'data-s="asp:$1"')+
@@ -5088,7 +5124,7 @@ function trPrev(i){const sg=E.segs[i];if(!sg||!sg.tr||!E.segs[i+1])return;const 
 function trMenu(i){let m=$("mvTrM");const q=E.segs[i];if(!q||!E.segs[i+1]){m&&m.remove();return}if(E.playing&&E.back==null)setPlay(false);
  const cur=q.tr?q.tr.t:"none",keep=m&&m.dataset.i===String(i),g0=m&&m.querySelector(".trG"),sc=keep&&g0?g0.scrollTop:0;if(m)m.remove();
  m=document.createElement("div");m.id="mvTrM";m.dataset.i=i;if(keep)m.style.animation="none";
- m.innerHTML=`<div class="trH"><b>${T("ট্রানজিশন · দুই ক্লিপের মাঝে","Transition · between clips")}</b><button data-a="trx" aria-label="close">✕</button></div><div class="trAct"><button data-a="tradd" data-v="${i+1}">${ic("plus")}<span>${T("এখানে ছবি/ভিডিও যোগ","Add photo/video here")}</span></button><button class="ud" data-a="trundo">${ic("undo")}<span>${T("আনডু","Undo")}</span></button></div>`+(q.tr?`<div class="trD"><div class="mvH"><span>${T("সময়","Duration")}</span><span id="mvTrD">${q.tr.d.toFixed(1)}s</span></div><input class="mvr" type="range" data-k="trd" data-i="${i}" min="2" max="20" value="${Math.round(q.tr.d*10)}"></div>`:"")+`<div class="trG">${TRS.map(x=>`<button class="trT ${cur===x[0]?"on":""}" data-a="trs" data-v="${i}:${x[0]}"><canvas data-tr="${x[0]}" width="72" height="72"></canvas><span>${lbl(x)}</span></button>`).join("")}</div>`;
+ m.innerHTML=`<div class="trH"><b>${T("ট্রানজিশন · দুই ক্লিপের মাঝে","Transition · between clips")}</b><button data-a="trx" aria-label="close">✕</button></div><div class="trAct"><button data-a="tradd" data-v="${i+1}">${ic("plus")}<span>${T("এখানে ছবি/ভিডিও যোগ","Add photo/video here")}</span></button><button class="ud" data-a="trundo">${ic("undo")}<span>${T("আনডু","Undo")}</span></button>${q.tr?`<button class="trAll" data-a="trall" data-v="${i}">${ic("check")}${ic("check")}<span>${T("সব জোড়ায়","Apply to all")}</span></button>`:""}</div>`+(q.tr?`<div class="trD"><div class="mvH"><span>${T("সময়","Duration")}</span><span id="mvTrD">${q.tr.d.toFixed(1)}s</span></div><input class="mvr" type="range" data-k="trd" data-i="${i}" min="2" max="20" value="${Math.round(q.tr.d*10)}"></div>`:"")+`<div class="trG">${TRS.map(x=>`<button class="trT ${cur===x[0]?"on":""}" data-a="trs" data-v="${i}:${x[0]}"><canvas data-tr="${x[0]}" width="72" height="72"></canvas><span>${lbl(x)}</span></button>`).join("")}</div>`;
  $("mvE").appendChild(m);const g1=m.querySelector(".trG");if(g1)g1.scrollTop=sc;if(!trRaf)trRaf=requestAnimationFrame(trLoop)}
 function pickMany(cb){const i=document.createElement("input");i.type="file";i.accept="image/*,video/*";i.multiple=true;i.style.cssText="position:fixed;left:-9999px";document.body.appendChild(i);i.onchange=()=>{if(i.files.length)cb(Array.from(i.files));setTimeout(()=>i.remove(),500)};i.click()}
 function pickOne(cb){const i=document.createElement("input");i.type="file";i.accept="image/*,video/*";i.style.cssText="position:fixed;left:-9999px";document.body.appendChild(i);i.onchange=()=>{if(i.files.length)cb(i.files[0]);setTimeout(()=>i.remove(),500)};i.click()}
@@ -5103,16 +5139,23 @@ async function addMedia(at,files){const s0=E;if(!s0||s0.adding||!files.length)re
  if(E!==s0)return;E.adding=0;if(bad)toast_(T("কিছু ফাইল খোলা যায়নি","Some files could not be opened"));if(!list.length)return;
  const mid=at<E.segs.length;if(E.segs.length)snap();if(mid){const T0=offs()[at],D=list.reduce((a,x)=>a+(x.b-x.a)/(x.m.kind==="v"?E.speed:1),0);shiftAfter(T0,D)}E.segs.splice(at,0,...list);sync();if(!mid)E.pps=0;E.cs=null;hideCm();tabs();tl();seekT(offs()[at]+.001)}
 /* editor with an empty timeline (no file chosen yet) */
-function openEmpty(ctx){if($("mvE"))return;const d=document.createElement("div");d.id="mvE";d.setAttribute("data-keep","1");
- d.innerHTML=`<div class="mvTop"><button class="mvB sq cls" data-x="close" aria-label="close">${ic("x")}</button><span class="mvTtl">MIRVO EDIT</span></div><div id="mvStg"><span style="opacity:.6;font-size:13px">${T("+ চেপে ছবি / ভিডিও যোগ করুন","Tap + to add photos / videos")}</span></div><div id="mvTw"><div id="mvTl"><div class="tlRow mr" style="justify-content:center"><div class="tlAd" data-x="add" style="position:static" aria-label="add">+</div></div></div></div>`;
+function openEmpty(ctx){if($("mvE"))return;const d=document.createElement("div");d.id="mvE";d.setAttribute("data-keep","1");d.classList.add("mvEmpty");
+ const tk=[0,2,4,6,8].map(t=>`<i style="left:calc(50% + ${t*30}px)">0:0${t}</i>`).join("");
+ d.innerHTML=`<div class="mvTop"><button class="mvB sq cls" data-x="close" aria-label="close">${ic("x")}</button><span class="mvTtl">MIRVO EDIT</span><button class="mvB save" data-x="need">${ic("save")}${T("সেভ","Save")}</button><button class="mvB mvpost" data-x="need">${ic("check")}${T("পোস্ট","Post")}</button></div>
+ <div id="mvStg"><div class="emCv"></div></div>
+ <div class="mvBar"><button class="mvB sq sm" data-x="need" style="--c1:#38bdf8;--c2:#9b5cff">${ic("play")}</button><input class="mvr" type="range" min="0" max="1000" value="0" disabled><span id="mvTm">0:00.0 / 0:00.0</span></div>
+ <div id="mvHd"><i></i></div><div id="mvTw"><div id="emTl"><div class="emRul">${tk}</div><div class="emRow"><div class="emLb">${ic("img")}</div><div class="emAdd" data-x="add" role="button"><b>+</b><span>${T("ফটো / ভিডিও যোগ করুন","Add Photo / Video")}</span></div></div><div class="emPh"></div></div></div>
+ <div id="mvTabs">${TABS.filter(x=>x[0]!=="trim"&&x[0]!=="speed").map(x=>tile("emt",x[0],T(x[2],x[1]),ic(x[3]),x[4].split(","),0)).join("")}</div>`;
  d.style.setProperty("--sh",Math.round(innerHeight*.38)+"px");document.body.appendChild(d);tell(1);
- d.onclick=e=>{const b=e.target.closest("[data-x]");if(!b)return;if(b.dataset.x==="close"){d.remove();tell(0)}else pickMany(f=>{d.remove();tell(0);open(f,ctx)})}}
+ d.onclick=e=>{const b=e.target.closest("[data-x],[data-a=emt]");if(!b)return;const x=b.dataset.x;if(x==="close"){d.remove();tell(0);return}
+  if(x==="need"||b.dataset.a==="emt")toast_(T("আগে ছবি/ভিডিও যোগ করুন","Add a photo or video first"));
+  pickMany(f=>{d.remove();tell(0);open(f,ctx)})}}
 
 /* ---------- clip animation: start / middle / end ---------- */
 Object.assign(P,{motion:"M3 7h7M2 12h6M3 17h7M16 18a6 6 0 100-12 6 6 0 000 12z",al:"M19 12H5M11 6l-6 6 6 6",au:"M12 19V5M6 11l6-6 6 6",ad:"M12 5v14M6 13l6 6 6-6"});
 /* [id, English, Bengali, icon] — start and end share one list (end plays it outwards) */
-const MIO=[["fade","Fade","ফেড","eye"],["small","Zoom Small","ছোট জুম","expand"],["big","Zoom Big","বড় জুম","expand"],["left","Left","বাম","al"],["right","Right","ডান","arrow"],["top","Top","উপর","au"],["bottom","Bottom","নিচ","ad"],["spin","Spin","স্পিন","rot"],["swirl","Swirl","ঘূর্ণি","rot"],["pop","Pop","পপ","spark"],["bounce","Bounce","বাউন্স","ok"],["flip","Flip","ফ্লিপ","flip"],["flipv","Flip V","খাড়া ফ্লিপ","flip"],["blur","Blur","ব্লার","ring"],["flash","Flash","ফ্ল্যাশ","bolt"],["whip","Whip","হুইপ","speed"],["glitch","Glitch","গ্লিচ","cut"],["roll","Roll","গড়ানো","rot"],["zblur","Zoom Blur","জুম ব্লার","expand"],["rotin","Rotate","ঘুরে আসা","rot"],["slf","Slide Fade L","স্লাইড ফেড বাম","al"],["srf","Slide Fade R","স্লাইড ফেড ডান","arrow"],["suf","Slide Fade Up","স্লাইড ফেড উপর","au"],["sdf","Slide Fade Down","স্লাইড ফেড নিচ","ad"],["sqx","Squeeze H","আড়াআড়ি চাপ","flip"],["sqy","Squeeze V","খাড়া চাপ","flip"],["strch","Stretch","টান","speed"],["tilt","Tilt Slide","হেলে আসা","layers"],["shk","Shake In","কাঁপুনি","flame"],["rgb","RGB Glitch","আরজিবি গ্লিচ","cut"]];
-const MMID=[["kin","Ken Burns In","কেন বার্নস ইন","camera"],["kout","Ken Burns Out","কেন বার্নস আউট","camera"],["cine","Cinematic","সিনেমাটিক","vid"],["panl","Pan Left","বামে প্যান","al"],["panr","Pan Right","ডানে প্যান","arrow"],["panu","Pan Up","উপরে প্যান","au"],["pand","Pan Down","নিচে প্যান","ad"],["pulse","Pulse","পাল্স","sun"],["beat","Beat Zoom","বিট জুম","music"],["heart","Heartbeat","হার্টবিট","heart"],["swing","Swing","দোলা","moon"],["float","Float","ভাসা","cloud"],["shake","Shake","কাঁপা","layers"],["jelly","Jelly","জেলি","smile"],["rock","3D Rock","থ্রিডি দোল","diamond"],["wobble","Wobble","টলমল","flame"],["spin","Full Spin","পুরো ঘোরা","rot"],["flicker","Flicker","ঝিকিমিকি","bolt"],["blur","Blur Pulse","ব্লার পাল্স","ring"],["glitch","Glitch","গ্লিচ","cut"],["drift","Drift","ভেসে চলা","cloud"],["sway","Sway","দুলুনি","moon"],["hop","Hop","লাফ","ok"],["orbit","Orbit","ঘূর্ণন","rot"],["punch","Punch Zoom","পাঞ্চ জুম","bolt"],["dream","Dreamy","স্বপ্নিল","spark"],["vhs","VHS","ভিএইচএস","vid"],["tilt3","3D Tilt","থ্রিডি হেলা","diamond"],["glowp","Glow Pulse","গ্লো পাল্স","sun"],["dolly","Dolly Zoom","ডলি জুম","camera"],["strobe","Strobe","স্ট্রোব","eye"]];
+const MIO=[["fade","Fade","ফেড","eye"],["small","Zoom Small","ছোট জুম","shrink"],["big","Zoom Big","বড় জুম","expand"],["left","Left","বাম","al"],["right","Right","ডান","arrow"],["top","Top","উপর","au"],["bottom","Bottom","নিচ","ad"],["spin","Spin","স্পিন","rot"],["swirl","Swirl","ঘূর্ণি","rot"],["pop","Pop","পপ","spark"],["bounce","Bounce","বাউন্স","bounce"],["flip","Flip","ফ্লিপ","flip"],["flipv","Flip V","খাড়া ফ্লিপ","flip"],["blur","Blur","ব্লার","ring"],["flash","Flash","ফ্ল্যাশ","bolt"],["whip","Whip","হুইপ","speed"],["glitch","Glitch","গ্লিচ","glitch"],["roll","Roll","গড়ানো","rot"],["zblur","Zoom Blur","জুম ব্লার","expand"],["rotin","Rotate","ঘুরে আসা","rot"],["slf","Slide Fade L","স্লাইড ফেড বাম","al"],["srf","Slide Fade R","স্লাইড ফেড ডান","arrow"],["suf","Slide Fade Up","স্লাইড ফেড উপর","au"],["sdf","Slide Fade Down","স্লাইড ফেড নিচ","ad"],["sqx","Squeeze H","আড়াআড়ি চাপ","flip"],["sqy","Squeeze V","খাড়া চাপ","flip"],["strch","Stretch","টান","speed"],["tilt","Tilt Slide","হেলে আসা","layers"],["shk","Shake In","কাঁপুনি","glitch"],["rgb","RGB Glitch","আরজিবি গ্লিচ","glitch"]];
+const MMID=[["kin","Ken Burns In","কেন বার্নস ইন","camera"],["kout","Ken Burns Out","কেন বার্নস আউট","camera"],["cine","Cinematic","সিনেমাটিক","vid"],["panl","Pan Left","বামে প্যান","al"],["panr","Pan Right","ডানে প্যান","arrow"],["panu","Pan Up","উপরে প্যান","au"],["pand","Pan Down","নিচে প্যান","ad"],["pulse","Pulse","পাল্স","sun"],["beat","Beat Zoom","বিট জুম","music"],["heart","Heartbeat","হার্টবিট","heart"],["swing","Swing","দোলা","moon"],["float","Float","ভাসা","cloud"],["shake","Shake","কাঁপা","glitch"],["jelly","Jelly","জেলি","smile"],["rock","3D Rock","থ্রিডি দোল","diamond"],["wobble","Wobble","টলমল","flame"],["spin","Full Spin","পুরো ঘোরা","rot"],["flicker","Flicker","ঝিকিমিকি","bolt"],["blur","Blur Pulse","ব্লার পাল্স","ring"],["glitch","Glitch","গ্লিচ","glitch"],["drift","Drift","ভেসে চলা","cloud"],["sway","Sway","দুলুনি","moon"],["hop","Hop","লাফ","bounce"],["orbit","Orbit","ঘূর্ণন","rot"],["punch","Punch Zoom","পাঞ্চ জুম","bolt"],["dream","Dreamy","স্বপ্নিল","spark"],["vhs","VHS","ভিএইচএস","vid"],["tilt3","3D Tilt","থ্রিডি হেলা","diamond"],["glowp","Glow Pulse","গ্লো পাল্স","sun"],["dolly","Dolly Zoom","ডলি জুম","camera"],["strobe","Strobe","স্ট্রোব","eye"]];
 const MK=[["in","Start","শুরু"],["mid","Middle","মাঝে"],["out","End","শেষ"]];
 const moList=k=>k==="mid"?MMID:MIO,moName=(k,n)=>lbl(moList(k).find(x=>x[0]===n)||["","",""]);
 const mo0=()=>({dx:0,dy:0,sc:1,sx:1,sy:1,rot:0,al:1,bl:0,va:0,gl:0});
@@ -5355,8 +5398,8 @@ async function open(file,ctx){
  E.segs=[{a:0,b:m.kind==="v"?E.te:E.pdur,m}];E.si=0;E.cg=0;E.cs=null;E.rg={f:null,x:null,a:null,o:{}};E.sc=0;
  const d=document.createElement("div");d.id="mvE";d.setAttribute("data-keep","1");
  d.innerHTML=`<div class="mvTop"><button class="mvB sq cls" data-a="close" aria-label="close">${ic("x")}</button><span class="mvTtl">MIRVO EDIT</span><button class="mvB save" data-a="save">${ic("save")}${T("সেভ","Save")}</button><button class="mvB mvpost" data-a="post">${ic("check")}${E.ctx==="story"?T("স্ট্যাটাস পোস্ট","Post Status"):T("পোস্ট","Post")}</button></div>
- <div id="mvStg"><canvas id="mvCv"></canvas><button class="mvFs" id="mvFs" data-a="fs" aria-label="fullscreen">${ic("expand")}</button><button class="mvFp" id="mvFp" data-a="play">${ic("play")}</button><button class="mvSb" id="mvSetB" data-a="set" aria-label="settings">${ic("gear")}</button><div id="mvGd"></div><div id="mvUR"><button class="urb" id="mvUd" data-a="undo" aria-label="undo">${ic("undo")}</button><button class="urb" id="mvRd" data-a="redo" aria-label="redo">${ic("redo")}</button></div><div id="mvPad"><div class="pdT">TOUCHPAD</div><div class="pdS" id="mvPdS"></div><div class="pdB"><button data-pd="-" aria-label="smaller">−</button><button data-pd="+" aria-label="bigger">+</button></div></div></div>
- <div class="mvBar"><button class="mvB sq sm" data-a="play" id="mvPlay" style="--c1:#38bdf8;--c2:#9b5cff">${ic("play")}</button><input class="mvr" id="mvSc" type="range" min="0" max="1000" value="0"><span id="mvTm">0:00.0</span></div>
+ <div id="mvStg"><canvas id="mvCv"></canvas><button class="mvFs" id="mvFs" data-a="fs" aria-label="fullscreen">${ic("expand")}</button><button class="mvFp" id="mvFp" data-a="play">${ic("play")}</button><button class="mvSb" id="mvSetB" data-a="set" aria-label="settings">${ic("gear")}</button><div id="mvGd"></div><div id="mvUR"><button class="urb" id="mvUd" data-a="undo" aria-label="undo">${ic("undo")}</button><button class="urb" id="mvRd" data-a="redo" aria-label="redo">${ic("redo")}</button></div><div id="mvPad"><div class="pdT">TOUCHPAD</div><div class="pdS" id="mvPdS"></div></div></div>
+ <div class="mvBar"><button class="mvB sq sm" data-a="play" id="mvPlay" style="--c1:#38bdf8;--c2:#9b5cff">${ic("play")}</button><input class="mvr" id="mvSc" type="range" min="0" max="1000" value="0"><span id="mvTm">0:00.0</span><div id="mvSz"><button data-pd="-" aria-label="smaller">−</button><button data-pd="+" aria-label="bigger">+</button></div></div>
  <div id="mvHd"><i></i></div><div id="mvTw"><div id="mvTl"></div><div id="mvPhc"></div></div><div id="mvCm"></div><div id="mvSh"><div id="mvShH"><i class="mvShG"></i><div class="mvShT"><b id="mvShB"></b><button class="mvShX" data-a="shx" aria-label="close">${ic("x")}</button></div></div><div id="mvPn"></div></div><div id="mvTabs"></div>`;
  d.style.setProperty("--sh",Math.round(innerHeight*.38)+"px");document.body.appendChild(d);tell(1);
  d.addEventListener("click",ev=>{if(E&&E.gt&&performance.now()-E.gt<550&&ev.target.closest&&!ev.target.closest(".tlCl")&&ev.target.closest("#mvCm,#mvSh,#mvTabs,#mvTi,#mvTH,#mvPn")){ev.stopPropagation();ev.preventDefault()}},true);d.addEventListener("click",onClick);peekBind();d.addEventListener("pointerdown",peekOn,true);d.addEventListener("pointerdown",moDrag);d.addEventListener("pointerdown",ovTlDrag);d.addEventListener("pointerdown",outTap);d.addEventListener("input",onInput);d.addEventListener("change",onChange);
