@@ -4659,18 +4659,21 @@ label.cc{position:relative;overflow:hidden;width:100%;height:46px;margin-top:8px
 
 /* ===== v88: size -/+ under the touchpad, keyframe bar (- diamonds +), KEY lane ===== */
 #mvPad{bottom:64px!important}
-#mvE #mvSz{display:flex!important;visibility:visible!important;position:absolute;z-index:6;right:6px;bottom:38px;width:26%;min-width:92px;max-width:150px;justify-content:center;gap:5px;margin:0;box-sizing:border-box;padding:0}
+#mvE #mvSz{display:none!important;visibility:visible!important;position:absolute;z-index:6;right:6px;bottom:38px;width:26%;min-width:92px;max-width:150px;justify-content:center;gap:5px;margin:0;box-sizing:border-box;padding:0}
 #mvE #mvSz button{flex:none;width:30px;height:20px;font-size:15px;border-width:1.2px;border-radius:7px;background:rgba(10,10,24,.28)}
-#mvStg.fs #mvSz,#mvStg.fs #mvKf{display:none!important}
+#mvE #mvPad.on+#mvSz{display:flex!important}
+#mvStg.fs #mvPad.on+#mvSz,#mvStg.fs #mvSz{display:none!important}
 #mvE #mvKf{position:absolute;z-index:6;right:68px;bottom:7px;display:flex;align-items:center;gap:3px}
 #mvE #mvKf button{all:unset;box-sizing:border-box;width:24px;height:22px;border:1.2px solid rgba(255,255,255,.75);border-radius:7px;color:#fff;font-size:15px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;background:rgba(10,10,24,.35);cursor:pointer;touch-action:manipulation}
 #mvE #mvKf button:active{background:rgba(255,255,255,.22);transform:scale(.92)}
-#mvE #mvKf button.ky{color:#ffd54a;border-color:#ffd54a}
+#mvE #mvKf button.ky{color:#ff2d95;border-color:#ff2d95}
+#mvE .mvBar #mvKf{grid-area:s;justify-self:end;align-self:center;position:static;right:auto;bottom:auto;margin-right:2px}
 #mvE #mvKf button svg{width:13px;height:13px}
-#mvE .tlLn b.kd{position:absolute;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;z-index:3;display:flex;align-items:center;justify-content:center;color:#ffd54a;cursor:pointer;touch-action:manipulation;filter:drop-shadow(0 0 2px #000)}
+#mvE .tlLn b.kd{position:absolute;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;z-index:3;display:flex;align-items:center;justify-content:center;color:#ff2d95;cursor:pointer;touch-action:manipulation;filter:drop-shadow(0 0 1.5px #000) drop-shadow(0 0 1.5px #000)}
 #mvE .tlLn b.kd svg{width:17px;height:17px}
-#mvE .tlLn b.kd svg path{stroke:#000;stroke-width:1.6}
-#mvE .tlLn b.kd.on{color:#fff;filter:drop-shadow(0 0 5px #ffd54a) drop-shadow(0 0 2px #000)}
+#mvE .tlLn b.kd svg path{stroke:#fff;stroke-width:2.4}
+#mvE .tlLn b.kd.on{color:#fff;filter:drop-shadow(0 0 5px #ff2d95) drop-shadow(0 0 1.5px #000)}
+#mvE .tlLn b.kd.on svg path{stroke:#ff2d95}
 #emTl .emAdd{width:70px;height:70px;border-radius:18px;border:0;background:linear-gradient(135deg,#7c5cff,#ff5fa2);box-shadow:0 6px 18px rgba(124,92,255,.45);gap:0;padding:2px}
 #emTl .emAdd b{font-size:34px}
 #emTl .emAdd span{font-size:8.5px;font-weight:800;line-height:1.1}
@@ -4980,7 +4983,7 @@ function addItem(o){snap();const it=Object.assign({x:.5,y:.45,s:1,r:0,anim:"none
  E.items.push(it);E.sel=E.items.length-1}
 function onClick(e){const el=e.target.closest("[data-a]");if(!el||!E)return;const a=el.dataset.a,v=el.dataset.v,it=E.items[E.sel];if(a==="set"){openSet();return}if(a==="undo"){undoAct();return}if(a==="redo"){redoAct();return}if(a==="cm"){cutAct(v);return}if(a!=="play")hideCm();
  switch(a){
- case"tladd":{const at=+v;pickMany(f=>addMedia(at,f))}break;case"tltr":trMenu(+v);break;
+ case"tladd":if(el.classList.contains("fx")){addHere();break}{const at=+v;pickMany(f=>addMedia(at,f))}break;case"tltr":trMenu(+v);break;
   case"trs":{const q=v.split(":"),sg=E.segs[+q[0]];if(sg){snap();if(q[1]==="none")delete sg.tr;else sg.tr={t:q[1],d:sg.tr?sg.tr.d:.8};tl();trMenu(+q[0]);if(sg.tr)trPrev(+q[0])}}break;
   case"trall":{const i=+v,q=E.segs[i];if(!q||!q.tr)break;snap();E.segs.forEach((x,j)=>{if(j<E.segs.length-1)x.tr=JSON.parse(JSON.stringify(q.tr))});tl();trMenu(i);toast_(T("সব জোড়ায় বসে গেছে ✓✓","Applied to every join ✓✓"))}break;case"trx":{const m=$("mvTrM");m&&m.remove()}break;case"trundo":undoAct();break;case"tradd":{const m=$("mvTrM");m&&m.remove();const at=+v;pickMany(f=>addMedia(at,f))}break;
   case"trok":{const m=$("mvTrM");m&&m.remove();const i=+v;if(E.segs[i]&&E.segs[i].tr){seekT(Math.max(0,offs()[i+1]-1.2));setPlay(true)}}break;
@@ -5105,7 +5108,7 @@ function kfUi(){if(!E)return;const sig=[E.kfm].concat(E.items.map(i=>i.kf)).map(
  if(E.kfLs!==sig){const first=E.kfLs===undefined;E.kfLs=sig;if(!first)tl()}
  const cur=clamp(curT(),0,totD());document.querySelectorAll("#mvTl .kd").forEach(nd=>{const r=TR[+nd.dataset.r],a=r&&(r.k==="m"?E.kfm:r.it&&r.it.kf),k=a&&a[+nd.dataset.i];nd.classList.toggle("on",!!k&&Math.abs(k.t-cur)<=KFE)})}
 /* ---- touchpad: move / resize the selected text, sticker or overlay - or, when nothing is selected, the photo itself ---- */
-function padSync(){const p=$("mvPad");if(!p||!E)return;if(!p.classList.contains("on"))p.classList.add("on");kfUi()}
+function padSync(){const p=$("mvPad");if(!p||!E)return;const on=!!kfTgt()||!!(E.cs&&E.cs.k==="m");if(p.classList.contains("on")!==on)p.classList.toggle("on",on);kfUi()}
 function bindPad(){const p=$("mvPad"),sf=$("mvPdS");if(!p||!sf)return;const P2=new Map();let g0=null,moved=0,pre=null;
  const pt=()=>{const it=E&&E.items[E.sel];return it&&(it.k==="t"||it.k==="s"||it.k==="v")?it:null};
  const stop=e=>e.stopPropagation();
@@ -5159,6 +5162,15 @@ function redoAct(){if(!E)return;if(E.playing)setPlay(false);const u=E.red&&E.red
 function shiftAfter(t,d){const e=1e-6,sh=r=>r&&r.map(g=>g[0]>=t-e?[g[0]+d,g[1]+d]:(g[1]>t+e?[g[0],g[1]+d]:g));
  E.items.forEach(it=>{const st=it.st||0;if(st>=t-e){it.st=st+d;if(it.en!=null)it.en+=d}else if(it.en!=null&&it.en>t+e)it.en+=d});
  const R=E.rg;if(R){R.f=sh(R.f);R.x=sh(R.x);R.a=sh(R.a);for(const k in R.o)R.o[k]=sh(R.o[k])}}
+/* add photo/video at the playhead: end of the timeline -> at the end; between two clips -> between them; inside a clip -> that clip is split there */
+function addHere(){pickMany(f=>{if(!E)return;const o=offs(),n=E.segs.length,t=clamp(curT(),0,totD()),M=.08;let at=n;
+ for(let g=0;g<n;g++){const q=E.segs[g],st=o[g],en=st+segLen(q);
+  if(t<=st+M){at=g;break}
+  if(t<en-M){snap();const d=(t-st)*(isV(q)?E.speed:1),s2={a:q.a+d,b:q.b,m:q.m,tr:q.tr};delete q.tr;q.b=q.a+d;
+   if(q.an){const a=q.an,b={},cut=segLen(q);q.an={};if(a.in)q.an.in=a.in;if(a.out)b.out=a.out;if(a.mid){if(a.mid.st<cut)q.an.mid=a.mid;else b.mid=Object.assign({},a.mid,{st:a.mid.st-cut})}s2.an=b;[q,s2].forEach(z=>{if(!Object.keys(z.an).length)delete z.an})}
+   E.segs.splice(g+1,0,s2);sync();at=g+1;break}
+  if(t<=en+M){at=g+1;break}}
+ addMedia(at,f)})}
 function addBtns(cls,pps){let h="";cls.forEach((c,i)=>{const x=c[1]*pps;if(i===cls.length-1)h+=`<div class="tlAd" data-a="tladd" data-v="${i+1}" style="left:${x+8}px" aria-label="add">+</div>`;else h+=`<div class="tlTr ${E.segs[i].tr?"on":""}" data-a="tltr" data-v="${i}" style="left:${x-12}px" aria-label="transition">+</div>`});return h}
 let trRaf=0;const trImgs={};
 function trImg(src){let i=trImgs[src];if(!i){i=new Image();i.src=src;trImgs[src]=i}return i}
@@ -5181,7 +5193,7 @@ function trPrev(i){const sg=E.segs[i];if(!sg||!sg.tr||!E.segs[i+1])return;const 
 function trMenu(i){let m=$("mvTrM");const q=E.segs[i];if(!q||!E.segs[i+1]){m&&m.remove();return}if(E.playing&&E.back==null)setPlay(false);
  const cur=q.tr?q.tr.t:"none",keep=m&&m.dataset.i===String(i),g0=m&&m.querySelector(".trG"),sc=keep&&g0?g0.scrollTop:0;if(m)m.remove();
  m=document.createElement("div");m.id="mvTrM";m.dataset.i=i;if(keep)m.style.animation="none";
- m.innerHTML=`<div class="trH"><b>${T("ট্রানজিশন · দুই ক্লিপের মাঝে","Transition · between clips")}</b><button data-a="trx" aria-label="close">✕</button></div><div class="trAct"><button data-a="tradd" data-v="${i+1}">${ic("plus")}<span>${T("এখানে ছবি/ভিডিও যোগ","Add photo/video here")}</span></button><button class="ud" data-a="trundo">${ic("undo")}<span>${T("আনডু","Undo")}</span></button>${q.tr?`<button class="trAll" data-a="trall" data-v="${i}">${ic("check")}${ic("check")}<span>${T("সব জোড়ায়","Apply to all")}</span></button>`:""}</div>`+(q.tr?`<div class="trD"><div class="mvH"><span>${T("সময়","Duration")}</span><span id="mvTrD">${q.tr.d.toFixed(1)}s</span></div><input class="mvr" type="range" data-k="trd" data-i="${i}" min="2" max="20" value="${Math.round(q.tr.d*10)}"></div>`:"")+`<div class="trG">${TRS.map(x=>`<button class="trT ${cur===x[0]?"on":""}" data-a="trs" data-v="${i}:${x[0]}"><canvas data-tr="${x[0]}" width="72" height="72"></canvas><span>${lbl(x)}</span></button>`).join("")}</div>`;
+ m.innerHTML=`<div class="trH"><b>${T("ট্রানজিশন · দুই ক্লিপের মাঝে","Transition · between clips")}</b><button data-a="trx" aria-label="close">✕</button></div>${q.tr?`<div class="trAct"><button class="trAll" data-a="trall" data-v="${i}">${ic("check")}${ic("check")}<span>${T("সব জোড়ায়","Apply to all")}</span></button></div>`:""}`+(q.tr?`<div class="trD"><div class="mvH"><span>${T("সময়","Duration")}</span><span id="mvTrD">${q.tr.d.toFixed(1)}s</span></div><input class="mvr" type="range" data-k="trd" data-i="${i}" min="2" max="20" value="${Math.round(q.tr.d*10)}"></div>`:"")+`<div class="trG">${TRS.map(x=>`<button class="trT ${cur===x[0]?"on":""}" data-a="trs" data-v="${i}:${x[0]}"><canvas data-tr="${x[0]}" width="72" height="72"></canvas><span>${lbl(x)}</span></button>`).join("")}</div>`;
  $("mvE").appendChild(m);const g1=m.querySelector(".trG");if(g1)g1.scrollTop=sc;if(!trRaf)trRaf=requestAnimationFrame(trLoop)}
 function pickMany(cb){const i=document.createElement("input");i.type="file";i.accept="image/*,video/*";i.multiple=true;i.style.cssText="position:fixed;left:-9999px";document.body.appendChild(i);i.onchange=()=>{if(i.files.length)cb(Array.from(i.files));setTimeout(()=>i.remove(),500)};i.click()}
 function pickOne(cb){const i=document.createElement("input");i.type="file";i.accept="image/*,video/*";i.style.cssText="position:fixed;left:-9999px";document.body.appendChild(i);i.onchange=()=>{if(i.files.length)cb(i.files[0]);setTimeout(()=>i.remove(),500)};i.click()}
@@ -5455,8 +5467,8 @@ async function open(file,ctx){
  E.segs=[{a:0,b:m.kind==="v"?E.te:E.pdur,m}];E.si=0;E.cg=0;E.cs=null;E.rg={f:null,x:null,a:null,o:{}};E.sc=0;
  const d=document.createElement("div");d.id="mvE";d.setAttribute("data-keep","1");
  d.innerHTML=`<div class="mvTop"><button class="mvB sq cls" data-a="close" aria-label="close">${ic("x")}</button><span class="mvTtl">MIRVO EDIT</span><button class="mvB save" data-a="save">${ic("save")}${T("সেভ","Save")}</button><button class="mvB mvpost" data-a="post">${ic("check")}${E.ctx==="story"?T("স্ট্যাটাস পোস্ট","Post Status"):T("পোস্ট","Post")}</button></div>
- <div id="mvStg"><canvas id="mvCv"></canvas><button class="mvFs" id="mvFs" data-a="fs" aria-label="fullscreen">${ic("expand")}</button><button class="mvFp" id="mvFp" data-a="play">${ic("play")}</button><button class="mvSb" id="mvSetB" data-a="set" aria-label="settings">${ic("gear")}</button><div id="mvGd"></div><div id="mvUR"><button class="urb" id="mvUd" data-a="undo" aria-label="undo">${ic("undo")}</button><button class="urb" id="mvRd" data-a="redo" aria-label="redo">${ic("redo")}</button></div><div id="mvPad"><div class="pdT">TOUCHPAD</div><div class="pdS" id="mvPdS"></div></div><div id="mvSz"><button data-pd="-" aria-label="smaller">−</button><button data-pd="+" aria-label="bigger">+</button></div><div id="mvKf"><button data-kf="del" aria-label="remove key">−</button><button class="ky" data-kf="next" aria-label="next key"><svg viewBox="0 0 24 24"><path d="M12 3l9 9-9 9-9-9z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button><button data-kf="add" aria-label="add key">+</button></div></div>
- <div class="mvBar"><button class="mvB sq sm" data-a="play" id="mvPlay" style="--c1:#38bdf8;--c2:#9b5cff">${ic("play")}</button><input class="mvr" id="mvSc" type="range" min="0" max="1000" value="0"><span id="mvTm">0:00.0</span></div>
+ <div id="mvStg"><canvas id="mvCv"></canvas><button class="mvFs" id="mvFs" data-a="fs" aria-label="fullscreen">${ic("expand")}</button><button class="mvFp" id="mvFp" data-a="play">${ic("play")}</button><button class="mvSb" id="mvSetB" data-a="set" aria-label="settings">${ic("gear")}</button><div id="mvGd"></div><div id="mvUR"><button class="urb" id="mvUd" data-a="undo" aria-label="undo">${ic("undo")}</button><button class="urb" id="mvRd" data-a="redo" aria-label="redo">${ic("redo")}</button></div><div id="mvPad"><div class="pdT">TOUCHPAD</div><div class="pdS" id="mvPdS"></div></div><div id="mvSz"><button data-pd="-" aria-label="smaller">−</button><button data-pd="+" aria-label="bigger">+</button></div></div>
+ <div class="mvBar"><button class="mvB sq sm" data-a="play" id="mvPlay" style="--c1:#38bdf8;--c2:#9b5cff">${ic("play")}</button><input class="mvr" id="mvSc" type="range" min="0" max="1000" value="0"><span id="mvTm">0:00.0</span><div id="mvKf"><button data-kf="del" aria-label="remove key">−</button><button class="ky" data-kf="next" aria-label="next key"><svg viewBox="0 0 24 24"><path d="M12 3l9 9-9 9-9-9z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button><button data-kf="add" aria-label="add key">+</button></div></div>
  <div id="mvHd"><i></i></div><div id="mvTw"><div id="mvTl"></div><div id="mvPhc"></div></div><div id="mvCm"></div><div id="mvSh"><div id="mvShH"><i class="mvShG"></i><div class="mvShT"><b id="mvShB"></b><button class="mvShX" data-a="shx" aria-label="close">${ic("x")}</button></div></div><div id="mvPn"></div></div><div id="mvTabs"></div>`;
  d.style.setProperty("--sh",Math.round(innerHeight*.38)+"px");document.body.appendChild(d);tell(1);
  d.addEventListener("click",ev=>{if(E&&E.gt&&performance.now()-E.gt<550&&ev.target.closest&&!ev.target.closest(".tlCl")&&ev.target.closest("#mvCm,#mvSh,#mvTabs,#mvTi,#mvTH,#mvPn")){ev.stopPropagation();ev.preventDefault()}},true);d.addEventListener("click",onClick);d.addEventListener("click",kfClick);peekBind();d.addEventListener("pointerdown",peekOn,true);d.addEventListener("pointerdown",moDrag);d.addEventListener("pointerdown",ovTlDrag);d.addEventListener("pointerdown",outTap);d.addEventListener("input",onInput);d.addEventListener("change",onChange);
