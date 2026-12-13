@@ -4843,15 +4843,16 @@ function panel(){const p=$("mvPn");if(!p||!E)return;const it=E.items[E.sel];let 
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const dmCv=k=>`<canvas data-dm="${k}" width="144" height="144" style="width:${k[0]==="o"&&k[1]==="v"?"44px;height:44px;border-radius:10px":"100%;height:100%;border-radius:inherit"};object-fit:cover;display:block"></canvas>`;
 let dmRaf=0,dmLast=0,dmBuf=null;const dmM={};
-const DM={};"garden sunset night bokeh cat green blue black white auto".split(" ").forEach(n=>{const i=new Image();i.onload=()=>{if(E&&E.sh){if(E.tab==="filters")drawThumbs();if(E.tab==="adjust")drawAdjThumbs()}};i.src="demo/"+n+".jpg";DM[n]=i});
+const DM={};"garden sunset night bokeh cat green blue black white auto dog bird butterfly fish person tree flower rabbit".split(" ").forEach(n=>{const i=new Image();i.onload=()=>{if(E&&E.sh){if(E.tab==="filters")drawThumbs();if(E.tab==="adjust")drawAdjThumbs()}};i.src="demo/"+n+".jpg";DM[n]=i});
+const DMP=["dog","bird","butterfly","fish","person","tree","flower","rabbit","cat","garden"],dmH=(v,o)=>{let h=o|0;for(let i=0;i<v.length;i++)h=(h*31+v.charCodeAt(i))>>>0;return DMP[h%DMP.length]};
 function dmStart(){if(!dmRaf)dmRaf=requestAnimationFrame(dmDraw)}
 function dmDraw(ms){const cs=E&&E.sh?document.querySelectorAll("#mvPn canvas[data-dm]"):[];if(!cs.length){dmRaf=0;return}
  dmRaf=requestAnimationFrame(dmDraw);if(ms-dmLast<100)return;dmLast=ms;const t=ms/1000;
  cs.forEach(c=>{const r=c.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth)return;const[k,v]=c.dataset.dm.split(":");try{
   if(k==="x"||k==="o")dmFx(c,k,v,t);else dmOv(c,k,v,t)}catch(e){}})}
-function dmFx(c,k,v,t){const pic=DM[k==="x"?(/glitch|rgb|vhs|flash|strobe/.test(v)?"night":/mirror|wave/.test(v)?"sunset":"garden"):(/vignette|fr|cinema|lines/.test(v)?"garden":"night")];if(!pic.naturalWidth)return;const keep={el:E.el,mw:E.mw,mh:E.mh,rot:E.rot,flip:E.flip,filt:E.filt,fx:E.fx,ovs:E.ovs,items:E.items,still:E.still,px:E.px,py:E.py,zoom:E.zoom},b0=base;
+function dmFx(c,k,v,t){const pic=DM[dmH(v,k==="x"?3:7)];if(!pic||!pic.naturalWidth)return;const keep={el:E.el,mw:E.mw,mh:E.mh,rot:E.rot,flip:E.flip,filt:E.filt,fx:E.fx,ovs:E.ovs,items:E.items,still:E.still,px:E.px,py:E.py,zoom:E.zoom},b0=base;
  try{Object.assign(E,{el:pic,mw:pic.naturalWidth,mh:pic.naturalHeight,rot:0,flip:false,filt:"orig",fx:k==="x"?v:"none",ovs:k==="o"?{[v]:true}:{},items:[],still:true,px:0,py:0,zoom:1});base=dmBuf||(dmBuf=mk(144,144));render0(c,t)}finally{base=b0;Object.assign(E,keep)}}
-function dmOv(c,k,v,t){const ov=E.items[E.sel];if(!ov||ov.k!=="v")return;const bn=k==="ovbm"?(/screen|light/.test(v)?"bokeh":/multiply|darken/.test(v)?"white":"garden"):k==="ovck"?(v==="none"?"green":v):k==="ovmv"?"white":"cat",pic=DM[bn],bg=DM[k==="ovbm"?"sunset":"garden"];if(!pic||!pic.naturalWidth||!bg.naturalWidth)return;const m={el:pic,w:pic.naturalWidth,h:pic.naturalHeight};
+function dmOv(c,k,v,t){const ov=E.items[E.sel];if(!ov||ov.k!=="v")return;const bn=k==="ovbm"?(/screen|light/.test(v)?"bokeh":/multiply|darken/.test(v)?"white":"garden"):k==="ovck"?(v==="none"?"green":v):k==="ovmv"?"white":dmH(v,11),pic=DM[bn],bg=DM[k==="ovbm"?"sunset":"garden"];if(!pic||!pic.naturalWidth||!bg.naturalWidth)return;const m={el:pic,w:pic.naturalWidth,h:pic.naturalHeight};
  const g=c.getContext("2d"),W=144,q=Math.max(W/m.w,W/m.h),dw=m.w*q,dh=m.h*q,it={k:"v",st:0,mk:"none"};let src=m.el;
  g.globalCompositeOperation="source-over";g.globalAlpha=1;g.fillStyle="#111";g.fillRect(0,0,W,W);g.save();
  if(k==="bm"||k==="ovbm"){g.drawImage(bg,0,0,W,W);g.globalCompositeOperation=v}
@@ -4864,11 +4865,11 @@ function dmOv(c,k,v,t){const ov=E.items[E.sel];if(!ov||ov.k!=="v")return;const b
  g.drawImage(src,-dw/2,-dh/2,dw,dh);g.restore()}
 function drawAdjThumbs(){document.querySelectorAll("#mvPn canvas[data-adj]").forEach(c=>{const k=c.dataset.adj,g=c.getContext("2d"),W=64;g.fillStyle="#000";g.fillRect(0,0,W,W);let f="";
  if(k==="br")f="brightness(1.5)";else if(k==="ct")f="contrast(1.7)";else if(k==="sa")f="saturate(2.1)";else if(k==="wm")f="sepia(.55) saturate(1.5) hue-rotate(-12deg)";else if(k==="fd")f="contrast(.75) brightness(1.18) saturate(.8)";else if(k==="bl")f="blur(2.5px)";
- try{g.filter=f||"none"}catch(e){}try{g.drawImage(DM.cat,0,0,W,W)}catch(e){}g.filter="none";
+ try{g.filter=f||"none"}catch(e){}try{g.drawImage(DM[dmH(k,2)]||DM.cat,0,0,W,W)}catch(e){}g.filter="none";
  if(k==="vg"){const r=g.createRadialGradient(W/2,W/2,W*.18,W/2,W/2,W*.75);r.addColorStop(0,"rgba(0,0,0,0)");r.addColorStop(1,"rgba(0,0,0,.92)");g.fillStyle=r;g.fillRect(0,0,W,W)}
  if(k==="gr"){for(let i=0;i<260;i++){g.fillStyle="rgba("+(i%2?255:0)+","+(i%2?255:0)+","+(i%2?255:0)+",.55)";g.fillRect(Math.random()*W,Math.random()*W,1.6,1.6)}}})}
 function drawThumbs(){document.querySelectorAll("#mvPn canvas[data-th]").forEach(c=>{const f=FILTERS.find(x=>x[0]===c.dataset.th)[3],g=c.getContext("2d");g.fillStyle="#000";g.fillRect(0,0,52,52);
- const pic=DM.garden,s=52/600;try{g.filter=`brightness(${f.b||1}) contrast(${f.c||1}) saturate(${f.s||1})`+(f.sep?` sepia(${f.sep})`:"")+(f.g?` grayscale(${f.g})`:"")}catch(e){}
+ const pic=DM[dmH(c.dataset.th,5)]||DM.garden,s=52/600;try{g.filter=`brightness(${f.b||1}) contrast(${f.c||1}) saturate(${f.s||1})`+(f.sep?` sepia(${f.sep})`:"")+(f.g?` grayscale(${f.g})`:"")}catch(e){}
  try{g.drawImage(pic,0,0,52,52)}catch(e){}g.filter="none";if(f.t){g.globalCompositeOperation=f.t[1];g.globalAlpha=f.t[2];g.fillStyle=f.t[0];g.fillRect(0,0,52,52);g.globalCompositeOperation="source-over";g.globalAlpha=1}})}
 function shSet(on){const s=$("mvSh");if(!s||!E)return;const was0=E.sh;E.sh=!!on;if(on&&!was0){E.shS=mkSnap();E.shL=(E.und||[]).length;E.shG=gCap()}if(!on){E.pk=null;E.pv=null;E.pe=null;E.tbd=0;E.prev=null}s.classList.toggle("on",!!on);s.classList.toggle("pk",!!on&&(E.tab==="motion"||E.tab==="olay"||E.tab==="adjust"||E.tab==="crop"||!!PICK[E.tab]||(E.tab==="text"&&!!E.tbd)));s.classList.toggle("tb",!!on&&E.tab==="text");thDock();
  let ok=$("mvShOk");if(!ok){ok=document.createElement("button");ok.id="mvShOk";ok.className="mvShOk";ok.setAttribute("data-a","pkok");ok.setAttribute("aria-label","apply");ok.innerHTML=ic("check");const xb=s.querySelector(".mvShX");if(xb)xb.before(ok)}
@@ -5334,9 +5335,9 @@ function moBoard(){E.aci=clamp(E.aci||0,0,E.segs.length-1);E.akd=E.akd||"in";con
  `<div class="mvGrid">${none}${moList(k).map((x,i)=>tile("cap",k+":"+x[0],lbl(x),`<canvas data-ca="${x[0]}" width="72" height="72"></canvas><i class="mvAI">${ic(x[3])}</i>${cur===x[0]?'<i class="mvTk">\u2713</i>':""}`,pal(i),cur===x[0])).join("")}</div>`}
 let moRaf=0,moImg=null;
 function moDraw(){const cs=E&&E.sh&&E.tab==="motion"?document.querySelectorAll("#mvPn canvas[data-ca]"):[];if(!cs.length){moRaf=0;return}
- moImg=DM.cat;
+ moImg=DM.cat;const MIL=["dog","bird","butterfly","fish","person","tree","flower","rabbit","cat"];
  const now=performance.now()/1000,k=E.akd;
- cs.forEach(c=>{const g=c.getContext("2d"),t=k==="mid"?now%2:Math.min(1,now%1.6),d=k==="mid"?2:1,o=moCalc(k,c.dataset.ca,t/d,t,d,mo0());
+ cs.forEach((c,ci)=>{moImg=DM[MIL[ci%MIL.length]]||DM.cat;const g=c.getContext("2d"),t=k==="mid"?now%2:Math.min(1,now%1.6),d=k==="mid"?2:1,o=moCalc(k,c.dataset.ca,t/d,t,d,mo0());
   g.filter="none";g.globalAlpha=1;g.fillStyle="#000";g.fillRect(0,0,72,72);g.save();g.globalAlpha=clamp(o.al,0,1);try{if(o.bl>.3)g.filter=`blur(${(o.bl/4).toFixed(1)}px)`}catch(e){}
   g.translate(36+o.dx*72,36+o.dy*72);g.rotate(o.rot);g.scale(o.sc*o.sx,o.sc*o.sy);try{g.drawImage(moImg,-30,-30,60,60)}catch(e){}g.restore();
   if(o.gl>.02)for(let i=0;i<4;i++){const y=rnd(Math.floor(now*12),i)*64;g.drawImage(c,0,y,72,8,(rnd(i,Math.floor(now*12))-.5)*24*o.gl,y,72,8)}
