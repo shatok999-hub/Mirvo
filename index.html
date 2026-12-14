@@ -4050,13 +4050,16 @@ function render0(cv,te,pv){
  if(isFx("dizzy")){sway=Math.sin(te*2.2)*.1*k;zoom*=1.12+.08*Math.sin(te*4.4)*k}
 
  const sw=E.rot%2?E.mh:E.mw,sh=E.rot%2?E.mw:E.mh,sc=Math.max(W/sw,H/sh)*zoom;
- const X=trAt(E.still?null:pv?curT():te),A=moAt(E.still?null:pv?curT():te);
+ moAsp=H/W;const X=trAt(E.still?null:pv?curT():te),A=moAt(E.still?null:pv?curT():te);
  bg.save();try{bg.filter=filterStr()+(A.bl>.3?` blur(${(A.bl*u).toFixed(1)}px)`:"")}catch(e){}
  if(X){if(X.prev){const m=X.prev.m,q=Math.max(W/m.w,H/m.h);try{bg.drawImage(m.el,(W-m.w*q)/2,(H-m.h*q)/2,m.w*q,m.h*q)}catch(e){}}
   bg.globalAlpha=X.al;if(X.clip<1){bg.beginPath();bg.rect(0,0,W*X.clip,H);bg.clip()}bg.translate(X.dx*W,X.dy*H)}
  const zz=sc*(X?X.zm:1);
- bg.globalAlpha*=clamp(A.al,0,1);bg.translate(W/2+E.px*W+sx+A.dx*W,H/2+E.py*H+sy+A.dy*H);bg.rotate(A.rot);bg.scale(A.sc*A.sx,A.sc*A.sy);bg.rotate(E.rot*Math.PI/2+sway);bg.scale(E.flip?-zz:zz,zz);
- try{bg.drawImage(E.el,-E.mw/2,-E.mh/2,E.mw,E.mh)}catch(e){}
+ const ga=bg.globalAlpha,tt=E.still?null:pv?curT():te,
+  cov=Ao=>{if(!Ao.cv)return 1;const th=Ao.rot+E.rot*Math.PI/2+sway,c=Math.cos(th),sn=Math.sin(th),r2=E.rot%2,hw=(r2?E.mh:E.mw)/2*zz*Ao.sc*Ao.sx,hh=(r2?E.mw:E.mh)/2*zz*Ao.sc*Ao.sy,tx=E.px*W+sx+Ao.dx*W,ty=E.py*H+sy+Ao.dy*H;let m=1;for(const cn of [[-W/2,-H/2],[W/2,-H/2],[-W/2,H/2],[W/2,H/2]]){const x=cn[0]-tx,y=cn[1]-ty;m=Math.max(m,Math.abs(x*c+y*sn)/hw,Math.abs(-x*sn+y*c)/hh)}return Math.min(m*1.01,1.8)},
+  dr=(Ao,al)=>{const m=cov(Ao);bg.save();bg.globalAlpha=ga*clamp(Ao.al,0,1)*al;bg.translate(W/2+E.px*W+sx+Ao.dx*W,H/2+E.py*H+sy+Ao.dy*H);bg.rotate(Ao.rot);bg.scale(Ao.sc*Ao.sx*m,Ao.sc*Ao.sy*m);bg.rotate(E.rot*Math.PI/2+sway);bg.scale(E.flip?-zz:zz,zz);try{bg.drawImage(E.el,-E.mw/2,-E.mh/2,E.mw,E.mh)}catch(e){}bg.restore()};
+ let nb=0;if(A.mb&&tt!=null){const B=moAt(tt-.03);nb=(Math.abs(A.dx-B.dx)*1.2+Math.abs(A.dy-B.dy)+Math.abs(A.rot-B.rot)*.6+Math.abs(A.sc-B.sc)*.8)>.006}
+ if(nb){const N=5;for(let i=0;i<N;i++)dr(i===N-1?A:moAt(tt-.03*(N-1-i)/(N-1)),1/(i+1))}else dr(A,1);
  bg.restore();bg.filter="none";
  const f=(FILTERS.find(x=>x[0]===E.filt)||FILTERS[0])[3];
  if(f.t){bg.globalCompositeOperation=f.t[1];bg.globalAlpha=f.t[2]*E.fInt;bg.fillStyle=f.t[0];bg.fillRect(0,0,W,H)}
@@ -5308,11 +5311,12 @@ function openEmpty(ctx){if($("mvE"))return;const d=document.createElement("div")
 /* ---------- clip animation: start / middle / end ---------- */
 Object.assign(P,{motion:"M3 7h7M2 12h6M3 17h7M16 18a6 6 0 100-12 6 6 0 000 12z",al:"M19 12H5M11 6l-6 6 6 6",au:"M12 19V5M6 11l6-6 6 6",ad:"M12 5v14M6 13l6 6 6-6"});
 /* [id, English, Bengali, icon] — start and end share one list (end plays it outwards) */
-const MIO=[["pend1","Pendulum 1","পেন্ডুলাম ১","rot"],["pend2","Pendulum 2","পেন্ডুলাম ২","rot"],["zrot","Zoom Rotate","জুম রোটেট","rot"],["drop","Drop In","ড্রপ","bounce"],["elastic","Elastic","ইলাস্টিক","spark"],["door","Door Swing","দরজা","flip"],["cube","Cube Slide","কিউব","arrow"],["unfold","Unfold","আনফোল্ড","expand"],["slam","Slam","স্ল্যাম","bolt"],["twist","Twist","টুইস্ট","rot"],["tvoff","TV Off","টিভি অফ","eye"],["wipe","Wipe","ওয়াইপ","arrow"],["rise","Rise","রাইজ","au"],["spiral","Spiral","স্পাইরাল","rot"],["stretchy","Stretch Pop","স্ট্রেচ","expand"],["lensin","Lens Zoom","লেন্স","camera"],["squash","Squash","স্কোয়াশ","bounce"],["shutter","Shutter","শাটার","eye"],["ghost","Ghost","ঘোস্ট","ring"],["tumble","Tumble","টাম্বল","rot"],["zwhip","Zoom Whip","জুম হুইপ","speed"],["fade","Fade","ফেড","eye"],["small","Zoom Small","ছোট জুম","shrink"],["big","Zoom Big","বড় জুম","expand"],["left","Left","বাম","al"],["right","Right","ডান","arrow"],["top","Top","উপর","au"],["bottom","Bottom","নিচ","ad"],["spin","Spin","স্পিন","rot"],["swirl","Swirl","ঘূর্ণি","rot"],["pop","Pop","পপ","spark"],["bounce","Bounce","বাউন্স","bounce"],["flip","Flip","ফ্লিপ","flip"],["flipv","Flip V","খাড়া ফ্লিপ","flip"],["blur","Blur","ব্লার","ring"],["flash","Flash","ফ্ল্যাশ","bolt"],["whip","Whip","হুইপ","speed"],["glitch","Glitch","গ্লিচ","glitch"],["roll","Roll","গড়ানো","rot"],["zblur","Zoom Blur","জুম ব্লার","expand"],["rotin","Rotate","ঘুরে আসা","rot"],["slf","Slide Fade L","স্লাইড ফেড বাম","al"],["srf","Slide Fade R","স্লাইড ফেড ডান","arrow"],["suf","Slide Fade Up","স্লাইড ফেড উপর","au"],["sdf","Slide Fade Down","স্লাইড ফেড নিচ","ad"],["sqx","Squeeze H","আড়াআড়ি চাপ","flip"],["sqy","Squeeze V","খাড়া চাপ","flip"],["strch","Stretch","টান","speed"],["tilt","Tilt Slide","হেলে আসা","layers"],["shk","Shake In","কাঁপুনি","glitch"],["rgb","RGB Glitch","আরজিবি গ্লিচ","glitch"]];
-const MMID=[["pend1","Pendulum 1","পেন্ডুলাম ১","rot"],["pend2","Pendulum 2","পেন্ডুলাম ২","rot"],["hb2","Double Beat","ডাবল বিট","heart"],["tremor","Tremor","কম্পন","bolt"],["slowspin","Slow Spin","ধীর স্পিন","rot"],["breath","Breathe","শ্বাস","cloud"],["bob","Bob","বব","bounce"],["pump","Pump","পাম্প","music"],["snap","Snap Tilt","স্ন্যাপ","rot"],["sweep","Sweep","সুইপ","arrow"],["hyper","Hyper","হাইপার","speed"],["flipl","Flip Loop","ফ্লিপ লুপ","flip"],["lens","Lens Breathe","লেন্স","camera"],["tilt2","Tilt Sway","টিল্ট","moon"],["jolt","Jolt","ঝটকা","bolt"],["zwave","Zoom Wave","জুম ওয়েভ","expand"],["rotp","Rock Pulse","রক পাল্স","music"],["fadep","Fade Pulse","ফেড পাল্স","eye"],["kin","Ken Burns In","কেন বার্নস ইন","camera"],["kout","Ken Burns Out","কেন বার্নস আউট","camera"],["cine","Cinematic","সিনেমাটিক","vid"],["panl","Pan Left","বামে প্যান","al"],["panr","Pan Right","ডানে প্যান","arrow"],["panu","Pan Up","উপরে প্যান","au"],["pand","Pan Down","নিচে প্যান","ad"],["pulse","Pulse","পাল্স","sun"],["beat","Beat Zoom","বিট জুম","music"],["heart","Heartbeat","হার্টবিট","heart"],["swing","Swing","দোলা","moon"],["float","Float","ভাসা","cloud"],["shake","Shake","কাঁপা","glitch"],["jelly","Jelly","জেলি","smile"],["rock","3D Rock","থ্রিডি দোল","diamond"],["wobble","Wobble","টলমল","flame"],["spin","Full Spin","পুরো ঘোরা","rot"],["flicker","Flicker","ঝিকিমিকি","bolt"],["blur","Blur Pulse","ব্লার পাল্স","ring"],["glitch","Glitch","গ্লিচ","glitch"],["drift","Drift","ভেসে চলা","cloud"],["sway","Sway","দুলুনি","moon"],["hop","Hop","লাফ","bounce"],["orbit","Orbit","ঘূর্ণন","rot"],["punch","Punch Zoom","পাঞ্চ জুম","bolt"],["dream","Dreamy","স্বপ্নিল","spark"],["vhs","VHS","ভিএইচএস","vid"],["tilt3","3D Tilt","থ্রিডি হেলা","diamond"],["glowp","Glow Pulse","গ্লো পাল্স","sun"],["dolly","Dolly Zoom","ডলি জুম","camera"],["strobe","Strobe","স্ট্রোব","eye"]];
+const MIO=[["pend1","Pendulum 1","পেন্ডুলাম ১","rot"],["pend2","Pendulum 2","পেন্ডুলাম ২","rot"],["swingd","Swing Down","সুইং ডাউন","rot"],["slideo","Slide Overshoot","স্লাইড","arrow"],["zpunch","Zoom Punch","জুম পাঞ্চ","expand"],["spset","Spin Settle","স্পিন সেটল","rot"],["spiralz","Spiral Zoom","স্পাইরাল জুম","rot"],["flip3d","Flip 3D","ফ্লিপ থ্রিডি","flip"],["door2","Door Hinge","দরজা","flip"],["parallax","Parallax","প্যারালাক্স","arrow"],["cpush","Cinematic Push","সিনেমাটিক","camera"],["focus","Focus Pull","ফোকাস","ring"],["risef","Rise Fade","রাইজ","au"],["gtreveal","Glitch Reveal","গ্লিচ","glitch"],["dropb","Drop Bounce","ড্রপ","bounce"],["elast","Elastic Pop","ইলাস্টিক","spark"],["fade","Fade","ফেড","eye"],["small","Zoom Small","ছোট জুম","shrink"],["big","Zoom Big","বড় জুম","expand"],["left","Left","বাম","al"],["right","Right","ডান","arrow"],["top","Top","উপর","au"],["bottom","Bottom","নিচ","ad"],["spin","Spin","স্পিন","rot"],["swirl","Swirl","ঘূর্ণি","rot"],["pop","Pop","পপ","spark"],["bounce","Bounce","বাউন্স","bounce"],["flip","Flip","ফ্লিপ","flip"],["flipv","Flip V","খাড়া ফ্লিপ","flip"],["blur","Blur","ব্লার","ring"],["flash","Flash","ফ্ল্যাশ","bolt"],["whip","Whip","হুইপ","speed"],["glitch","Glitch","গ্লিচ","glitch"],["roll","Roll","গড়ানো","rot"],["zblur","Zoom Blur","জুম ব্লার","expand"],["rotin","Rotate","ঘুরে আসা","rot"],["slf","Slide Fade L","স্লাইড ফেড বাম","al"],["srf","Slide Fade R","স্লাইড ফেড ডান","arrow"],["suf","Slide Fade Up","স্লাইড ফেড উপর","au"],["sdf","Slide Fade Down","স্লাইড ফেড নিচ","ad"],["sqx","Squeeze H","আড়াআড়ি চাপ","flip"],["sqy","Squeeze V","খাড়া চাপ","flip"],["strch","Stretch","টান","speed"],["tilt","Tilt Slide","হেলে আসা","layers"],["shk","Shake In","কাঁপুনি","glitch"],["rgb","RGB Glitch","আরজিবি গ্লিচ","glitch"]];
+const MMID=[["pend1","Pendulum 1","পেন্ডুলাম ১","rot"],["pend2","Pendulum 2","পেন্ডুলাম ২","rot"],["hand","Handheld","হ্যান্ডহেল্ড","camera"],["hb2","Double Beat","ডাবল বিট","heart"],["breath","Breathe","শ্বাস","cloud"],["sweep","Sweep","সুইপ","arrow"],["tilt2","Tilt Sway","টিল্ট","moon"],["jolt","Jolt","ঝটকা","bolt"],["zwave","Zoom Wave","জুম ওয়েভ","expand"],["rotp","Rock Pulse","রক পাল্স","music"],["lens","Lens Breathe","লেন্স","camera"],["kin","Ken Burns In","কেন বার্নস ইন","camera"],["kout","Ken Burns Out","কেন বার্নস আউট","camera"],["cine","Cinematic","সিনেমাটিক","vid"],["panl","Pan Left","বামে প্যান","al"],["panr","Pan Right","ডানে প্যান","arrow"],["panu","Pan Up","উপরে প্যান","au"],["pand","Pan Down","নিচে প্যান","ad"],["pulse","Pulse","পাল্স","sun"],["beat","Beat Zoom","বিট জুম","music"],["heart","Heartbeat","হার্টবিট","heart"],["swing","Swing","দোলা","moon"],["float","Float","ভাসা","cloud"],["shake","Shake","কাঁপা","glitch"],["jelly","Jelly","জেলি","smile"],["rock","3D Rock","থ্রিডি দোল","diamond"],["wobble","Wobble","টলমল","flame"],["spin","Full Spin","পুরো ঘোরা","rot"],["flicker","Flicker","ঝিকিমিকি","bolt"],["blur","Blur Pulse","ব্লার পাল্স","ring"],["glitch","Glitch","গ্লিচ","glitch"],["drift","Drift","ভেসে চলা","cloud"],["sway","Sway","দুলুনি","moon"],["hop","Hop","লাফ","bounce"],["orbit","Orbit","ঘূর্ণন","rot"],["punch","Punch Zoom","পাঞ্চ জুম","bolt"],["dream","Dreamy","স্বপ্নিল","spark"],["vhs","VHS","ভিএইচএস","vid"],["tilt3","3D Tilt","থ্রিডি হেলা","diamond"],["glowp","Glow Pulse","গ্লো পাল্স","sun"],["dolly","Dolly Zoom","ডলি জুম","camera"],["strobe","Strobe","স্ট্রোব","eye"]];
 const MK=[["in","Start","শুরু"],["mid","Middle","মাঝে"],["out","End","শেষ"]];
 const moList=k=>k==="mid"?MMID:MIO,moName=(k,n)=>lbl(moList(k).find(x=>x[0]===n)||["","",""]);
-const mo0=()=>({dx:0,dy:0,sc:1,sx:1,sy:1,rot:0,al:1,bl:0,va:0,gl:0});
+let moAsp=1.78;const ex4=x=>1-Math.pow(1-clamp(x,0,1),4),bk4=x=>{x=clamp(x,0,1)-1;return 1+2.70158*x*x*x+1.70158*x*x};
+const mo0=()=>({dx:0,dy:0,sc:1,sx:1,sy:1,rot:0,al:1,bl:0,va:0,gl:0,cv:0,mb:0});
 /* kind, preset, progress 0..1, seconds inside the window, window length */
 function moCalc(k,n,p,t,d,o){
  if(k!=="mid"){const q=clamp(k==="in"?1-ease(p):ease(p),0,1),f=()=>o.al*=1-q;switch(n){
@@ -5329,29 +5333,24 @@ function moCalc(k,n,p,t,d,o){
    case"slf":o.dx-=.45*q;f();break;case"srf":o.dx+=.45*q;f();break;case"suf":o.dy-=.45*q;f();break;case"sdf":o.dy+=.45*q;f();break;
    case"sqx":o.sx*=Math.max(.01,1-q);f();break;case"sqy":o.sy*=Math.max(.01,1-q);f();break;case"strch":o.sx*=1+1.5*q;f();break;
    case"tilt":o.rot+=q*.3;o.dx-=q*.35;f();break;case"shk":o.dx+=Math.sin(p*60)*.05*q;o.al*=1-.5*q;break;case"rgb":o.gl=Math.max(o.gl,.8*q);o.bl+=4*q;f();break;
-  case"zrot":o.rot+=(k==="in"?-1:1)*q*Math.PI;o.sc*=1+1.4*q;f();break;
-  case"drop":{const z=k==="in"?p:1-p;o.dy-=(1-bo(z))*1.1;o.sy*=1+.5*Math.max(0,.2-Math.abs(z-.55));o.al*=clamp(z*8,0,1)}break;
-  case"elastic":{const z=k==="in"?p:1-p;o.sc*=Math.max(.01,1-Math.pow(1-z,3)*Math.cos(z*Math.PI*5));o.al*=clamp(z*6,0,1)}break;
-  case"door":o.sx*=Math.max(.02,Math.cos(q*Math.PI/2));o.dx-=(k==="in"?1:-1)*q*.3;f();break;
-  case"cube":o.dx+=(k==="in"?1:-1)*q*.55;o.sx*=1-.45*q;o.sy*=1-.1*q;f();break;
-  case"unfold":o.sy*=Math.max(.02,1-q);o.dy-=q*.2;f();break;
-  case"slam":{const z=k==="in"?p:1-p;o.sc*=1+2.5*Math.pow(1-z,3);o.al*=clamp(z*8,0,1);o.dx+=Math.sin(z*50)*.02*(1-z)}break;
-  case"twist":o.rot+=(k==="in"?1:-1)*q*1.4;o.sc*=1-.5*q;o.bl+=8*q;f();break;
-  case"tvoff":o.sy*=Math.max(.01,1-Math.min(1,q*1.6));o.sx*=Math.max(.01,1-Math.max(0,q*1.6-.6)*2.5);o.va=Math.max(o.va,.5*q);break;
-  case"wipe":o.dx+=(k==="in"?-1:1)*q*.25;o.al*=1-q;break;
-  case"rise":o.dy+=q*.3;o.sc*=1-.15*q;f();break;
-  case"spiral":o.rot+=(k==="in"?-1:1)*q*Math.PI*4;o.sc*=Math.max(.01,1-q);f();break;
-  case"stretchy":o.sx*=1+2.2*q;o.sy*=1-.5*q;f();break;
-  case"lensin":o.sc*=1+1.2*q;o.bl+=12*q;o.gl=Math.max(o.gl,.5*q);f();break;
-  case"squash":{const z=k==="in"?p:1-p,m=Math.pow(1-z,2)*Math.abs(Math.cos(z*9));o.sy*=1-.5*m;o.sx*=1+.3*m;o.al*=clamp(z*6,0,1)}break;
-  case"shutter":o.sy*=Math.max(.02,1-q);o.va=Math.max(o.va,.3*q);break;
-  case"ghost":o.sc*=1+.15*q;o.bl+=10*q;o.al*=1-q*q;break;
-  case"tumble":o.rot+=(k==="in"?-1:1)*q*Math.PI*1.5;o.dy+=q*.8;f();break;
-  case"zwhip":o.sc*=1+2*q;o.dx+=(k==="in"?-1:1)*q*.3;o.bl+=14*q;break;
-  case"pend1":{const z=k==="in"?p:1-p,a=Math.sin(z*Math.PI*5)*.7*(1-z);o.rot+=a;o.dx-=Math.sin(a)*.5;o.dy+=(Math.cos(a)-1)*.3;o.al*=clamp(z*5,0,1)}break;
-  case"pend2":{const z=k==="in"?p:1-p,a=Math.sin(z*Math.PI*3.5)*1.0*(1-z);o.rot+=a;o.dx-=Math.sin(a)*.8;o.dy+=(Math.cos(a)-1)*.35;o.sc*=.6+.4*z;o.al*=clamp(z*4,0,1)}break;
+  case"pend1":{const zp=k==="in"?p:1-p,a=.3*Math.pow(1-zp,1.2)*Math.cos(zp*Math.PI*2.8);o.rot+=a;o.dx-=.25*moAsp*Math.sin(a);o.dy+=.25*(Math.cos(a)-1);o.al*=clamp(zp*5,0,1);o.cv=1;o.mb=1}break;
+  case"pend2":{const zp=k==="in"?p:1-p,a=.36*Math.pow(1-zp,1.2)*Math.cos(zp*Math.PI*3.6);o.rot+=a;o.dx-=.25*moAsp*Math.sin(a);o.dy+=.25*(Math.cos(a)-1);o.sx*=1-.16*Math.abs(Math.sin(a));o.sc*=.9+.1*ex4(zp);o.al*=clamp(zp*4,0,1);o.cv=1;o.mb=1}break;
+  case"swingd":{const zp=k==="in"?p:1-p,a=(k==="in"?1:-1)*.38*(1-ex4(zp));o.rot+=a;o.dx-=.25*moAsp*Math.sin(a);o.dy+=.25*(Math.cos(a)-1);o.al*=clamp(zp*5,0,1);o.cv=1;o.mb=1}break;
+  case"slideo":{const zp=k==="in"?p:1-p;o.dx+=(k==="in"?-1:1)*(1-bk4(zp));o.al*=clamp(zp*6,0,1);o.mb=1}break;
+  case"zpunch":{const zp=k==="in"?p:1-p,r=1-ex4(zp);o.sc*=1+.7*r;o.bl+=10*r;o.al*=clamp(zp*5,0,1);o.mb=1}break;
+  case"spset":{const zp=k==="in"?p:1-p,r=1-ex4(zp);o.rot+=(k==="in"?-1:1)*r*Math.PI;o.sc*=1+.8*r;o.al*=clamp(zp*4,0,1);o.mb=1}break;
+  case"spiralz":{const zp=k==="in"?p:1-p,r=1-ex4(zp);o.rot+=(k==="in"?-1:1)*r*Math.PI*2.5;o.sc*=Math.max(.01,1-r);o.mb=1}break;
+  case"flip3d":{const zp=k==="in"?p:1-p,r=1-ex4(zp);o.sx*=Math.max(.03,Math.cos(r*Math.PI/2));o.sc*=1+.1*r;o.al*=clamp(zp*3,0,1)}break;
+  case"door2":{const zp=k==="in"?p:1-p,sx=Math.max(.03,Math.cos((1-ex4(zp))*Math.PI/2));o.sx*=sx;o.dx-=(k==="in"?1:-1)*.5*(1-sx);o.al*=clamp(zp*3,0,1)}break;
+  case"parallax":{const zp=k==="in"?p:1-p,r=1-ex4(zp);o.dx+=(k==="in"?-1:1)*.5*r;o.sc*=1+.12*r;o.bl+=6*r;o.al*=clamp(zp*4,0,1);o.mb=1}break;
+  case"cpush":{const zp=k==="in"?p:1-p;o.sc*=1+.25*(1-ease(zp));o.al*=clamp(zp*3,0,1)}break;
+  case"focus":{const zp=k==="in"?p:1-p,r=1-ex4(zp);o.bl+=18*r;o.sc*=1+.08*r;o.al*=clamp(zp*3,0,1)}break;
+  case"risef":{const zp=k==="in"?p:1-p;o.dy+=.1*(1-ex4(zp))*(k==="in"?1:-1);o.al*=ex4(zp)}break;
+  case"gtreveal":{const zp=k==="in"?p:1-p;o.gl=Math.max(o.gl,1-zp);o.dx+=Math.sin(zp*80)*.02*(1-zp);o.al*=clamp(zp*3-(Math.sin(zp*70)>0?0:.25),0,1)}break;
+  case"dropb":{const zp=k==="in"?p:1-p;o.dy-=(1-bo(zp))*.9;o.al*=clamp(zp*8,0,1);o.mb=1}break;
+  case"elast":{const zp=k==="in"?p:1-p;o.sc*=Math.max(.01,1-Math.pow(1-zp,3)*Math.cos(zp*Math.PI*4.5));o.al*=clamp(zp*6,0,1)}break;
 }return o}
- const e=clamp(Math.min(t,d-t)/.25,0,1),w=Math.sin,z=v=>o.sc*=1+v*e;switch(n){
+ const e=clamp(Math.min(t,d-t)/.25,0,1),w=Math.sin,z=v=>o.sc*=1+v*e;o.cv=1;switch(n){
   case"kin":o.sc*=1+.3*p;break;case"kout":o.sc*=1.3-.3*p;break;case"cine":o.sc*=1.1+.25*p;o.dx+=.05-.1*p;break;
   case"panl":z(.22);o.dx+=(.09-.18*p)*e;break;case"panr":z(.22);o.dx+=(.18*p-.09)*e;break;case"panu":z(.22);o.dy+=(.09-.18*p)*e;break;case"pand":z(.22);o.dy+=(.18*p-.09)*e;break;
   case"pulse":z(.08*w(t*5));break;case"beat":z(.16*Math.pow(Math.max(0,w(t*8)),6));break;case"heart":z(.14*Math.pow(Math.max(0,w(t*6)),3));break;
@@ -5366,24 +5365,17 @@ function moCalc(k,n,p,t,d,o){
   case"vhs":o.gl=(t*2.4)%1<.3?.45*e:0;o.dx+=w(t*60)*.004*e;o.bl+=1.2*e;break;case"tilt3":z(.06);o.sx*=1-.12*(.5-.5*Math.cos(t*2.4))*e;break;
   case"glowp":o.va=Math.max(o.va,.22*Math.pow(Math.max(0,w(t*4)),2)*e);break;case"dolly":o.sc*=1+.35*p;o.sx*=1-.12*p;break;
   case"strobe":o.va=Math.max(o.va,w(t*14)>.8?.5*e:0);break;
-  case"pend1":{const a=w(t*2.4)*.3*e;o.rot+=a;o.dx-=Math.sin(a)*.4;o.dy+=(Math.cos(a)-1)*.25;z(.14)}break;
-  case"pend2":{const a=w(t*3.4)*.5*e;o.rot+=a;o.dx-=Math.sin(a)*.6;o.dy+=(Math.cos(a)-1)*.3;z(.2+.06*w(t*6))}break;
+  case"pend1":{const a=.3*w(t*2.2)*e;o.rot+=a;o.dx-=.25*moAsp*Math.sin(a);o.dy+=.25*(Math.cos(a)-1);o.mb=1}break;
+  case"pend2":{const a=.36*w(t*1.7)*e;o.rot+=a;o.dx-=.25*moAsp*Math.sin(a);o.dy+=.25*(Math.cos(a)-1);o.sx*=1-.12*Math.abs(Math.sin(a));o.mb=1}break;
+  case"hand":o.dx+=(w(t*2.1)*.008+w(t*5.3)*.004)*e;o.dy+=(w(t*1.7+1)*.008+w(t*4.1)*.004)*e;o.rot+=w(t*1.3)*.008*e;z(.06);break;
   case"hb2":z(.12*(Math.pow(Math.max(0,w(t*7)),8)+.6*Math.pow(Math.max(0,w(t*7-1.2)),8)));break;
-  case"tremor":o.dx+=w(t*90)*.006*e;o.dy+=w(t*77)*.006*e;z(.04);break;
-  case"slowspin":o.rot+=t*.5*e;z(.25);break;
   case"breath":z(.07*w(t*1.6));break;
-  case"bob":z(.06);o.dy+=w(t*3)*.03*e;break;
-  case"pump":z(.1*Math.abs(w(t*4)));break;
-  case"snap":o.rot+=Math.round(w(t*2)*2)/2*.08*e;z(.08);break;
   case"sweep":z(.18);o.dx+=w(t*1.4)*.07*e;break;
-  case"hyper":z(.12*Math.abs(w(t*9)));o.gl=(t*3)%1<.25?.5*e:0;o.bl+=Math.abs(w(t*9))*2*e;break;
-  case"flipl":o.sx*=Math.max(.05,Math.abs(Math.cos(t*2.2)))*e+(1-e);break;
-  case"lens":z(.15+.1*w(t*2));o.bl+=2*e;break;
   case"tilt2":o.rot+=w(t*1.5)*.1*e;z(.14);break;
   case"jolt":{const j=Math.pow(Math.max(0,w(t*5)),10);z(.18*j);o.dx+=w(t*60)*.01*j}break;
   case"zwave":o.sc*=1+.2*e*(.5+.5*w(t*3));break;
   case"rotp":o.rot+=w(t*4)*.06*e;z(.1*Math.abs(w(t*4)));break;
-  case"fadep":o.al*=1-.4*e*(.5-.5*w(t*5));break;
+  case"lens":z(.15+.1*w(t*2));o.bl+=2*e;break;
 }return o}
 /* stored times fitted into the clip's present length (trim, speed, split) */
 function moEff(q){const a=q&&q.an,r={};if(!a)return r;const L=segLen(q);
@@ -5415,11 +5407,12 @@ function moBoard(){E.aci=clamp(E.aci||0,0,E.segs.length-1);E.akd=E.akd||"in";con
  `<div class="mvGrid">${none}${moList(k).map((x,i)=>tile("cap",k+":"+x[0],lbl(x),`<canvas data-ca="${x[0]}" width="72" height="72"></canvas><i class="mvAI">${ic(x[3])}</i>${cur===x[0]?'<i class="mvTk">\u2713</i>':""}`,pal(i),cur===x[0])).join("")}</div>`}
 let moRaf=0,moImg=null;
 function moDraw(){const cs=E&&E.sh&&E.tab==="motion"?document.querySelectorAll("#mvPn canvas[data-ca]"):[];if(!cs.length){moRaf=0;return}
- moImg=DM.kitten;
+ moImg=DM.kitten;moAsp=1;
  const now=performance.now()/1000,k=E.akd;
  cs.forEach(c=>{const g=c.getContext("2d"),t=k==="mid"?now%2:Math.min(1,now%1.6),d=k==="mid"?2:1,o=moCalc(k,c.dataset.ca,t/d,t,d,mo0());
   g.filter="none";g.globalAlpha=1;g.fillStyle="#000";g.fillRect(0,0,72,72);g.save();g.globalAlpha=clamp(o.al,0,1);try{if(o.bl>.3)g.filter=`blur(${(o.bl/4).toFixed(1)}px)`}catch(e){}
-  g.translate(36+o.dx*72,36+o.dy*72);g.rotate(o.rot);g.scale(o.sc*o.sx,o.sc*o.sy);try{g.drawImage(moImg,-30,-30,60,60)}catch(e){}g.restore();
+  let m=1;if(o.cv){const c=Math.cos(o.rot),sn=Math.sin(o.rot),hw=36*o.sc*o.sx,hh=36*o.sc*o.sy,tx=o.dx*72,ty=o.dy*72;for(const cn of [[-36,-36],[36,-36],[-36,36],[36,36]]){const x=cn[0]-tx,y=cn[1]-ty;m=Math.max(m,Math.abs(x*c+y*sn)/hw,Math.abs(-x*sn+y*c)/hh)}m=Math.min(m*1.01,1.8)}
+  g.translate(36+o.dx*72,36+o.dy*72);g.rotate(o.rot);g.scale(o.sc*o.sx*m,o.sc*o.sy*m);try{g.drawImage(moImg,-36,-36,72,72)}catch(e){}g.restore();
   if(o.gl>.02)for(let i=0;i<4;i++){const y=rnd(Math.floor(now*12),i)*64;g.drawImage(c,0,y,72,8,(rnd(i,Math.floor(now*12))-.5)*24*o.gl,y,72,8)}
   if(o.va>0){g.globalAlpha=clamp(o.va,0,1);g.fillStyle="#fff";g.fillRect(0,0,72,72);g.globalAlpha=1}});
  moRaf=requestAnimationFrame(moDraw)}
