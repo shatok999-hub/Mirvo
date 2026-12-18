@@ -6370,6 +6370,156 @@ window.__enh={
   return true}};
 })();
 </script>
+<script id="mvk-lib">
+/* Call controls library: animated toggle buttons, remote mic/camera status, mirror fix (used by chat calls and random calls) */
+(function(){
+const TT=(b,e)=>{try{return S.lang=="bn"?b:e}catch(x){return b}};
+const ICON={
+ mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>',
+ cam:'<rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10.5l5-3v9l-5-3"/>',
+ flip:'<path d="M20 11a8 8 0 0 0-14.2-3.6M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.2 3.6M20 20v-4h-4"/>',
+ spk:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="wv" d="M15.5 9a4 4 0 0 1 0 6"/><path class="wv w2" d="M18.2 6.3a8 8 0 0 1 0 11.4"/>',
+ msg:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4"/>',
+ end:'<path d="M3 14.6c5.2-4.6 12.8-4.6 18 0l-1.9 3.1-3.6-1.4v-2.7c-1.8-.6-3.2-.6-5 0v2.7l-3.6 1.4z"/>',
+ send:'<path d="M4 12l16-8-6 16-3-7z"/>',
+ close:'<path d="M6 6l12 12M18 6L6 18"/>',
+ next:'<path d="M5 5l10 7-10 7z"/><path d="M19 5v14"/>',
+ flag:'<path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/>'
+};
+const SLASH={mic:1,cam:1,spk:1};
+const svg=(k,extra)=>`<svg viewBox="0 0 24 24">${ICON[k]}${extra||""}</svg>`;
+const CSS=`
+.mvk-t{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;color:#fff;padding:0;min-width:0;font:700 11px/1.1 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent;cursor:pointer;touch-action:manipulation}
+.mvk-t .bt{position:relative;width:min(56px,14.4vw);height:min(56px,14.4vw);border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,rgba(255,255,255,.26),rgba(255,255,255,.1));border:1px solid rgba(255,255,255,.25);box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .38s cubic-bezier(.34,1.56,.64,1),background .35s,color .35s,box-shadow .35s,border-color .35s;overflow:hidden}
+.mvk-t:active .bt{transform:scale(.86)}
+.mvk-t .bt svg{width:50%;height:50%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;overflow:visible;transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+.mvk-t .bt .sl{stroke-dasharray:26;stroke-dashoffset:26;transition:stroke-dashoffset .38s cubic-bezier(.65,0,.35,1) .04s}
+.mvk-t.off .bt{background:#fff;color:#1a1430;border-color:#fff;box-shadow:0 6px 20px rgba(255,255,255,.28),inset 0 -3px 8px rgba(120,100,200,.18)}
+.mvk-t.off .bt .sl{stroke-dashoffset:0}
+.mvk-t.off .bt svg{transform:scale(.94)}
+.mvk-t .bt::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.75) 0,rgba(255,255,255,0) 62%);opacity:0;transform:scale(.2);pointer-events:none}
+.mvk-t.pop .bt{animation:mvkpop .55s cubic-bezier(.34,1.56,.64,1)}
+.mvk-t.pop .bt::after{animation:mvkrip .6s ease-out}
+.mvk-t.pop .bt svg{animation:mvkico .5s cubic-bezier(.34,1.56,.64,1)}
+.mvk-t[data-k=flip].spin .bt svg{animation:mvkspin .6s cubic-bezier(.4,0,.2,1)}
+.mvk-t[data-k=spk] .wv{transform-origin:12px 12px;transition:opacity .3s}
+.mvk-t[data-k=spk]:not(.off) .wv{animation:mvkwave 1.8s ease-in-out infinite}
+.mvk-t[data-k=spk]:not(.off) .wv.w2{animation-delay:.25s}
+.mvk-t[data-k=spk].off .wv{opacity:.18}
+.mvk-t .lb{max-width:68px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.92;text-shadow:0 1px 4px rgba(0,0,0,.6);transition:opacity .3s,transform .3s}
+.mvk-t.off .lb{opacity:1;transform:translateY(-1px)}
+.mvk-t .dot{position:absolute;top:5px;right:5px;width:11px;height:11px;border-radius:50%;background:#ff3b5c;border:2px solid #fff;transform:scale(0);transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.mvk-t.has .dot{transform:scale(1);animation:mvkbeat 1.2s ease-in-out infinite}
+@keyframes mvkpop{0%{transform:scale(1)}30%{transform:scale(.8)}62%{transform:scale(1.16)}100%{transform:scale(1)}}
+@keyframes mvkrip{0%{opacity:.9;transform:scale(.2)}100%{opacity:0;transform:scale(1.7)}}
+@keyframes mvkico{0%{transform:rotate(-24deg) scale(.6)}60%{transform:rotate(8deg) scale(1.15)}100%{transform:rotate(0) scale(1)}}
+@keyframes mvkspin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes mvkwave{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes mvkbeat{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+.mvk-dock{width:min(100%,420px);padding:0 12px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:14px;animation:mvkup .5s cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes mvkup{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.mvk-row{display:flex;justify-content:center;align-items:flex-start;gap:clamp(6px,2.4vw,14px);padding:13px 12px 11px;border-radius:32px;background:rgba(20,12,40,.55);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14)}
+.mvk-end{display:flex;align-items:center;justify-content:center;gap:10px;height:56px;min-width:170px;padding:0 30px;border:0;border-radius:30px;color:#fff;font:800 15px system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(135deg,#ff5468,#dc2626);box-shadow:0 10px 26px rgba(220,38,38,.55),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.mvk-end:active{transform:scale(.92)}
+.mvk-end svg{width:24px;height:24px;fill:#fff;stroke:#fff;stroke-width:1.2;stroke-linejoin:round}
+.mvk-fb{position:absolute;left:50%;bottom:calc(var(--mvk-fb,230px) + env(safe-area-inset-bottom,0px));z-index:6;display:flex;align-items:center;gap:9px;padding:10px 18px 10px 14px;border-radius:26px;background:rgba(20,12,40,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.2);color:#fff;font:700 14px system-ui,-apple-system,"Segoe UI",sans-serif;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;pointer-events:none;transform:translate(-50%,16px) scale(.82);transition:opacity .25s,transform .45s cubic-bezier(.34,1.56,.64,1)}
+.mvk-fb.show{opacity:1;transform:translate(-50%,0) scale(1)}
+.mvk-fb svg{width:22px;height:22px;fill:none;stroke:#4ade80;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mvk-fb.off svg{stroke:#ff6b81}
+.mvk-st{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:10px;min-height:0}
+.mvk-st .p{display:inline-flex;align-items:center;gap:7px;padding:6px 13px 6px 10px;border-radius:20px;background:rgba(220,38,38,.88);color:#fff;font:700 13px system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4);animation:mvkpill .5s cubic-bezier(.34,1.56,.64,1) both}
+.mvk-st .p svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mvk-st .p.out{animation:mvkpillo .3s ease forwards}
+@keyframes mvkpill{from{opacity:0;transform:translateY(-12px) scale(.7)}to{opacity:1;transform:none}}
+@keyframes mvkpillo{to{opacity:0;transform:translateY(-8px) scale(.8)}}
+.mvk-co{position:absolute;inset:0;z-index:1;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(circle at 50% 40%,#2b1450,#0b0618 70%);color:#fff;font:700 16px system-ui,-apple-system,"Segoe UI",sans-serif}
+.mvk-co.on{display:flex;animation:mvkfade .4s ease both}
+@keyframes mvkfade{from{opacity:0}to{opacity:1}}
+.mvk-co .mav{position:relative;width:128px;height:128px;border-radius:50%;display:grid;place-items:center;font-size:62px;background:rgba(255,255,255,.1);overflow:hidden;box-shadow:0 0 0 0 rgba(255,255,255,.3);animation:mvkhalo 2.2s ease-out infinite}
+.mvk-co .mav img{width:100%;height:100%;object-fit:cover}
+.mvk-co .mav svg{width:52px;height:52px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.mvk-co .mct{display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:22px;background:rgba(255,255,255,.12)}
+.mvk-co .mct svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@keyframes mvkhalo{0%{box-shadow:0 0 0 0 rgba(255,255,255,.35)}100%{box-shadow:0 0 0 34px rgba(255,255,255,0)}}
+.mvk-lo{position:absolute;z-index:3;width:100px;height:140px;border-radius:14px;background:rgba(20,12,40,.93);border:2px solid rgba(255,255,255,.27);display:none;place-items:center;pointer-events:none;box-sizing:border-box}
+.mvk-lo.on{display:grid;animation:mvkfade .3s ease both}
+.mvk-lo svg{width:34px;height:34px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+`;
+const st=document.createElement("style");st.id="mvk-css";st.textContent=CSS;document.head.appendChild(st);
+
+/* markup of one animated toggle button */
+function btn(id,key,label,extra){
+ return `<button type="button" class="mvk-t ${extra||""}" id="${id}" data-k="${key}"><span class="bt">${svg(key,SLASH[key]?'<path class="sl" d="M4 4l16 16"/>':"")}<i class="dot"></i></span><span class="lb">${label}</span></button>`;
+}
+/* set state (off=true shows the slash + white button). quiet=true -> no animation */
+function set(b,off,label,quiet){
+ if(!b)return;const was=b.classList.contains("off");b.classList.toggle("off",!!off);
+ if(label!=null){const l=b.querySelector(".lb");if(l)l.textContent=label}
+ if(!quiet&&was!==!!off){b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");setTimeout(()=>b.classList.remove("pop"),700)}
+}
+function spin(b){if(!b)return;b.classList.remove("spin");void b.offsetWidth;b.classList.add("spin");setTimeout(()=>b.classList.remove("spin"),700)}
+/* floating visual feedback bubble */
+function fb(root,key,text,off,bottom){
+ if(!root)return;let e=root.querySelector(":scope>.mvk-fb");if(!e){e=document.createElement("div");e.className="mvk-fb";root.appendChild(e)}
+ if(bottom)e.style.setProperty("--mvk-fb",bottom);
+ e.innerHTML=svg(key,off&&SLASH[key]?'<path d="M4 4l16 16"/>':"")+`<span>${text}</span>`;e.classList.toggle("off",!!off);
+ e.classList.remove("show");void e.offsetWidth;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),1500);
+ try{if(S.vib&&navigator.vibrate)navigator.vibrate(off?[16,28,16]:12)}catch(x){}
+}
+/* remote person's status pills (mic off / camera off) */
+function rstat(host,o){
+ if(!host)return;let w=host.querySelector(":scope>.mvk-st");if(!w){w=document.createElement("div");w.className="mvk-st";host.appendChild(w)}
+ const want={mic:!!o.mic,cam:!!o.cam};
+ const mk=(k,txt,extra)=>{let p=w.querySelector(".p."+k);
+  if(want[k]){if(!p||p.classList.contains("out")){if(p)p.remove();p=document.createElement("span");p.className="p "+k;p.innerHTML=svg(extra,'<path d="M4 4l16 16"/>')+`<span>${txt}</span>`;w.appendChild(p)}}
+  else if(p&&!p.classList.contains("out")){p.classList.add("out");setTimeout(()=>{if(p.classList.contains("out"))p.remove()},320)}};
+ mk("mic",TT("অপর পক্ষের মাইক বন্ধ","Their microphone is off"),"mic");
+ mk("cam",TT("অপর পক্ষের ক্যামেরা বন্ধ","Their camera is off"),"cam");
+}
+/* big "camera off" cover over the remote video */
+function camOff(root,on,avHtml){
+ if(!root)return;let e=root.querySelector(":scope>.mvk-co");if(!e){e=document.createElement("div");e.className="mvk-co";root.appendChild(e)}
+ if(on){e.innerHTML=`<div class="mav">${avHtml||svg("cam",'<path d="M4 4l16 16"/>')}</div><div class="mct">${svg("cam",'<path d="M4 4l16 16"/>')}<span>${TT("অপর পক্ষের ক্যামেরা বন্ধ","Camera is off")}</span></div>`}
+ e.classList.toggle("on",!!on);
+}
+/* local preview cover when my own camera is off */
+function localOff(root,on,css){
+ if(!root)return;let e=root.querySelector(":scope>.mvk-lo");if(!e){e=document.createElement("div");e.className="mvk-lo";e.innerHTML=svg("cam",'<path d="M4 4l16 16"/>');root.appendChild(e)}
+ if(css)Object.assign(e.style,css);e.classList.toggle("on",!!on);
+}
+/* remove all remote-status visuals (new call) */
+function reset(root){
+ if(!root)return;root.querySelectorAll(".mvk-st").forEach(x=>x.innerHTML="");
+ root.querySelectorAll(".mvk-co,.mvk-lo").forEach(x=>x.classList.remove("on"));
+ root.querySelectorAll(".mvk-fb").forEach(x=>x.classList.remove("show"));
+}
+/* Mirror fix: only the front camera preview is mirrored (and only if the "mirror my camera" setting is on).
+   Back camera and the other person's video are NEVER flipped. The video that is sent is never flipped. */
+function facing(track,face){let f=null;try{f=track&&track.getSettings&&track.getSettings().facingMode}catch(e){}
+ if(!f){try{const l=((track&&track.label)||"").toLowerCase();if(/back|rear|environment/.test(l))f="environment";else if(/front|user|facetime/.test(l))f="user"}catch(e){}}
+ return f||face||"user"}
+function mirror(el,track,face){
+ if(!el)return;const f=facing(track,face),front=(f==="user"||f==="front"),on=front&&!!S.mirror;
+ el.style.transform=on?"scaleX(-1)":"none";el.classList.toggle("mirror",on);return f}
+/* switch front/back camera: stops the old track first (many phones cannot open two cameras), swaps the sent track too */
+async function flipCam(stream,call){
+ const o=stream.getVideoTracks()[0],was=o?o.enabled:true,cur=facing(o,"user"),want=cur=="environment"?"user":"environment";
+ const get=async fm=>(await navigator.mediaDevices.getUserMedia({video:{facingMode:fm,width:{ideal:640}}})).getVideoTracks()[0];
+ let n=null;
+ try{if(o)o.stop();try{n=await get({exact:want})}catch(e){n=await get({ideal:want})}}
+ catch(e){try{n=await get({ideal:cur})}catch(x){n=null}}
+ if(!n)return null;
+ n.enabled=was;const nf=facing(n,want);
+ try{const pc=call&&call.peerConnection,sn=pc&&pc.getSenders().find(s=>s.track&&s.track.kind=="video");if(sn)await sn.replaceTrack(n)}catch(e){}
+ try{if(o)stream.removeTrack(o)}catch(e){}
+ stream.addTrack(n);
+ return {track:n,face:nf,same:nf===cur}
+}
+function noMirror(el){if(el){el.style.transform="none";el.classList.remove("mirror")}}
+window.MVK={ICON,svg,btn,set,spin,fb,rstat,camOff,localOff,reset,mirror,noMirror,facing,flipCam,TT,
+ endBtn:(id,label)=>`<button type="button" class="mvk-end" id="${id}">${svg("end")}<span>${label}</span></button>`};
+})();
+</script>
 <script id="v26">
 /* v26: চ্যাটের অডিও/ভিডিও কল (র‍্যান্ডম কল থেকে আলাদা), কল লগ, ছোট কল বার, নতুন মেসেজ বার */
 (function(){
@@ -6382,14 +6532,14 @@ if(window.Peer&&!window.Peer.__v26){const B=window.Peer,W=function(a,b){if(a&&ty
 const st=document.createElement("style");st.textContent=`
 #cc{position:fixed;inset:0;z-index:9000;background:#0b0618;color:#fff;display:none}#cc.on{display:block}
 #ccr{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
-#ccl{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:12px;width:100px;height:140px;object-fit:cover;border-radius:14px;border:2px solid #fff4;z-index:2;transform:scaleX(-1)}
+#ccl{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:12px;width:100px;height:140px;object-fit:cover;border-radius:14px;border:2px solid #fff4;z-index:2}
 #cc .inf{position:relative;z-index:2;text-align:center;padding:calc(70px + env(safe-area-inset-top,0px)) 16px 0}
 #ccAv{width:120px;height:120px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;font-size:60px;background:#ffffff1a;overflow:hidden}#ccAv img{width:100%;height:100%;object-fit:cover}
 #ccN{margin:0;font-size:26px;color:#fff!important}#ccS{color:#ddd!important;font-size:15px}
 #cc.vid #ccAv{display:none}#cc.vid .inf{text-shadow:0 1px 6px #000}#cc:not(.vid) #ccl,#cc:not(.vid) #ccr{opacity:0}
 #ccBt{position:absolute;left:0;right:0;bottom:calc(30px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:16px;z-index:3}
-#ccBt button,#ccMin{width:60px;height:60px;border-radius:50%;border:0;background:#ffffff2e;color:#fff;font-size:24px}
-#ccBt button.off{background:#fff;color:#111}#ccBt .end{background:#dc2626}#ccBt .acc{background:#16a34a}
+#ccBt button.inb,#ccMin{width:60px;height:60px;border-radius:50%;border:0;background:#ffffff2e;color:#fff;font-size:24px}
+#ccBt .inb.end{background:#dc2626}#ccBt .inb.acc{background:#16a34a;animation:mvkacc 1.4s ease-in-out infinite}@keyframes mvkacc{0%,100%{box-shadow:0 0 0 0 #16a34a99}50%{box-shadow:0 0 0 16px #16a34a00}}#ccBt{align-items:flex-end}
 #ccMin{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:12px;z-index:3;width:44px;height:44px;font-size:20px}
 #ccb{position:fixed;top:0;left:0;right:0;z-index:8999;display:none;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;background:#16a34a;color:#fff;font-weight:700}
 #ccb.on{display:flex}#ccbT{flex:1;color:#fff!important}#ccb button{border:0;border-radius:16px;padding:6px 14px;background:#dc2626;color:#fff;font-weight:700}
@@ -6408,38 +6558,65 @@ const hm=t=>new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})
 const busyRand=()=>["search","callScr"].some(i=>g(i)&&g(i).classList.contains("on"));
 const nm=k=>(U(k)||{}).n||"";
 function setS(t){g("ccS").textContent=t;g("ccbT").textContent="📞 "+nm(CC?CC.k:"")+" · "+t}
-function ui(k,v,t){cc.className="on"+(v?" vid":"");bar.classList.remove("on");const u=U(k)||{};g("ccAv").innerHTML=u.ph?`<img src="${u.ph}">`:(u.a||"🙂");g("ccN").textContent=u.n||"";setS(t)}
+function ui(k,v,t){cc.className="on"+(v?" vid":"");bar.classList.remove("on");const u=U(k)||{};g("ccAv").innerHTML=u.ph?`<img src="${u.ph}">`:(u.a||"🙂");g("ccN").textContent=u.n||"";setS(t);try{MVK.reset(cc);g("ccr").muted=false;MVK.noMirror(g("ccr"))}catch(e){}}
 function mini(){if(!CC)return;CC.min=1;cc.classList.remove("on");bar.classList.add("on")}
 function maxi(){if(!CC)return;CC.min=0;cc.classList.add("on");bar.classList.remove("on")}
 g("ccMin").onclick=mini;bar.onclick=e=>{if(e.target.id!="ccbE")maxi()};g("ccbE").onclick=e=>{e.stopPropagation();hang()};
 async function media(v){try{return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:v?{facingMode:"user",width:{ideal:640}}:false})}catch(e){toast(TX("ক্যামেরা/মাইক্রোফোনের অনুমতি দিন","Allow camera/microphone"));return null}}
 function ring(on){clearInterval(CC&&CC.rt);if(on&&CC){try{ringTone()}catch(e){}CC.rt=setInterval(()=>{try{ringTone()}catch(e){}},2800)}}
+const LO={top:"calc(14px + env(safe-area-inset-top,0px))",right:"12px"};
+function sync(){const c=CC;if(!c||!g("ccM"))return;const K=MVK;
+ K.set(g("ccM"),c.mic===0,c.mic===0?TX("মিউট","Muted"):TX("মাইক","Mic"),1);
+ if(c.v&&g("ccC")){K.set(g("ccC"),c.cam===0,c.cam===0?TX("বন্ধ","Cam off"):TX("ক্যামেরা","Camera"),1);K.localOff(cc,c.cam===0,LO)}
+ K.set(g("ccK"),c.spk===0,c.spk===0?TX("বন্ধ","Spk off"):TX("স্পিকার","Speaker"),1)}
+async function flip(){const c=CC;if(!c||!c.stream||c.flipping)return;c.flipping=1;const K=MVK;K.spin(g("ccF"));
+ let r=null;try{r=await K.flipCam(c.stream,c.call)}catch(e){r=null}
+ c.flipping=0;
+ if(!r){toast(TX("ক্যামেরা চালু করা যায়নি","Could not open camera"));return}
+ if(CC!==c){try{r.track.stop()}catch(e){}return}
+ c.face=r.face;const l=g("ccl");l.srcObject=null;l.srcObject=c.stream;try{const p=l.play();p&&p.catch(()=>{})}catch(e){}
+ K.mirror(l,r.track,r.face);
+ if(r.same)toast(TX("আরেকটি ক্যামেরা পাওয়া যায়নি","No other camera"));
+ else K.fb(cc,"flip",r.face=="environment"?TX("ব্যাক ক্যামেরা","Back camera"):TX("ফ্রন্ট ক্যামেরা","Front camera"),0)}
 function btns(inc){const B=g("ccBt");
- if(inc){B.innerHTML=`<button class="acc" id="ccA">📞</button><button class="end" id="ccD">✖</button>`;g("ccA").onclick=accept;g("ccD").onclick=hang;return}
- B.innerHTML=`<button id="ccM">🎤</button>${CC.v?'<button id="ccC">📷</button><button id="ccF">🔄</button>':""}<button class="end" id="ccE">📞</button>`;
+ if(inc){B.innerHTML=`<button class="acc inb" id="ccA">📞</button><button class="end inb" id="ccD">✖</button>`;g("ccA").onclick=accept;g("ccD").onclick=hang;return}
+ const K=MVK,v=CC.v;
+ B.innerHTML=`<div class="mvk-dock"><div class="mvk-row">${K.btn("ccM","mic",TX("মাইক","Mic"))}${v?K.btn("ccC","cam",TX("ক্যামেরা","Camera"))+K.btn("ccF","flip",TX("ফ্লিপ","Flip")):""}${K.btn("ccK","spk",TX("স্পিকার","Speaker"))}${K.btn("ccG","msg",TX("মেসেজ","Message"))}</div>${K.endBtn("ccE",TX("কল শেষ","End call"))}</div>`;
+ sync();
  g("ccE").onclick=hang;
- g("ccM").onclick=()=>{const t=CC&&CC.stream&&CC.stream.getAudioTracks()[0];if(!t)return;t.enabled=!t.enabled;g("ccM").classList.toggle("off",!t.enabled);g("ccM").textContent=t.enabled?"🎤":"🔇"};
- if(!CC.v)return;
- g("ccC").onclick=()=>{const t=CC&&CC.stream&&CC.stream.getVideoTracks()[0];if(!t)return;t.enabled=!t.enabled;g("ccC").classList.toggle("off",!t.enabled)};
- g("ccF").onclick=async()=>{const c=CC;if(!c||!c.stream)return;c.face=c.face=="environment"?"user":"environment";
-  try{const n=(await navigator.mediaDevices.getUserMedia({video:{facingMode:c.face}})).getVideoTracks()[0],o=c.stream.getVideoTracks()[0];
-   const sn=c.call&&c.call.peerConnection&&c.call.peerConnection.getSenders().find(s=>s.track&&s.track.kind=="video");if(sn)await sn.replaceTrack(n);
-   if(o){c.stream.removeTrack(o);o.stop()}c.stream.addTrack(n);g("ccl").srcObject=c.stream;g("ccl").style.transform=c.face=="user"?"scaleX(-1)":"none"}catch(e){toast(TX("আরেকটি ক্যামেরা পাওয়া যায়নি","No other camera"))}}}
-function remote(rs){const c=CC;if(!c||c.t0)return;ring(0);clearTimeout(c.to);c.t0=Date.now();const r=g("ccr");r.srcObject=rs;
+ g("ccM").onclick=()=>{const c=CC,t=c&&c.stream&&c.stream.getAudioTracks()[0];if(!t)return;t.enabled=!t.enabled;c.mic=t.enabled?1:0;
+  K.set(g("ccM"),!t.enabled,t.enabled?TX("মাইক","Mic"):TX("মিউট","Muted"));
+  K.fb(cc,"mic",t.enabled?TX("মাইক চালু","Microphone on"):TX("মাইক বন্ধ","Microphone muted"),!t.enabled);stSend()};
+ g("ccK").onclick=()=>{const c=CC;if(!c)return;c.spk=c.spk===0?1:0;g("ccr").muted=c.spk===0;
+  K.set(g("ccK"),c.spk===0,c.spk===0?TX("বন্ধ","Spk off"):TX("স্পিকার","Speaker"));
+  K.fb(cc,"spk",c.spk===0?TX("স্পিকার বন্ধ","Speaker off"):TX("স্পিকার চালু","Speaker on"),c.spk===0)};
+ g("ccG").onclick=()=>{const c=CC;if(!c)return;mini();try{openChat(c.k)}catch(e){}};
+ if(!v)return;
+ g("ccC").onclick=()=>{const c=CC,t=c&&c.stream&&c.stream.getVideoTracks()[0];if(!t)return;t.enabled=!t.enabled;c.cam=t.enabled?1:0;
+  K.set(g("ccC"),!t.enabled,t.enabled?TX("ক্যামেরা","Camera"):TX("বন্ধ","Cam off"));K.localOff(cc,!t.enabled,LO);
+  K.fb(cc,"cam",t.enabled?TX("ক্যামেরা চালু","Camera on"):TX("ক্যামেরা বন্ধ","Camera off"),!t.enabled);stSend()};
+ g("ccF").onclick=flip}
+/* অপর পক্ষের মাইক/ক্যামেরা স্ট্যাটাস */
+function stSend(){const c=CC;if(!c||!c.dc||!c.dc.open)return;try{c.dc.send({t:"st",m:c.mic===0?0:1,c:c.v?(c.cam===0?0:1):1})}catch(e){}}
+function hookDc(d){d.on("data",onSig);if(d.open)stSend();else d.on("open",stSend)}
+function paintR(){const c=CC;if(!c)return;const u=U(c.k)||{},av=u.ph?`<img src="${u.ph}">`:(u.a||"🙂"),co=!!(c.v&&c.rc===0);
+ MVK.rstat(cc.querySelector(".inf"),{mic:c.rm===0,cam:false});MVK.camOff(cc,co,av)}
+function rst(m){const c=CC;if(!c)return;const a=m.m===0?0:1,b=m.c===0?0:1;if(c.rm===a&&c.rc===b)return;c.rm=a;c.rc=b;paintR()}
+function remote(rs){const c=CC;if(!c||c.t0)return;ring(0);clearTimeout(c.to);c.t0=Date.now();const r=g("ccr");r.srcObject=rs;MVK.noMirror(r);r.muted=c.spk===0;c.st=setInterval(stSend,4000);stSend();
  const p=r.play();p&&p.catch(()=>{setS(TX("স্ক্রিনে চাপুন","Tap the screen"));cc.addEventListener("click",()=>r.play().catch(()=>{}),{once:true})});
  c.tm=setInterval(()=>{if(CC===c)setS(fmt((Date.now()-c.t0)/1000))},1000);setS("0:00");
  const pc=c.call&&c.call.peerConnection;if(pc)pc.addEventListener("iceconnectionstatechange",()=>{const s=pc.iceConnectionState;
   if(s=="failed"||s=="closed"){if(CC===c)finish()}else if(s=="disconnected"){clearTimeout(c.dt);c.dt=setTimeout(()=>{if(CC===c&&!/connected|completed/.test(pc.iceConnectionState))finish()},7000)}})}
-function onSig(m){if(!CC||!m)return;if(m.t=="dec")finish(TX("কেটে দিয়েছে","declined"));else if(m.t=="busy")finish(TX("অন্য কলে ব্যস্ত ছিল","was busy"));else if(m.t=="end")finish()}
+function onSig(m){if(!CC||!m)return;if(m.t=="st")return rst(m);if(m.t=="dec")finish(TX("কেটে দিয়েছে","declined"));else if(m.t=="busy")finish(TX("অন্য কলে ব্যস্ত ছিল","was busy"));else if(m.t=="end")finish()}
 function sig(to,m){try{const d=LPEER&&LPEER.connect(to);d&&d.on("open",()=>{try{d.send(m)}catch(e){}setTimeout(()=>{try{d.close()}catch(e){}},2000)})}catch(e){}}
 function log(c,note){const now=Date.now(),kd=c.v?TX("ভিডিও কল","Video call"):TX("অডিও কল","Audio call");
  const t=c.t0?`${c.v?"🎥":"📞"} ${kd} · ${hm(c.t0)} – ${hm(now)} (${fmt((now-c.t0)/1000)})`:`📵 ${TX("মিসড","Missed")} ${kd} · ${hm(c.ts)}${note?" ("+note+")":""}`;
  (DB.chats[c.k]=DB.chats[c.k]||[]).push({f:c.in?"them":"me",t,ts:now,cl:{v:c.v,in:c.in?1:0,s:c.t0?"ok":c.dec?"dec":"miss",n:note||"",d:c.t0?Math.round((now-c.t0)/1000):0}});save();
  try{if(PG=="chat"&&CHAT==c.k)openChat(c.k)}catch(e){}}
-function finish(note){const c=CC;if(!c)return;CC=null;ring(0);[c.tm].forEach(clearInterval);[c.to,c.dt].forEach(clearTimeout);
+function finish(note){const c=CC;if(!c)return;CC=null;ring(0);[c.tm,c.st].forEach(clearInterval);[c.to,c.dt].forEach(clearTimeout);
  try{c.stream&&c.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{c.call&&c.call.close()}catch(e){}
  setTimeout(()=>{try{c.dc&&c.dc.close()}catch(e){}try{c.peer&&c.peer.destroy()}catch(e){}},1200);
- g("ccr").srcObject=null;g("ccl").srcObject=null;cc.className="";bar.classList.remove("on");
+ g("ccr").srcObject=null;g("ccl").srcObject=null;g("ccr").muted=false;try{MVK.reset(cc)}catch(e){}cc.className="";bar.classList.remove("on");
  if(c.out)log(c,note);toast(c.t0?TX("কল শেষ","Call ended")+" · "+fmt((Date.now()-c.t0)/1000):(note?nm(c.k)+" "+note:TX("কল শেষ","Call ended")))}
 function hang(){const c=CC;if(!c)return;if(c.in&&!c.t0&&!c.stream){sig(c.call.peer,{t:"dec"});c.dec=1;finish();return}try{c.dc&&c.dc.open&&c.dc.send({t:"end"})}catch(e){}finish()}
 
@@ -6448,9 +6625,9 @@ window.dcall=function(id,video){ensureMe(async()=>{try{closeSheet()}catch(e){}co
  if(CC)return maxi();if(!isFr(id))return needFr(id);if((DB.blk||[]).includes(id))return toast(TX("আগে আনব্লক করুন","Unblock first"));
  if(typeof Peer=="undefined")return toast(TX("কল করতে ইন্টারনেট দরকার","Calling needs internet"));if(busyRand())return toast(TX("আগে র‍্যান্ডম কল বন্ধ করুন","End the random call first"));
  const s=await media(video);if(!s)return;if(CC){s.getTracks().forEach(t=>t.stop());return}
- const me=CC={k:id,v:video?1:0,out:1,ts:Date.now(),stream:s};ui(id,me.v,TX("কল করা হচ্ছে…","Calling…"));btns(0);g("ccl").srcObject=s;ring(1);
+ const me=CC={k:id,v:video?1:0,out:1,ts:Date.now(),stream:s};ui(id,me.v,TX("কল করা হচ্ছে…","Calling…"));btns(0);g("ccl").srcObject=s;try{MVK.mirror(g("ccl"),s.getVideoTracks()[0],"user")}catch(e){}ring(1);
  const Q=new Peer();me.peer=Q;
- Q.on("connection",d=>{me.dc=d;d.on("data",onSig)});
+ Q.on("connection",d=>{me.dc=d;hookDc(d)});
  Q.on("open",()=>{if(CC!==me)return;const c=Q.call(PX+u.id,s,{metadata:{video:!!video,name:U("me").n,uid:U("me").id}});if(!c)return finish(TX("সংযোগ হয়নি","couldn't connect"));
   me.call=c;setS(TX("রিং হচ্ছে…","Ringing…"));c.on("stream",remote);c.on("close",()=>{if(CC===me)finish(me.t0?"":TX("ধরেনি","no answer"))})});
  Q.on("error",e=>{if(CC!==me||me.t0)return;finish(e&&e.type=="peer-unavailable"?TX("অনলাইন ছিল না","was offline"):TX("সংযোগ হয়নি","couldn't connect"))});
@@ -6464,8 +6641,8 @@ function inc(c){const m=c.metadata||{};let k=Object.keys(DB.users).find(x=>x!="m
  ui(k,me.v,me.v?TX("ভিডিও কল আসছে…","Incoming video call…"):TX("অডিও কল আসছে…","Incoming audio call…"));btns(1);ring(1);
  c.on("close",()=>{if(CC===me)finish()});me.to=setTimeout(()=>{if(CC===me&&!me.stream)finish()},40000)}
 async function accept(){const me=CC;if(!me||!me.in)return;ring(0);const s=await media(me.v);if(CC!==me){s&&s.getTracks().forEach(t=>t.stop());return}
- if(!s){sig(me.call.peer,{t:"dec"});return finish()}me.stream=s;g("ccl").srcObject=s;btns(0);setS(TX("সংযোগ হচ্ছে…","Connecting…"));
- me.call.on("stream",remote);me.call.answer(s);try{me.dc=LPEER.connect(me.call.peer);me.dc.on("data",onSig)}catch(e){}}
+ if(!s){sig(me.call.peer,{t:"dec"});return finish()}me.stream=s;g("ccl").srcObject=s;try{MVK.mirror(g("ccl"),s.getVideoTracks()[0],"user")}catch(e){}btns(0);setS(TX("সংযোগ হচ্ছে…","Connecting…"));
+ me.call.on("stream",remote);me.call.answer(s);try{me.dc=LPEER.connect(me.call.peer);hookDc(me.dc)}catch(e){}}
 
 /* ---- কল শোনার Peer: অটো রিকানেক্ট ---- */
 let rt=0,lt=0;
@@ -10283,6 +10460,121 @@ html:root:root:root:root:root:root:root:root:root:root:root:root body #search .o
   if(t){t.setAttribute("data-raw","1");t.textContent="Mirvo 💞"}
   const c=document.querySelector("#search .core");
   if(c){c.setAttribute("data-raw","1");c.textContent="💗"}
+})();
+</script>
+<script id="mvk-random">
+/* Random call (Home > Call / Audio): modern controls, remote mic/camera status, speaker, in-call message, mirror fix */
+(function(){
+const $=id=>document.getElementById(id),K=window.MVK;
+const cs=$("callScr"),bar=$("bar");if(!cs||!bar||!K)return;
+const TT=K.TT;
+const st=document.createElement("style");st.textContent=`
+#bar{padding:26px 0 calc(14px + env(safe-area-inset-bottom,0px))!important;gap:0!important;background:linear-gradient(transparent,rgba(10,0,25,.92) 38%)!important}
+#bar .mvk-dock{gap:12px}
+.mvk-r2{display:flex;align-items:center;justify-content:center;gap:14px;width:100%}
+.mvk-r2 .mvk-end{min-width:0;flex:0 0 auto;padding:0 26px;height:52px}
+.mvk-sm{display:flex;align-items:center;justify-content:center;gap:7px;height:48px;min-width:48px;padding:0 15px;border-radius:26px;border:1px solid rgba(255,255,255,.22);background:rgba(20,12,40,.55);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:#fff;font:700 13px system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);transition:transform .3s cubic-bezier(.34,1.56,.64,1);-webkit-tap-highlight-color:transparent;cursor:pointer}
+.mvk-sm:active{transform:scale(.9)}
+.mvk-sm svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.mvk-sm.nx{background:linear-gradient(135deg,var(--pink,#ff5fa2),var(--purple,#9b5cff));border-color:transparent;box-shadow:0 0 22px var(--pink,#ff5fa2);animation:beat 1.8s infinite}
+#mvkRs{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:12px;right:132px;z-index:5;pointer-events:none}
+#mvkRs .mvk-st{margin-top:0;flex-direction:column;align-items:flex-start;justify-content:flex-start}
+#callScr.aud .mvk-lo{display:none!important}
+#mvkCh{position:absolute;left:0;right:0;bottom:0;z-index:40;height:min(56%,430px);display:flex;flex-direction:column;border-radius:26px 26px 0 0;background:rgba(18,10,36,.94);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border-top:1px solid rgba(255,255,255,.18);box-shadow:0 -12px 40px rgba(0,0,0,.55);transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.9,.3,1.05);color:#fff;font:15px system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:env(safe-area-inset-bottom,0px)}
+#mvkCh.on{transform:none}
+#mvkCh .h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px;font-weight:800}
+#mvkCh .h button{width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center}
+#mvkCh .h svg,#mvkCh .f svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#mvkCh .l{flex:1;overflow-y:auto;padding:6px 14px;display:flex;flex-direction:column;gap:7px}
+#mvkCh .l div{max-width:78%;padding:8px 13px;border-radius:18px;word-break:break-word;animation:mvkpill .35s cubic-bezier(.34,1.56,.64,1) both}
+#mvkCh .l .me{align-self:flex-end;background:linear-gradient(135deg,#ff5fa2,#9b5cff)}
+#mvkCh .l .th{align-self:flex-start;background:rgba(255,255,255,.16)}
+#mvkCh .f{display:flex;gap:8px;padding:8px 12px 12px}
+#mvkCh .f input{flex:1;min-width:0;height:44px;border-radius:24px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;padding:0 16px;font-size:15px;outline:0}
+#mvkCh .f input::placeholder{color:#cfc8e8}
+#mvkCh .f button{width:44px;height:44px;border-radius:50%;border:0;color:#fff;background:linear-gradient(135deg,#ff5fa2,#9b5cff);display:grid;place-items:center;flex:none}
+`;
+document.head.appendChild(st);
+
+/* ---- controls markup (IDs kept: bMic bCam bFlip bNext bRep bEnd) ---- */
+bar.innerHTML=`<div class="mvk-dock"><div class="mvk-row">${K.btn("bMic","mic",TT("মাইক","Mic"))}${K.btn("bCam","cam",TT("ক্যামেরা","Camera"))}${K.btn("bFlip","flip",TT("ফ্লিপ","Flip"))}${K.btn("bSpk","spk",TT("স্পিকার","Speaker"))}${K.btn("bMsg","msg",TT("মেসেজ","Message"))}</div>
+<div class="mvk-r2"><button type="button" class="mvk-sm" id="bRep" aria-label="Report">${K.svg("flag")}</button><button type="button" class="mvk-end" id="bEnd">${K.svg("end")}<span>${TT("কল শেষ","End")}</span></button><button type="button" class="mvk-sm nx" id="bNext" aria-label="Next">${K.svg("next")}<span>${TT("নতুন কল","Next")}</span></button></div></div>`;
+const rs=document.createElement("div");rs.id="mvkRs";cs.appendChild(rs);
+const ch=document.createElement("div");ch.id="mvkCh";
+ch.innerHTML=`<div class="h"><span>${TT("মেসেজ","Message")}</span><button type="button" id="mvkChX" aria-label="Close">${K.svg("close")}</button></div><div class="l" id="mvkChL"></div><div class="f"><input id="mvkChI" maxlength="400" autocomplete="off" placeholder="${TT("মেসেজ লিখুন…","Type a message…")}"><button type="button" id="mvkChS" aria-label="Send">${K.svg("send")}</button></div>`;
+cs.appendChild(ch);
+const LOCSS={top:"calc(12px + env(safe-area-inset-top,0px))",right:"12px",width:"104px",borderRadius:"16px"};
+const FB="250px";
+
+/* ---- state ---- */
+let rem={m:1,c:1},spkOff=0,link=null,iv=null,tv=null,unread=0;
+const micT=()=>localStream&&localStream.getAudioTracks()[0],camT=()=>localStream&&localStream.getVideoTracks()[0];
+const LBL={bMic:[["মাইক","Mic"],["মিউট","Muted"]],bCam:[["ক্যামেরা","Camera"],["বন্ধ","Cam off"]]};
+
+/* setBtn: keep old callers working with the new animated buttons */
+const _sb=window.setBtn;
+window.setBtn=function(id,off,a,b){const e=$(id);if(e&&e.classList.contains("mvk-t")){const L=LBL[id];K.set(e,!!off,L?TT.apply(null,L[off?1:0]):null,1);return}return _sb&&_sb.apply(this,arguments)};
+try{setBtn=window.setBtn}catch(e){}
+
+/* ---- status link (re-uses the existing data connections of the call) ---- */
+function conns(){try{const p=link&&link.peer,id=link&&link.call&&link.call.peer;return (p&&p.connections&&p.connections[id]||[]).filter(c=>c.type==="data")}catch(e){return[]}}
+function attach(){conns().forEach(c=>{if(c.__mvk)return;c.__mvk=1;try{c.on("data",onData);c.on("open",sendSt)}catch(e){}})}
+function tx(m){const o=conns().find(c=>c.open);if(o){try{o.send(m);return true}catch(e){}}return false}
+function sendSt(){const t=micT(),v=camT();tx({t:"st",m:t&&!t.enabled?0:1,c:(AUDIO||!v)?1:(v.enabled?1:0)})}
+function paintR(){K.rstat(rs,{mic:rem.m===0,cam:false});K.camOff(cs,!AUDIO&&rem.c===0,null)}
+function onData(m){if(!m||typeof m!=="object")return;
+ if(m.t==="st"){const a=m.m===0?0:1,b=m.c===0?0:1;if(a!==rem.m||b!==rem.c){rem.m=a;rem.c=b;paintR()}}
+ else if(m.t==="msg"&&typeof m.x==="string"){addMsg(m.x.slice(0,400),0);if(!ch.classList.contains("on")){unread++;$("bMsg").classList.add("has");K.fb(cs,"msg",TT("নতুন মেসেজ","New message"),0,FB)}}}
+function startLink(call,peer){stopLink();link={call,peer};rem={m:1,c:1};paintR();
+ attach();iv=setInterval(attach,700);tv=setInterval(sendSt,3500);setTimeout(sendSt,500);
+ rv&&(rv.muted=!!spkOff)}
+function stopLink(){clearInterval(iv);clearInterval(tv);iv=tv=null;link=null;rem={m:1,c:1};try{paintR()}catch(e){}closeCh();$("mvkChL").innerHTML="";unread=0;$("bMsg").classList.remove("has")}
+const rv=$("rv"),lv=$("lv");
+
+/* wrap connected / cleanup / getMedia */
+const _cn=window.connected;
+if(typeof _cn==="function"){window.connected=function(call,peer,rsm){const r=_cn.apply(this,arguments);try{startLink(call,peer);K.noMirror(rv);K.mirror(lv,camT(),facing);syncBtns()}catch(e){}return r};try{connected=window.connected}catch(e){}}
+const _cl=window.cleanup;
+if(typeof _cl==="function"){window.cleanup=function(){try{stopLink()}catch(e){}return _cl.apply(this,arguments)};try{cleanup=window.cleanup}catch(e){}}
+const _gm=window.getMedia;
+if(typeof _gm==="function"){window.getMedia=async function(){const r=await _gm.apply(this,arguments);try{K.mirror(lv,camT(),facing);K.noMirror(rv)}catch(e){}return r};try{getMedia=window.getMedia}catch(e){}}
+
+function syncBtns(){const t=micT(),v=camT();
+ K.set($("bMic"),!!(t&&!t.enabled),t&&!t.enabled?TT("মিউট","Muted"):TT("মাইক","Mic"),1);
+ K.set($("bCam"),!!(v&&!v.enabled),v&&!v.enabled?TT("বন্ধ","Cam off"):TT("ক্যামেরা","Camera"),1);
+ K.set($("bSpk"),!!spkOff,spkOff?TT("বন্ধ","Spk off"):TT("স্পিকার","Speaker"),1);
+ K.localOff(cs,!!(v&&!v.enabled)&&!AUDIO,LOCSS)}
+
+/* ---- handlers ---- */
+$("bMic").onclick=()=>{const t=micT();if(!t)return;t.enabled=!t.enabled;
+ K.set($("bMic"),!t.enabled,t.enabled?TT("মাইক","Mic"):TT("মিউট","Muted"));
+ K.fb(cs,"mic",t.enabled?TT("মাইক চালু","Microphone on"):TT("মাইক বন্ধ","Microphone muted"),!t.enabled,FB);sendSt()};
+$("bCam").onclick=()=>{const t=camT();if(!t)return;t.enabled=!t.enabled;
+ K.set($("bCam"),!t.enabled,t.enabled?TT("ক্যামেরা","Camera"):TT("বন্ধ","Cam off"));K.localOff(cs,!t.enabled,LOCSS);
+ K.fb(cs,"cam",t.enabled?TT("ক্যামেরা চালু","Camera on"):TT("ক্যামেরা বন্ধ","Camera off"),!t.enabled,FB);sendSt()};
+$("bSpk").onclick=()=>{spkOff=spkOff?0:1;if(rv)rv.muted=!!spkOff;
+ K.set($("bSpk"),!!spkOff,spkOff?TT("বন্ধ","Spk off"):TT("স্পিকার","Speaker"));
+ K.fb(cs,"spk",spkOff?TT("স্পিকার বন্ধ","Speaker off"):TT("স্পিকার চালু","Speaker on"),!!spkOff,FB)};
+let flipping=0;
+$("bFlip").onclick=async()=>{if(flipping||!localStream)return;flipping=1;K.spin($("bFlip"));
+ let r=null;try{r=await K.flipCam(localStream,curCall)}catch(e){r=null}flipping=0;
+ if(!r){toast(TT("ক্যামেরা চালু করা যায়নি","Could not open camera"));return}
+ facing=r.face;lv.srcObject=null;lv.srcObject=localStream;try{const p=lv.play();p&&p.catch(()=>{})}catch(e){}
+ K.mirror(lv,r.track,r.face);
+ if(r.same)toast(TT("আরেকটি ক্যামেরা পাওয়া যায়নি","No other camera"));
+ else K.fb(cs,"flip",r.face=="environment"?TT("ব্যাক ক্যামেরা","Back camera"):TT("ফ্রন্ট ক্যামেরা","Front camera"),0,FB)};
+$("bNext").onclick=()=>{burst(16);cleanup();startSearch()};
+$("bRep").onclick=()=>{if(DIRECT){cleanup();stopMedia();DIRECT=0;show("home");return}toast("রিপোর্ট করা হয়েছে, নতুন কল খোঁজা হচ্ছে");cleanup();startSearch()};
+$("bEnd").onclick=()=>{cleanup();stopMedia();DIRECT=0;show("home")};
+
+/* ---- in-call message ---- */
+function addMsg(t,me){const l=$("mvkChL"),d=document.createElement("div");d.className=me?"me":"th";d.textContent=t;l.appendChild(d);l.scrollTop=l.scrollHeight}
+function openCh(){ch.classList.add("on");unread=0;$("bMsg").classList.remove("has");setTimeout(()=>{try{$("mvkChI").focus()}catch(e){}},350)}
+function closeCh(){ch.classList.remove("on");try{$("mvkChI").blur()}catch(e){}}
+$("bMsg").onclick=()=>{ch.classList.contains("on")?closeCh():openCh()};
+$("mvkChX").onclick=closeCh;
+function sendMsg(){const i=$("mvkChI"),t=i.value.trim();if(!t)return;if(!tx({t:"msg",x:t.slice(0,400)})){toast(TT("মেসেজ পাঠানো যায়নি, একটু পরে চেষ্টা করুন","Could not send, try again in a moment"));return}addMsg(t,1);i.value=""}
+$("mvkChS").onclick=sendMsg;$("mvkChI").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();sendMsg()}};
 })();
 </script>
 </body>
