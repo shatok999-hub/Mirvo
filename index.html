@@ -11072,5 +11072,75 @@ setInterval(function(){try{refresh()}catch(e){}},600);
 window.mvOpenWallet=openWallet;window.__mvGift={GIFTS:GIFTS,send:function(id){return BY[id]&&sendGift(BY[id])},stats:function(){return ST}};
 })();
 </script>
+
+<style id="mvPolish">
+/* ===== v106: story ring — no pink/purple blur glow around round borders ===== */
+html:root:root:root:root:root body .stories .sr,
+html:root:root:root:root:root body .stories .sr.me,
+html:root:root:root:root:root body .stories .sr:not(.me),
+html:root:root:root:root:root body .stories .sr.me.has,
+html:root:root:root:root:root body #feedBox .stories .sr,
+html:root:root:root:root:root body #feedBox .stories .sr:not(.me),
+html:root:root:root:root:root body #feedBox .stories .sr.me.has,
+html:root:root:root:root:root body #mvon .mvb .rg,
+html:root:root:root:root:root body #mvon .mvb .rg.has,
+html:root:root:root:root:root[data-sb] body .stories .sr,
+html:root:root:root:root:root[data-sb] body .stories .sr:not(.me),
+html:root:root:root:root:root[data-sb] body .stories .sr.me.has{box-shadow:none!important;filter:none!important;-webkit-filter:none!important}
+html:root:root:root:root:root body .stories .sr::before,
+html:root:root:root:root:root body .stories .sr::after,
+html:root:root:root:root:root body .stories .st{box-shadow:none!important;filter:none!important}
+
+/* ===== v106: login page ===== */
+html:root:root:root:root:root:root:root body #login{background:linear-gradient(180deg,#140f3d 0%,#2d1b6b 30%,#7a3fa0 54%,#e8627f 78%,#ffa56b 100%)!important;background-image:linear-gradient(180deg,#140f3d 0%,#2d1b6b 30%,#7a3fa0 54%,#e8627f 78%,#ffa56b 100%)!important;color:#fff!important;color-scheme:dark;isolation:isolate}
+html:root:root:root:root:root:root:root body #login::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:
+  radial-gradient(1.6px 1.6px at 12% 12%,#fff,transparent),radial-gradient(1.2px 1.2px at 27% 22%,#fff,transparent),
+  radial-gradient(1.8px 1.8px at 41% 9%,#fff,transparent),radial-gradient(1.2px 1.2px at 58% 17%,#fff,transparent),
+  radial-gradient(1.6px 1.6px at 73% 8%,#fff,transparent),radial-gradient(1.2px 1.2px at 88% 20%,#fff,transparent),
+  radial-gradient(1.2px 1.2px at 8% 34%,#fff,transparent),radial-gradient(1.4px 1.4px at 93% 38%,#fff,transparent),
+  radial-gradient(ellipse 70% 38% at 50% 86%,rgba(255,226,160,.95),rgba(255,160,110,.55) 38%,transparent 72%);
+ animation:mvTw 5s ease-in-out infinite alternate}
+html:root:root:root:root:root:root:root body #login::after{content:"";position:fixed;left:0;right:0;bottom:0;height:34vh;min-height:190px;z-index:-1;pointer-events:none;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath fill='%231e1456' fill-opacity='.92' d='M0 60C200 20 400 20 600 60S1000 100 1200 60V120H0Z'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath fill='%233b1f78' fill-opacity='.7' d='M0 60C200 20 400 20 600 60S1000 100 1200 60V120H0Z'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath fill='%23ffb08a' fill-opacity='.28' d='M0 60C200 20 400 20 600 60S1000 100 1200 60V120H0Z'/%3E%3C/svg%3E");
+ background-repeat:repeat-x,repeat-x,repeat-x;
+ background-size:1600px 120px,1100px 100px,1400px 90px;
+ background-position:0 100%,0 calc(100% - 34px),0 calc(100% - 62px);
+ animation:mvWv 38s linear infinite}
+@keyframes mvWv{to{background-position:-1600px 100%,1100px calc(100% - 34px),-1400px calc(100% - 62px)}}
+@keyframes mvTw{from{opacity:.78}to{opacity:1}}
+
+html:root:root:root:root:root:root:root body #login .lgw{position:relative;max-width:360px;padding:22px 18px 20px;margin:auto;border-radius:30px;background:rgba(22,11,66,.5);border:1px solid rgba(255,255,255,.28);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);box-shadow:0 14px 34px rgba(12,6,44,.38)}
+html:root:root:root:root:root:root:root body #login .lgl{width:170px;margin:0 auto 12px;padding:10px 14px;border-radius:22px;background:rgba(255,255,255,.94);box-shadow:0 6px 14px rgba(12,6,44,.25)}
+html:root:root:root:root:root:root:root body #login h2,html:root:root:root:root:root:root:root body #login b{color:#fff!important;text-shadow:none!important;font-size:24px;font-weight:900;letter-spacing:.2px}
+html:root:root:root:root:root:root:root body #login small,html:root:root:root:root:root:root:root body #login .lor,html:root:root:root:root:root:root:root body #login .sag{color:rgba(255,255,255,.86)!important;text-shadow:none!important}
+html:root:root:root:root:root:root:root body #login .lor{display:flex;align-items:center;gap:10px;font-size:13px;margin:16px 0 4px}
+html:root:root:root:root:root:root:root body #login .lor::before,html:root:root:root:root:root:root:root body #login .lor::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.35)}
+
+html:root:root:root:root:root:root:root body #login input,html:root:root:root:root:root:root:root body #login textarea{background:rgba(255,255,255,.96)!important;color:#1b1740!important;border:1.5px solid transparent!important;border-radius:14px;padding:14px 15px;font-weight:700;box-shadow:none}
+html:root:root:root:root:root:root:root body #login input::placeholder,html:root:root:root:root:root:root:root body #login textarea::placeholder{color:#6f6b91!important;font-weight:600}
+html:root:root:root:root:root:root:root body #login input:focus,html:root:root:root:root:root:root:root body #login textarea:focus{border-color:#ff8a5c!important;box-shadow:0 0 0 3px rgba(255,138,92,.35)}
+html:root:root:root:root:root:root:root body #login input[type=checkbox]{width:20px;height:20px;padding:0;accent-color:#ff5f9e}
+
+html:root:root:root:root:root:root:root body #login .lb{opacity:1!important;filter:none!important;border-radius:16px;padding:14px;border:0;background:#fff;color:#1b1740!important;font-weight:800;box-shadow:0 5px 12px rgba(12,6,44,.22);transition:transform .15s}
+html:root:root:root:root:root:root:root body #login .lb:active{transform:scale(.975)}
+html:root:root:root:root:root:root:root body #login .lb.gu{background:linear-gradient(135deg,#ff8a5c 0%,#ff5f9e 55%,#a35cff 100%)!important;color:#fff!important;font-weight:900;font-size:17px;letter-spacing:.3px;border:0;box-shadow:0 8px 18px rgba(12,6,44,.38)}
+html:root:root:root:root:root:root:root body #login .lb.gu[onclick*="fbMail(1)"]{background:rgba(255,255,255,.1)!important;border:1.5px solid rgba(255,255,255,.75);color:#fff!important;box-shadow:none}
+html:root:root:root:root:root:root:root body #login .lb.gu[onclick*="fbGuest"]{background:transparent!important;border:0;box-shadow:none;color:#fff!important;text-decoration:underline;text-underline-offset:4px;font-weight:700}
+html:root:root:root:root:root:root:root body #login .lb.bk{background:transparent!important;color:#fff!important;box-shadow:none}
+html:root:root:root:root:root:root:root body #login .lb.busy{pointer-events:none;position:relative}
+html:root:root:root:root:root:root:root body #login .lb.busy::after{content:"";width:16px;height:16px;border-radius:50%;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;animation:mvSp .7s linear infinite}
+@keyframes mvSp{to{transform:rotate(360deg)}}
+
+html:root:root:root:root:root:root:root body #login .spa{background:linear-gradient(135deg,#ff8a5c,#a35cff)!important;box-shadow:0 6px 14px rgba(12,6,44,.35)!important}
+html:root:root:root:root:root:root:root body #login .spc{background:#fff;color:#1b1740;border:0}
+html:root:root:root:root:root:root:root body #login .spe span{background:rgba(255,255,255,.2)}
+html:root:root:root:root:root:root:root body #login .spe span.on{border-color:#ffb08a;background:rgba(255,255,255,.4)}
+@media (prefers-reduced-motion:reduce){html:root:root:root:root:root:root:root body #login::before,html:root:root:root:root:root:root:root body #login::after{animation:none!important}}
+</style>
+<script id="mvPolishJs">
+/* login button: show a spinner while signing in (button stays bright) */
+document.addEventListener("click",function(e){try{var b=e.target.closest&&e.target.closest('#login .lb.gu[onclick*="fbMail"]');if(!b)return;b.classList.add("busy");setTimeout(function(){b.classList.remove("busy")},2500)}catch(x){}},true);
+</script>
 </body>
 </html>
