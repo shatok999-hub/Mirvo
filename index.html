@@ -1188,7 +1188,7 @@ function finishLogin(pv,name,email){let u=DB.me?U("me"):null;
 function lgGuest(){finishLogin("guest","")}
 function lgIn(pv){const nm=pv=="google"?"Google":"Facebook";$("lgb").innerHTML=`<h2>${nm} সাইন ইন</h2><small>ডেমো সাইন-ইন: তথ্য শুধু এই ডিভাইসে থাকবে</small><input id="lgn" placeholder="আপনার নাম" maxlength="30" autocomplete="name"><input id="lge" type="email" placeholder="ইমেইল" autocapitalize="off" autocomplete="email"><button class="lb gu" onclick="lgGo('${pv}')">চালিয়ে যান</button><button class="lb bk" onclick="lgHome()">ফিরে যান</button>`}
 function lgGo(pv){const n=$("lgn").value.trim(),e=$("lge").value.trim();if(!n)return toast("আপনার নাম লিখুন");if(!/^\S+@\S+\.\S+$/.test(e))return toast("সঠিক ইমেইল দিন");finishLogin(pv,n,e)}
-function lgHome(){$("lgb").innerHTML=`<h2>স্বাগতম</h2><small>চালিয়ে যেতে সাইন ইন করুন</small><button class="lb" onclick="fbIn('google')"><span class="gl">G</span> Google দিয়ে চালিয়ে যান</button><button class="lb" onclick="fbIn('facebook')"><span class="gl" style="color:#1877f2;font-weight:900">f</span> Facebook দিয়ে চালিয়ে যান</button><div id="phs"><button class="lb" onclick="fbPhoneUI()"><span class="gl">📱</span> ফোন নাম্বার দিয়ে চালিয়ে যান</button></div><div id="rcp"></div><div class="lor">অথবা ইমেইল দিয়ে</div><input id="fe" type="email" placeholder="ইমেইল" autocapitalize="off" autocomplete="email"><input id="fp" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" autocomplete="current-password"><button class="lb gu" onclick="fbMail(0)">লগইন</button><button class="lb gu" onclick="fbMail(1)">নতুন অ্যাকাউন্ট খুলুন</button><small style="display:block;text-align:center;margin:8px 0;cursor:pointer;text-decoration:underline" onclick="fbForgot()">পাসওয়ার্ড ভুলে গেছেন?</small><div class="lor">অথবা</div><button class="lb gu" onclick="fbGuest()">গেস্ট হিসেবে চালিয়ে যান</button>`}
+function lgHome(){$("lgb").innerHTML=`<h2>স্বাগতম</h2><small>চালিয়ে যেতে সাইন ইন করুন</small><button class="lb" onclick="fbIn('google')"><span class="gl">G</span> Google দিয়ে চালিয়ে যান</button><button class="lb" onclick="fbIn('facebook')"><span class="gl" style="color:#1877f2;font-weight:900">f</span> Facebook দিয়ে চালিয়ে যান</button><div id="phs"></div><div id="rcp"></div><div class="lor">অথবা ইমেইল দিয়ে</div><input id="fe" type="email" placeholder="ইমেইল" autocapitalize="off" autocomplete="email"><input id="fp" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" autocomplete="current-password"><button class="lb gu" onclick="fbMail(0)">লগইন</button><button class="lb gu" onclick="fbMail(1)">নতুন অ্যাকাউন্ট খুলুন</button><small style="display:block;text-align:center;margin:8px 0;cursor:pointer;text-decoration:underline" onclick="fbForgot()">পাসওয়ার্ড ভুলে গেছেন?</small><div class="lor">অথবা</div><button class="lb gu" onclick="fbGuest()">গেস্ট হিসেবে চালিয়ে যান</button>`}
 ["fbIn","fbPhone","fbPhoneUI","fbPhoneOk","fbMail","fbForgot"].forEach(k=>{if(!window[k])window[k]=()=>toast("ইন্টারনেট চালু করে আবার চেষ্টা করুন")});if(!window.fbGuest)window.fbGuest=()=>lgGuest();
 function lgSetup(){const u=U("me"),E=["😊","😎","🥰","🧑","👩","👨","🧕","🦸","🐱","🦊"];window.__SA=u.a||"😊";window.__SP=u.ph||"";
  $("lgb").innerHTML=`<h2>অ্যাকাউন্ট সম্পন্ন করুন</h2><small>প্রোফাইল তৈরি করুন, তারপর অ্যাপে ঢুকুন</small><div class="spa" id="spa" onclick="spPick()"></div><small>ছবি দিতে ট্যাপ করুন, অথবা একটি ইমোজি বেছে নিন</small><div class="spe" id="spe">${E.map(e=>`<span onclick="spEmo('${e}')">${e}</span>`).join("")}</div><input id="sn" maxlength="30" placeholder="আপনার নাম" autocomplete="name" value="${esc(u.n&&u.n!="Guest"?u.n:"")}"><input id="si" maxlength="20" placeholder="ইউজার আইডি" autocapitalize="off" autocomplete="off" value="${esc(u.id)}"><small class="sph">a-z, 0-9, _ · ৪-২০ অক্ষর</small><textarea id="sb" rows="2" maxlength="150" placeholder="বায়ো (ঐচ্ছিক)">${esc(u.b)}</textarea><label class="sag"><input type="checkbox" id="sa"><span>আমার বয়স ১৮+ এবং আমি শর্তাবলিতে রাজি। অপরিচিতের সাথে ব্যক্তিগত তথ্য শেয়ার করব না।</span></label><button class="lb gu" onclick="spDone()">অ্যাকাউন্ট সম্পন্ন করুন</button><button class="lb bk" onclick="lgHome()">ফিরে যান</button>`;spAv()}
@@ -1382,7 +1382,7 @@ const ptype=()=>{const u=auth.currentUser;if(!u)return "";if(u.isAnonymous)retur
 const reauth=async pw=>{const u=auth.currentUser,t=ptype();if(t==="anonymous"||t==="phone")return;if(t==="password")return reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,pw));return reauthenticateWithPopup(u,t==="facebook.com"?new FacebookAuthProvider():new GoogleAuthProvider())};
 window.mvAcct={type:ptype,change:async(o,n)=>{await reauth(o);await updatePassword(auth.currentUser,n)},remove:async pw=>{await reauth(pw);await setDoc(doc(db,"track",auth.currentUser.uid),{del:Date.now()},{merge:true}).catch(()=>{});await deleteDoc(doc(db,"users",auth.currentUser.uid)).catch(()=>alert("সার্ভারের প্রোফাইল রেকর্ড মোছা যায়নি (Firestore rules দেখুন)। লগইন অ্যাকাউন্ট ডিলিট করা হচ্ছে।"));await deleteUser(auth.currentUser)}};
 window.lgHome=function(){const b=document.getElementById("lgb");if(!b)return;
- b.innerHTML=`<h2>স্বাগতম</h2><small>চালিয়ে যেতে সাইন ইন করুন</small><button class="lb" onclick="fbIn('google')"><span class="gl">G</span> Google দিয়ে চালিয়ে যান</button><button class="lb" onclick="fbIn('facebook')"><span class="gl" style="color:#1877f2;font-weight:900">f</span> Facebook দিয়ে চালিয়ে যান</button><div id="phs"><button class="lb" onclick="fbPhoneUI()"><span class="gl">📱</span> ফোন নাম্বার দিয়ে চালিয়ে যান</button></div><div id="rcp"></div><div class="lor">অথবা ইমেইল দিয়ে</div><input id="fe" type="email" placeholder="ইমেইল" autocapitalize="off" autocomplete="email"><input id="fp" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" autocomplete="current-password"><button class="lb gu" onclick="fbMail(0)">লগইন</button><button class="lb gu" onclick="fbMail(1)">নতুন অ্যাকাউন্ট খুলুন</button><small style="display:block;text-align:center;margin:8px 0;cursor:pointer;text-decoration:underline" onclick="fbForgot()">পাসওয়ার্ড ভুলে গেছেন?</small><div class="lor">অথবা</div><button class="lb gu" onclick="fbGuest()">গেস্ট হিসেবে চালিয়ে যান</button>`};const _lo=window.logout;window.logout=function(){signOut(auth).catch(()=>{}).finally(()=>_lo())};
+ b.innerHTML=`<h2>স্বাগতম</h2><small>চালিয়ে যেতে সাইন ইন করুন</small><button class="lb" onclick="fbIn('google')"><span class="gl">G</span> Google দিয়ে চালিয়ে যান</button><button class="lb" onclick="fbIn('facebook')"><span class="gl" style="color:#1877f2;font-weight:900">f</span> Facebook দিয়ে চালিয়ে যান</button><div id="phs"></div><div id="rcp"></div><div class="lor">অথবা ইমেইল দিয়ে</div><input id="fe" type="email" placeholder="ইমেইল" autocapitalize="off" autocomplete="email"><input id="fp" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" autocomplete="current-password"><button class="lb gu" onclick="fbMail(0)">লগইন</button><button class="lb gu" onclick="fbMail(1)">নতুন অ্যাকাউন্ট খুলুন</button><small style="display:block;text-align:center;margin:8px 0;cursor:pointer;text-decoration:underline" onclick="fbForgot()">পাসওয়ার্ড ভুলে গেছেন?</small><div class="lor">অথবা</div><button class="lb gu" onclick="fbGuest()">গেস্ট হিসেবে চালিয়ে যান</button>`};const _lo=window.logout;window.logout=function(){signOut(auth).catch(()=>{}).finally(()=>_lo())};
 if(document.getElementById("lgb"))lgHome();
 </script><style id="pro3d">
 /* ---- soft 3D home (calm colours, low glow) ---- */
@@ -10697,9 +10697,31 @@ setTimeout(function(){renderHome(true)},300);
 #mvgWm .pk{width:100%;display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;padding:13px 14px;border:0;border-radius:14px;background:rgba(255,200,60,.16);color:#fff;font:700 14px system-ui,sans-serif}
 #mvgWm .pk em{font-style:normal;color:#7dffb0;font-size:12px}
 #mvgWm .pk b{color:#ffd36b}
+#mvgWm .pg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+#mvgWm .pc{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:20px 8px 12px;border:2px solid rgba(255,255,255,.14);border-radius:18px;background:rgba(255,255,255,.07);color:#fff;font-family:system-ui,sans-serif}
+#mvgWm .pc i{font-style:normal;font-size:26px;line-height:1}
+#mvgWm .pc strong{font-size:22px;font-weight:800;color:#ffd36b}
+#mvgWm .pc small{font-size:12px;opacity:.75}
+#mvgWm .pc b{margin-top:8px;padding:6px 18px;border-radius:999px;background:rgba(255,255,255,.14);font-size:15px}
+#mvgWm .pc .bn{position:absolute;top:-9px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:2px 10px;border-radius:999px;background:#22c55e;color:#fff;font:800 11px system-ui,sans-serif;font-style:normal}
+#mvgWm .pc.on{border-color:#ffd36b;background:rgba(255,211,107,.16)}
+#mvgWm .pc.on b{background:#ffd36b;color:#2a1450}
+#mvgWm .by{width:100%;margin:0 0 6px;border:0;border-radius:16px;padding:15px;font:800 16px system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,#7c3aed,#ec4899)}
+#mvgWm .by:disabled{opacity:.45}
 #mvgWm .nt{display:block;opacity:.7;margin-bottom:8px;font-size:12px}
 #mvgWm input{width:100%;box-sizing:border-box;margin:0 0 8px;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-size:15px}
 #mvgWm .wd{width:100%;border:0;border-radius:14px;padding:13px;font:800 14px system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,#22c55e,#14b8a6)}
+#mvgWm .t b,#mvgWm h4{color:#fff!important}
+#mvgWm .t button{color:#fff!important}
+#mvgWm .bal b{color:#ffd36b!important}
+#mvgWm .bal small,#mvgWm .bal em,#mvgWm .nt,#mvgWm .pc small{color:#e9e4ff!important}
+#mvgWm .pc b{color:#fff!important}
+#mvgWm .pc.on b{color:#2a1450!important}
+#mvgWm .pc .bn{color:#fff!important}
+#mvgWm .pc strong{color:#ffd36b!important}
+#mvgWm input{color:#fff!important}
+#mvgWm input::placeholder{color:rgba(255,255,255,.55)}
+#mvgWm .by{position:sticky;bottom:-14px;z-index:3;box-shadow:0 -12px 16px rgba(20,10,40,.97)}
 #mvgSh .hd{display:flex;align-items:center;gap:8px;padding:14px 16px 6px}
 #mvgSh .hd b{font-size:17px;font-weight:800}
 #mvgSh .hd small{flex:1;min-width:0;opacity:.75;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -10932,7 +10954,7 @@ function pump(){if(timer||!Q.length)return;var w=Math.max(0,1500-(Date.now()-las
   timer=setTimeout(function(){timer=0;var j=Q.shift();if(!j)return;lastStart=Date.now();try{play(j);if(j.acked&&j.ck)j.ck.textContent="✓"}catch(e){}pump()},w)}
 
 /* ---------- wallet, live config, coin purchase (server does all money work) ---------- */
-var MVAPI="https://mirvo-api.YOUR-NAME.workers.dev",FBB="https://www.gstatic.com/firebasejs/10.14.1/",WAL={c:0,d:0},CFG={},FXP=null,lastFx=0,wm=null,wl=null,busy=0,DEFC={on:1,buy:1,wd:1,cpr:10,rcv:55,wdMin:300,wdFee:5,dl:20000,p1:29,b1:0,p2:99,b2:5,p3:299,b3:10,p4:999,b4:15};
+var MVAPI="https://mirvo-api.shatok999.workers.dev",FBB="https://www.gstatic.com/firebasejs/10.14.1/",WAL={c:0,d:0},CFG={},FXP=null,lastFx=0,wm=null,wl=null,busy=0,selP=2,DEFC={on:1,buy:1,wd:1,cpr:10,rcv:55,wdMin:300,wdFee:5,dl:20000,p1:10,b1:0,p2:29,b2:0,p3:99,b3:5,p4:299,b4:10,p5:499,b5:12,p6:999,b6:15,p7:4999,b7:20,p8:9999,b8:25};
 function cv(k){return CFG[k]!=null&&CFG[k]!==""?+CFG[k]:DEFC[k]}
 function fx(){if(FXP)return FXP;if(Date.now()-lastFx<10000)return Promise.reject(new Error("wait"));lastFx=Date.now();
   FXP=Promise.all([import(FBB+"firebase-app.js"),import(FBB+"firebase-auth.js"),import(FBB+"firebase-firestore.js")]).then(function(m){
@@ -10953,17 +10975,22 @@ function updateWl(){if(!wl)return;wl.innerHTML='<span class="cn"><i></i>'+num(WA
 function loadRzp(cb){if(window.Razorpay)return cb();var s=document.createElement("script");s.src="https://checkout.razorpay.com/v1/checkout.js";s.onload=cb;s.onerror=function(){toast(T("পেমেন্ট খুলতে পারেনি","Could not open payment"))};document.head.appendChild(s)}
 function buy(i){if(cv("buy")===0){toast(T("কয়েন কেনা এখন বন্ধ","Buying coins is off"));return}
   fx().then(function(F){if(!F.uid()){toast(T("আগে লগইন করুন","Please sign in first"));return}
-    return F.call("createOrder",{pkg:i}).then(function(r){loadRzp(function(){var z=new Razorpay({key:r.key,amount:r.amount,currency:"INR",order_id:r.orderId,name:"Mirvo",description:T("কয়েন প্যাকেজ","Coin pack"),theme:{color:"#7c3aed"},handler:function(){toast(T("পেমেন্ট হয়েছে, কয়েন আসছে…","Paid, coins are on the way…"))}});z.open()})})}).catch(function(e){toast(errMsg(e))})}
+    return F.call("createOrder",{pkg:i}).then(function(r){loadRzp(function(){var z=new Razorpay({key:r.key,amount:r.amount,currency:"INR",order_id:r.orderId,name:"Mirvo",description:T("কয়েন প্যাকেজ","Coin pack"),prefill:{method:"upi"},theme:{color:"#7c3aed"},handler:function(){toast(T("পেমেন্ট হয়েছে, কয়েন আসছে…","Paid, coins are on the way…"))}});z.open()})})}).catch(function(e){toast(errMsg(e))})}
 function withdraw(){var a=Math.floor(+($("mvgWa").value)||0),u=String($("mvgWu").value||"").trim();
   if(cv("wd")===0){toast(T("উইথড্রয়াল এখন বন্ধ","Withdrawals are off"));return}
   if(a<cv("wdMin")){toast(T("ন্যূনতম ₹","Minimum ₹")+num(cv("wdMin")));return}
   if(!/^[\w.\-]{2,}@[A-Za-z]{2,}$/.test(u)){toast(T("সঠিক UPI আইডি দিন","Enter a valid UPI ID"));return}
   fx().then(function(F){return F.call("requestWithdrawal",{amt:a,upi:u})}).then(function(){toast(T("আবেদন জমা হয়েছে","Request submitted"));$("mvgWa").value=""}).catch(function(e){toast(errMsg(e))})}
 function buildWm(){if(wm)return;wm=document.createElement("div");wm.id="mvgWm";wm.setAttribute("data-keep","1");wm.innerHTML='<div class="bx"></div>';document.body.appendChild(wm);
-  wm.addEventListener("click",function(e){if(e.target===wm){wm.classList.remove("on");return}var b=e.target.closest("[data-p]");if(b){buy(+b.dataset.p);return}if(e.target.closest("#mvgWw"))withdraw();if(e.target.closest("#mvgWx"))wm.classList.remove("on")})}
+  wm.addEventListener("click",function(e){if(e.target===wm){wm.classList.remove("on");return}var b=e.target.closest("[data-p]");if(b){selP=+b.dataset.p;renderWm();return}if(e.target.closest("#mvgBuy")){buy(selP);return}if(e.target.closest("#mvgWw"))withdraw();if(e.target.closest("#mvgWx"))wm.classList.remove("on")})}
 function renderWm(){if(!wm||!wm.classList.contains("on"))return;var r=cv("cpr"),rs=Math.floor(WAL.d/r),h='<div class="t"><b>'+T("আমার ওয়ালেট","My wallet")+'</b><button type="button" id="mvgWx">✕</button></div>'+
   '<div class="bal"><div><small>'+T("কয়েন","Coins")+'</small><b>'+num(WAL.c)+'</b></div><div><small>'+T("ডায়মন্ড (আয়)","Diamonds (earned)")+'</small><b>'+num(WAL.d)+'</b><em>≈ ₹'+num(rs)+'</em></div></div><h4>'+T("কয়েন কিনুন","Buy coins")+'</h4>';
-  for(var i=1;i<=4;i++){var p=cv("p"+i),b=cv("b"+i),c=Math.floor(p*r*(1+b/100));h+='<button type="button" class="pk" data-p="'+i+'"><span>'+num(c)+' '+T("কয়েন","coins")+(b?' <em>+'+num(b)+'%</em>':'')+'</span><b>₹'+num(p)+'</b></button>'}
+  h+='<div class="pg">';var sc=0,sp=0,sb=0;
+  for(var i=1;i<=8;i++){var p=cv("p"+i),b=cv("b"+i);if(!(p>0))continue;var c=Math.floor(p*r*(1+b/100)),on=i===selP;if(on){sc=c;sp=p;sb=b}
+    h+='<button type="button" class="pc'+(on?' on':'')+'" data-p="'+i+'">'+(b?'<em class="bn">+'+num(b)+'% '+T("বোনাস","extra")+'</em>':'')+'<i>🪙</i><strong>'+num(String(c).replace(/\B(?=(\d{3})+(?!\d))/g,","))+'</strong><small>'+T("কয়েন","coins")+'</small><b>₹'+num(p)+'</b></button>'}
+  h+='</div>';
+  if(!sp){var f1=0;for(var j=1;j<=8;j++){if(cv("p"+j)>0){f1=j;break}}if(f1){selP=f1;return renderWm()}}
+  h+='<button type="button" id="mvgBuy" class="by"'+(sp?'':' disabled')+'>'+T("কিনুন · ₹","Buy now · ₹")+num(sp)+'</button><small class="nt">'+T("চাপলে আপনার UPI অ্যাপ (PhonePe, GPay, Paytm...) নিজে খুলবে। পেমেন্ট হলে কয়েন নিজে নিজে আসবে।","Your UPI app (PhonePe, GPay, Paytm...) opens by itself. Coins arrive automatically after payment.")+'</small>';
   h+='<h4>'+T("টাকা তুলুন","Withdraw")+'</h4><small class="nt">'+T("ন্যূনতম ₹","Min ₹")+num(cv("wdMin"))+' · '+T("ফি ","Fee ")+num(cv("wdFee"))+'%</small><input id="mvgWa" type="number" min="1" placeholder="'+T("টাকার পরিমাণ (₹)","Amount (₹)")+'"><input id="mvgWu" type="text" placeholder="UPI ID (name@bank)"><button type="button" id="mvgWw" class="wd">'+T("আবেদন করুন","Request payout")+'</button>';
   var a=$("mvgWa")?$("mvgWa").value:"",u=$("mvgWu")?$("mvgWu").value:"";wm.firstChild.innerHTML=h;if(a)$("mvgWa").value=a;if(u)$("mvgWu").value=u}
 function openWallet(){fx().catch(function(){});buildWm();wm.classList.add("on");renderWm()}
