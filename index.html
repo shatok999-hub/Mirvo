@@ -509,7 +509,7 @@ html[data-pal][data-pal] body .nmr .bdi.new{width:auto!important;height:13px!imp
 #login .sag{display:flex;gap:10px;align-items:flex-start;text-align:left;margin-top:14px;font-size:13px;color:var(--t2);line-height:1.45;font-weight:600}
 #login .sph{text-align:left}
 </style>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ffffff"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"></head>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ffffff"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="copyright" content="© Mirvo. All rights reserved."><script id="mvsec">window.MV_APPCHECK_KEY="";/* Firebase App Check reCAPTCHA v3 সাইট কী (Console > App Check থেকে) — ফাঁকা থাকলে বন্ধ */window.safeUrl=function(s){s=String(s==null?"":s);if(/^\s*(javascript|vbscript):/i.test(s))return"";return s.replace(/"/g,"%22").replace(/'/g,"%27").replace(/</g,"%3C").replace(/>/g,"%3E").replace(/`/g,"%60")};</script></head>
 <body>
 <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
 <header id="appbar"><i class="lg lgs" role="img" aria-label="Mirvo"></i></header>
@@ -772,7 +772,16 @@ document.addEventListener("pointerdown",e=>{
     b.classList.remove("glow");void b.offsetWidth;b.classList.add("glow");
   }
 });
-function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),2400)}
+window.__quietToast=function(m){m=String(m==null?"":m);
+ var lg=function(k){try{window.__elog&&window.__elog(k,m,"toast")}catch(e){}};
+ /* ভেতরের ব্যবস্থা (সিঙ্ক/ক্লাউড/স্টোরেজ) নিয়ে বার্তা ইউজারকে দেখানো হয় না */
+ if(/ক্লাউডে.*সেভ|☁|সিঙ্ক|Sync|জায়গা শেষ|Storage full|ড্রাফট সেভ|Draft saved|প্রোফাইল ডাটা খুব বড়/i.test(m)){lg("hide");return true}
+ /* ব্যর্থতা বা টেকনিক্যাল শব্দ থাকলে সাধারণ বার্তা, আসল কারণ শুধু অ্যাডমিন লগে */
+ if(/ক্লাউডে যায়নি|আপলোড হয়নি|upload failed|cloudinary|firebase|firestore|workers?\.dev|razorpay|gstatic|googleapis|permission-denied|unauthenticated|auth\/|storage\/|resource-exhausted|deadline|network-request|TypeError|ReferenceError|SyntaxError|\[object|undefined|NaN|https?:\/\//i.test(m)){lg("generic");setTimeout(function(){try{toast("কিছু একটা সমস্যা হয়েছে, আবার চেষ্টা করুন")}catch(e){}},0);return true}
+ /* "...: some-code" অংশ কেটে দিই */
+ var c=m.replace(/\s*[:：]\s*[A-Za-z][\w\-\/. ]*(\s@.*)?$/,"");if(c!==m&&c.length>2&&!window.__qt){lg("strip");window.__qt=1;setTimeout(function(){window.__qt=0;try{toast(c)}catch(e){}},0);return true}
+ return false};
+function toast(t){if(window.__quietToast&&window.__quietToast(t))return;const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),2400)}
 function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id))}
 function burst(n=14){for(let i=0;i<n;i++)setTimeout(()=>heart(true),i*40)}
 function heart(big){if(document.hidden||!document.body.classList.contains("callfx"))return;
@@ -900,17 +909,17 @@ const FG=id=>id=="me"?DB.fol:(U(id).fg||[]);
 /* ---- unique user id ---- */
 function idOk(s){return /^[a-z0-9_]{4,20}$/.test(s)}
 function idFree(s,self){return !Object.keys(DB.users).some(k=>k!=self&&(U(k).id||"").toLowerCase()==s.toLowerCase())}
-function genId(){let s;do{s="user"+Math.floor(10000+Math.random()*90000)}while(!idFree(s,"me"));return s}
+function genId(nm){let s;try{const b=nm&&window.__idSlug?window.__idSlug(nm):"";if(b){let i=0;s=b.length>=4?b:"";while(!s||!idFree(s,"me")){i++;s=b+(i<100?i:Math.floor(1000+Math.random()*9000))}return s}}catch(e){}do{s="user"+Math.floor(10000+Math.random()*90000)}while(!idFree(s,"me"));return s}
 const DEMO={};
 Object.keys(DB.users).forEach(k=>{const u=DB.users[k];if(!u.id)u.id=DEMO[k]?DEMO[k][0]:genId();if(u.act==null)u.act=DEMO[k]?DEMO[k][1]:0});save();
 function act(n){if(DB.me&&DB.users.me){DB.users.me.act=(DB.users.me.act||0)+n;save()}}
 /* ---- badges: নীল (ভিআইপি) > গোল্ড > বেগুনি > সবুজ ; নতুন = NEW ---- */
-const BDG=[{k:"new",d:"নতুন সদস্য (৭ দিনের মধ্যে যোগ দিয়েছেন)",min:0},{k:"blue",d:"নীল ভিআইপি: সর্বোচ্চ মর্যাদা (স্কোর ৩০০+)",min:300},{k:"gold",d:"গোল্ড: স্কোর ১৬০+",min:160},{k:"purple",d:"বেগুনি: স্কোর ৮০+",min:80},{k:"green",d:"সবুজ: স্কোর ৩০+",min:30}];
+const BDG=[{k:"new",d:"নতুন সদস্য",min:0},{k:"blue",d:"নীল ভিআইপি: সর্বোচ্চ মর্যাদা",min:300},{k:"gold",d:"গোল্ড ব্যাজ",min:160},{k:"purple",d:"বেগুনি ব্যাজ",min:80},{k:"green",d:"সবুজ ব্যাজ",min:30}];
 function score(id){const u=U(id);return (u.act||0)+FR(id).length*10+Math.floor((Date.now()-u.j)/day)}
 function bdgs(id){if(Date.now()-U(id).j<7*day)return["new"];const s=score(id),t=BDG.slice(1).find(x=>s>=x.min);return t?[t.k]:[]}
-function badge(id){return bdgs(id).map(k=>`<img class="bdi ${k}" src="${BI[k]}" alt="" onclick="event.stopPropagation();toast('${BDG.find(x=>x.k==k).d}')">`).join("")}
-function bInfo(){const m=bdgs("me")[0];sheet('<h3>ব্যাজ পরিচিতি</h3><small>আপনার স্কোর: '+score("me")+'</small><small>স্কোর = কার্যকলাপ + ফলোয়ার×১০+ দিন</small>'+BDG.slice().sort((x,y)=>(y.k=="new"?-1:y.min)-(x.k=="new"?-1:x.min)).map(b=>`<div class="li" style="cursor:default"><img class="bdi ${b.k}" style="margin:0;${b.k=="new"?"height:22px":"width:36px;height:36px"}" src="${BI[b.k]}" alt=""><div><b>${b.d}</b><small>${m==b.k?"✅ আপনার ব্যাজ":"⏳ এখনো না"}</small></div></div>`).join(""))}
-const avH=(id,go)=>{const u=U(id);return `<span class="av ${u.on?"o":""}" data-uid="${id}" ${go?`onclick="pf('${id}')"`:""}>${u.ph?`<img src="${u.ph}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`:u.a}</span>`};
+function bdTxt(id,k){let d=BDG.find(x=>x.k==k).d;try{const b=window.__mvB[id=="me"?window.__mvUid:id];if(b&&b.fn&&k!="owner")d+=" · Founder #"+String(b.fn).padStart(4,"0")}catch(e){}return d.replace(/'/g,"")} function badge(id){return bdgs(id).map(k=>`<img class="bdi ${k}" src="${BI[k]}" alt="" onclick="event.stopPropagation();toast('${bdTxt(id,k)}')">`).join("")}
+function bInfo(){const m=bdgs("me")[0];sheet('<h3>ব্যাজ পরিচিতি</h3><small>ব্যাজ পাওয়া যায় বিশেষ অফার বা অ্যাপ কর্তৃপক্ষের নির্বাচনে।</small>'+BDG.slice().sort((x,y)=>(y.k=="new"?-1:y.min)-(x.k=="new"?-1:x.min)).map(b=>`<div class="li" style="cursor:default"><img class="bdi ${b.k}" style="margin:0;${b.k=="new"?"height:22px":"width:36px;height:36px"}" src="${BI[b.k]}" alt=""><div><b>${b.d}</b><small>${m==b.k?"✅ আপনার ব্যাজ":"—"}</small></div></div>`).join(""))}
+const avH=(id,go)=>{const u=U(id);return `<span class="av ${u.on?"o":""}" data-uid="${id}" ${go?`onclick="pf('${id}')"`:""}>${u.ph?`<img src="${safeUrl(u.ph)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`:u.a}</span>`};
 const fb=i=>`<button class="btn sm ${DB.fol.includes(i)?"alt":""}" onclick="event.stopPropagation();tg('${i}')">${DB.fol.includes(i)?"ফলোইং ✓":"➕ ফলো"}</button>`;
 const tog=i=>{const k=DB.fol.indexOf(i);k<0?DB.fol.push(i):DB.fol.splice(k,1);save();return k<0};
 function tg(i){const a=tog(i),L=LST;toast(a?"ফলো করেছেন 💞":"আনফলো করেছেন");refresh();if(L)lst(L[0],L[1])}
@@ -1004,7 +1013,7 @@ function moreM(){sheet('<h3>More</h3><small>Mirvo v3</small><button class="btn a
 function helpM(){sheet('<h3>Help & Support</h3><small>সমস্যা বা অপব্যবহার রিপোর্ট করুন</small><button class="btn alt" onclick="closeSheet();repSheet()">Report a problem</button><button class="btn alt" onclick="closeSheet();mvPromoApply()">📣 প্রচারের আবেদন (Promote)</button>')}
 rProfile=function(id){PG="prof";PID=id;const u=U(id),me=id=="me",f=FR(id).length,g=FG(id).length,on=u.on||me,ph=DB.posts.filter(p=>p.u==id&&p.m&&!p.v).length;
 const cv=u.cv?`url(${u.cv}) center/cover`:"linear-gradient(135deg,#ff9a3c,#ff5fa2 45%,#9b5cff 75%,#22d3ee)",pl=(i,l,fn)=>`<div class="pill" onclick="${fn}">${i}<b>${l}</b></div>`;
-$("profBox").innerHTML=`<div class="cvr" style="background:${cv}">${me?'<button class="cvb" onclick="pickImg(\'cv\')">🖼</button><button class="wv" onclick="whoV()">👁 Who Viewed Me</button>':""}<div class="dpw"><div class="dp">${u.ph?`<img src="${u.ph}">`:u.a}</div>${me?'<button class="dpc" onclick="pickImg(\'ph\')">📷</button>':""}</div></div>
+$("profBox").innerHTML=`<div class="cvr" style="background:${cv}">${me?'<button class="cvb" onclick="pickImg(\'cv\')">🖼</button><button class="wv" onclick="whoV()">👁 Who Viewed Me</button>':""}<div class="dpw"><div class="dp">${u.ph?`<img src="${safeUrl(u.ph)}">`:u.a}</div>${me?'<button class="dpc" onclick="pickImg(\'ph\')">📷</button>':""}</div></div>
 <div class="pn"><h2>${esc(u.n)}</h2><div class="bdl">${badge(id)}</div><div class="uid">@${esc(u.id)}</div><small class="${on?"onl":""}" style="text-shadow:none">${on?"● Online":"○ Offline"}</small><p class="bio">${esc(u.b)||"No bio"}</p></div>
 <div class="pill stats"><div><b>${ph}</b><small>Photos</small></div><div onclick="lst('f','${id}')"><b>${f}</b><small>Followers</small></div><div onclick="lst('g','${id}')"><b>${g}</b><small>Following</small></div></div>
 ${me?`<div class="gr">${pl("🏅","Badges","bInfo()")}${pl("💰","Wallet","mvOpenWallet()")}${pl("✏️","Edit Profile","editP()")}${pl("🚫","Block List","lst('b','me')")}${pl("⚙️","Settings","openSet()")}${pl("🎧","Help & Support","helpM()")}${pl("⋯","More","moreM()")}</div>`:btns(id)}`+DB.posts.filter(p=>p.u==id).map(postH).join("")};
@@ -1023,7 +1032,7 @@ pl=(i,l,fn)=>`<div class="pill" onclick="${fn}">${i}<b>${l}</b><u>›</u></div>`
 ic3=(c,p)=>`<svg width="30" height="30" viewBox="0 0 24 24" fill="${c}">${p}</svg>`;
 $("profBox").innerHTML=`<div class="cvr" style="background:${cv}">${u.cv?"":'<div class="sun"></div>'}${me?'<button class="ep" style="left:10px;right:auto" onclick="pickImg(\'cv\')">Change Cover Photo</button><button class="ep" style="right:10px" onclick="editP()">Edit Profile</button>':""}
 <span class="hh" style="left:18%;bottom:-70px;transform:rotate(-20deg)">♡</span><span class="hh" style="left:27%;bottom:-100px;transform:rotate(15deg)">♡</span><span class="hh" style="right:18%;bottom:-70px;transform:rotate(20deg)">♡</span><span class="hh" style="right:27%;bottom:-100px;transform:rotate(-15deg)">♡</span>
-<div class="dpw"><div class="dpr"><div class="dp" ${me?'onclick="pickImg(\'ph\')"':""}>${u.ph?`<img src="${u.ph}">`:u.a}</div></div>${me?'<button class="dpc" onclick="pickImg(\'ph\')"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M9 4 7.2 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.2L15 4zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z"/></svg></button>':""}</div></div>
+<div class="dpw"><div class="dpr"><div class="dp" ${me?'onclick="pickImg(\'ph\')"':""}>${u.ph?`<img src="${safeUrl(u.ph)}">`:u.a}</div></div>${me?'<button class="dpc" onclick="pickImg(\'ph\')"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M9 4 7.2 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.2L15 4zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z"/></svg></button>':""}</div></div>
 <div class="pbody"><div class="pn"><h2 style="font-size:30px">${esc(u.n)}</h2><div class="nl"><i></i><span class="bdl">${badge(id)}</span><i></i></div><div class="uid" style="font-size:15px">@${esc(u.id)}</div><small class="${on?"onl":""}">${on?"● Online":"○ Offline"}</small><p class="bio" style="font-size:20px" ${me?'onclick="editP()"':""}>${esc(u.b)||"No bio"} ${me?"✏️":""}</p></div>
 <div class="pill stats"><div>${ic3("#2a8cff",'<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm3 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-3 10h16l-5-6-4 4-2-2z"/>')}<b>${ph}</b><small>Photos</small></div><div onclick="lst('f','${id}')">${ic3("#e040fb",'<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.8"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6zm14-5c3 0 6 1 6 5h-5c0-2-.5-3.5-1-5z"/>')}<b>${f}</b><small>Followers</small></div><div onclick="lst('g','${id}')">${ic3("#22c55e",'<circle cx="10" cy="8" r="4"/><path d="M2 21c0-5 3-7 8-7s8 2 8 7zM19 4h2v3h3v2h-3v3h-2V9h-3V7h3z"/>')}<b>${g}</b><small>Following</small></div></div>
 ${me?`<div class="vp" onclick="viewMine()">👥 View Your Profile <u style="text-decoration:none;margin-left:auto">›</u></div><div class="gr">${pl("🏅","Badges","bInfo()")}${pl("💰","Wallet","mvOpenWallet()")}${pl("🔒","Privacy","privM()")}${pl("🚫","Block List","lst('b','me')")}${pl("⚙️","Settings","openSet()")}${pl("🎧","Help & Support","helpM()")}${pl('<span style="color:var(--ac);font-weight:900">•••</span>',"More","moreM()")}</div>`:btns(id)}<div id="myposts">${DB.posts.filter(p=>p.u==id).map(postH).join("")}</div></div>`};
@@ -1047,7 +1056,7 @@ window.dtm=setTimeout(()=>fail(u.n+" is not available"),30000);Q.on("error",()=>
 fillI=function(){const q=$("isq").value,ids=Object.keys(DB.users).filter(i=>i!="me"&&!DB.blk.includes(i)&&match(i,q)).sort((a,b)=>(U(b).on-U(a).on)||((DB.chats[b]||[]).length-(DB.chats[a]||[]).length));$("il").innerHTML=ids.map(i=>{const u=U(i),l=(DB.chats[i]||[]).slice(-1)[0];return `<div class="li" onclick="openChat('${i}')">${avH(i)}<div><span class="nmr"><b>${esc(u.n)}</b>${badge(i)}</span><small class="uid">@${esc(u.id)}</small><small class="${u.on?"onl":""}">${l?esc(l.t):(u.on?"● অনলাইন - মেসেজ করুন":"○ অফলাইন")}</small></div><span class="ra"><button onclick="event.stopPropagation();dcall('${i}',1)" aria-label="Video call">${ic("cam",18)}</button><button onclick="event.stopPropagation();dcall('${i}',0)" aria-label="Audio call">${ic("phone",18)}</button><button onclick="event.stopPropagation();blk('${i}')" aria-label="Block">${ic("block",18)}</button></span></div>`}).join("")||"<small>কেউ পাওয়া যায়নি 😕</small>"};
 rProfile=function(id){PG="prof";PID=id;const u=U(id),me=id=="me",f=FR(id).length,g=FG(id).length,pr=me?priv():{online:1},on=(u.on||me)&&pr.online,ph=DB.posts.filter(p=>p.u==id&&p.m&&!p.v).length,
 pl=(i,l,fn)=>`<div class="pill" onclick="${fn}">${i}<b>${l}</b><u>›</u></div>`,ic3=(c,d)=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="${c}">${d}</svg>`;
-$("profBox").innerHTML=`<div class="cvr" ${u.cv?`style="background:url(${u.cv}) center/cover"`:""}>${me?'<button class="ep" style="left:10px;right:auto" onclick="pickImg(\'cv\')">Change Cover Photo</button><button class="ep" style="right:10px" onclick="editP()">Edit Profile</button>':""}<div class="dpw"><div class="dpr"><div class="dp" ${me?'onclick="pickImg(\'ph\')"':""}>${u.ph?`<img src="${u.ph}">`:(u.a||"")}</div></div>${me?'<button class="dpc" onclick="pickImg(\'ph\')"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M9 4 7.2 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.2L15 4zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z"/></svg></button>':""}</div></div>
+$("profBox").innerHTML=`<div class="cvr" ${u.cv?`style="background:url(${u.cv}) center/cover"`:""}>${me?'<button class="ep" style="left:10px;right:auto" onclick="pickImg(\'cv\')">Change Cover Photo</button><button class="ep" style="right:10px" onclick="editP()">Edit Profile</button>':""}<div class="dpw"><div class="dpr"><div class="dp" ${me?'onclick="pickImg(\'ph\')"':""}>${u.ph?`<img src="${safeUrl(u.ph)}">`:(u.a||"")}</div></div>${me?'<button class="dpc" onclick="pickImg(\'ph\')"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M9 4 7.2 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.2L15 4zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z"/></svg></button>':""}</div></div>
 <div class="pbody"><div class="pn"><div class="nm"><h2>${esc(u.n)}</h2><span class="bdl">${badge(id)}</span></div><div class="uidr"><span class="uid">@${esc(u.id)}</span><small class="${on?"onl":""}">${on?"● Online":"○ Offline"}</small></div><p class="bio" ${me?'onclick="editP()"':""}>${esc(u.b)||"No bio"} ${me?"✏️":""}</p></div>
 <div class="pill stats"><div>${ic3("#2a8cff",'<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm3 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-3 10h16l-5-6-4 4-2-2z"/>')}<b>${ph}</b><small>Photos</small></div><div onclick="lst('f','${id}')">${ic3("#e040fb",'<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.8"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6zm14-5c3 0 6 1 6 5h-5c0-2-.5-3.5-1-5z"/>')}<b>${f}</b><small>Followers</small></div><div onclick="lst('g','${id}')">${ic3("#22c55e",'<circle cx="10" cy="8" r="4"/><path d="M2 21c0-5 3-7 8-7s8 2 8 7zM19 4h2v3h3v2h-3v3h-2V9h-3V7h3z"/>')}<b>${g}</b><small>Following</small></div></div>
 ${me?`<div class="vp" onclick="viewMine()">👥 View Your Profile <u style="text-decoration:none;margin-left:auto">›</u></div><div class="gr">${pl("🏅","Badges","bInfo()")}${pl("💰","Wallet","mvOpenWallet()")}${pl("🔒","Privacy","privM()")}${pl("🚫","Block List","lst('b','me')")}${pl(ic("gear",18),"Settings","openSet()")}${pl("🎧","Help & Support","helpM()")}${pl('<span style="color:var(--ac);font-weight:900">•••</span>',"More","moreM()")}</div>`:btns(id)}<div id="myposts">${DB.posts.filter(p=>p.u==id&&vp(p)).map(postH).join("")}</div></div>`};
@@ -1071,7 +1080,7 @@ pSheet=function(){const f=window.PF,st='style="width:100%;aspect-ratio:3/4;objec
 /* chat */
 let SEL=null,RECR=null,RCX=0;
 const sealed=()=>0;
-function msgH(m,i){let c;if(m.x)c='<i class="dm">🚫 This message was deleted</i>';else if(m.a)c=`<audio controls src="${m.a}"></audio>`;else if(m.o)c=m.vw?'<i class="dm">Opened · View once</i>':`<span onclick="event.stopPropagation();openOnce(${i})">🔒 View once ${m.v?"video":"photo"} · tap to view</span>`;else if(m.m)c=m.v?`<video src="${m.m}" controls playsinline style="width:100%;border-radius:12px"></video>`:`<img src="${m.m}" style="width:100%;border-radius:12px">`;else c=esc(m.t);
+function msgH(m,i){let c;if(m.x)c='<i class="dm">🚫 This message was deleted</i>';else if(m.a)c=`<audio controls src="${safeUrl(m.a)}"></audio>`;else if(m.o)c=m.vw?'<i class="dm">Opened · View once</i>':`<span onclick="event.stopPropagation();openOnce(${i})">🔒 View once ${m.v?"video":"photo"} · tap to view</span>`;else if(m.m)c=m.v?`<video src="${safeUrl(m.m)}" controls playsinline style="width:100%;border-radius:12px"></video>`:`<img src="${safeUrl(m.m)}" style="width:100%;border-radius:12px">`;else c=esc(m.t);
 return `<div class="m ${m.f}${SEL&&SEL.has(i)?" sel":""}" data-i="${i}" onclick="msgTap(${i})" oncontextmenu="return false" onpointerdown="mLP(${i})" onpointerup="mLE()" onpointerleave="mLE()" onpointercancel="mLE()">${c}</div>`}
 const inRow=o0=>{const o=o0||(window.__cloud&&window.__cloud(CHAT));return `<div class="row"><button class="dots" ${o?"":"disabled"} onclick="attach()" aria-label="Attach">${ic("clip",20)}</button><input id="mi" placeholder="${o?"মেসেজ লিখুন":"অফলাইন, অনলাইনে এলে লিখতে পারবেন"}" ${o?"":"disabled"}><button class="dots" id="mic" ${o?"":"disabled"} onclick="micTap()" aria-label="Voice message">${ic("mic",20)}</button><button class="btn sm" ${o?"":"disabled"} onclick="sendM()">${ic("send",18)}</button></div>`};
 function selBar(){const ms=DB.chats[CHAT]||[],mine=SEL.size&&[...SEL].every(i=>ms[i]&&ms[i].f=="me"&&!ms[i].x);return `<div class="row selbar"><b>${SEL.size} selected</b><button class="btn alt sm" onclick="selAll()">Select all</button>${SEL.size?'<button class="btn alt sm" onclick="delSel(\'me\')">Delete for me</button>':""}${mine?'<button class="btn alt sm" onclick="delSel(\'all\')">Delete for everyone</button>':""}<button class="btn alt sm" onclick="SEL=null;openChat(CHAT)">Cancel</button></div>`}
@@ -1089,7 +1098,7 @@ async function sendMedia(){const f=window.CF;if(!f||window.__sending)return;cons
  try{if(v){if(f.size>window.__CLD_V)return toast("ভিডিও ১০০MB এর ছোট দিন");m=await window.__upMedia(f,"☁️ ভিডিও আপলোড হচ্ছে…",450e3)}else m=await shrink(f)}
  catch(e){return toast("ভিডিও আপলোড হয়নি: "+e.message)}finally{window.__sending=0}
  if(!m)return toast("ছবিটি পড়া যায়নি, অন্য ছবি দিন");(DB.chats[id]=DB.chats[id]||[]).push({f:"me",m,v,o,ts:Date.now()});act(1);save();if(document.querySelector('[onclick="sendMedia()"]'))closeSheet();if(PG==="chat"&&CHAT===id)openChat(id)}
-function openOnce(i){const m=(DB.chats[CHAT]||[])[i];if(!m||m.vw||!m.m)return;const d=document.createElement("div");d.id="vo";d.innerHTML=`<div class="vx">View once · closes automatically</div>${m.v?`<video src="${m.m}" autoplay playsinline disablePictureInPicture controlsList="nodownload"></video>`:`<img src="${m.m}" draggable="false">`}<button onclick="closeOnce()">Close</button>`;document.body.appendChild(d);window.VOI=i;window.VOT=setTimeout(closeOnce,m.v?60000:10000);const vd=m.v&&d.querySelector("video");if(vd){vd.onended=closeOnce;vd.onloadedmetadata=()=>{clearTimeout(window.VOT);if(isFinite(vd.duration))window.VOT=setTimeout(closeOnce,(vd.duration+20)*1000)}}}
+function openOnce(i){const m=(DB.chats[CHAT]||[])[i];if(!m||m.vw||!m.m)return;const d=document.createElement("div");d.id="vo";d.innerHTML=`<div class="vx">View once · closes automatically</div>${m.v?`<video src="${safeUrl(m.m)}" autoplay playsinline disablePictureInPicture controlsList="nodownload"></video>`:`<img src="${safeUrl(m.m)}" draggable="false">`}<button onclick="closeOnce()">Close</button>`;document.body.appendChild(d);window.VOI=i;window.VOT=setTimeout(closeOnce,m.v?60000:10000);const vd=m.v&&d.querySelector("video");if(vd){vd.onended=closeOnce;vd.onloadedmetadata=()=>{clearTimeout(window.VOT);if(isFinite(vd.duration))window.VOT=setTimeout(closeOnce,(vd.duration+20)*1000)}}}
 function closeOnce(){clearTimeout(window.VOT);const d=$("vo");if(!d)return;d.remove();const m=(DB.chats[CHAT]||[])[window.VOI];if(m){m.vw=1;delete m.m;save()}window.VOI=null;if(PG=="chat")openChat(CHAT)}
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&$("vo"))closeOnce()});window.addEventListener("blur",()=>{if($("vo"))closeOnce()});
 document.addEventListener("keyup",e=>{if(e.key=="PrintScreen"&&$("vo")){try{navigator.clipboard.writeText("")}catch(x){}closeOnce()}});document.addEventListener("contextmenu",e=>{if(e.target.closest("#vo"))e.preventDefault()});
@@ -1151,10 +1160,10 @@ const o=(ty,a,b,d,v,at=0)=>{const x=c.createOscillator(),g=c.createGain();x.type
 const FRN=[["","None"],["forest","🌄 Forest"],["ocean","🌅 Sea sunset"],["lake","🏔 Lake"],["cloud","☁️ Cartoon sky"],["bubble","🫧 Cartoon bubbles"],["hearts","💗 Hearts"],["lnight","💞 Love night"],["rain","🌧 Rain"],["tears","🥀 Sad"],["moon","🌙 Alone moon"],["tree","🌳 Lone tree"]];
 const FRC={};const FRU=k=>WPS[k]?(FRC[k]=FRC[k]||"data:image/svg+xml;utf8,"+encodeURIComponent(WPS[k]).replace(/\(/g,"%28").replace(/\)/g,"%29").replace(/'/g,"%27")):"";
 function postBody(p,prev){const ar=p.ar||"3/4",fx=p.fx||0,tp=`tp ts${p.fs||0} fx${fx} bd${p.bd||0}`,tx=p.t?esc(p.t):"";
- const md=p.m?(p.v?`<video src="${p.m}" ${prev?"muted autoplay loop":"controls"} playsinline></video>`:`<img src="${p.m}">`):"";
+ const md=p.m?(p.v?`<video src="${safeUrl(p.m)}" ${prev?"muted autoplay loop":"controls"} playsinline></video>`:`<img src="${safeUrl(p.m)}">`):"";
  if(p.fr&&FRU(p.fr)){const bg=`style="aspect-ratio:${ar};background:url(${FRU(p.fr)}) center/cover"`;
   return p.m?`<div class="frm" ${bg}>${md}</div>`+(tx?`<p class="${tp}">${tx}</p>`:""):`<div class="frm" ${bg}><p class="${tp}${fx?"":" frp"}">${tx}</p></div>`}
- const m2=p.m?(p.v?`<video src="${p.m}" ${prev?"muted autoplay loop":"controls"} playsinline style="aspect-ratio:${ar}"></video>`:`<img src="${p.m}" style="aspect-ratio:${ar}">`):"";
+ const m2=p.m?(p.v?`<video src="${safeUrl(p.m)}" ${prev?"muted autoplay loop":"controls"} playsinline style="aspect-ratio:${ar}"></video>`:`<img src="${safeUrl(p.m)}" style="aspect-ratio:${ar}">`):"";
  return (tx?`<p class="${tp}">${tx}</p>`:"")+m2}
 const ARN=[["3/4","3 : 4"],["1/1","1 : 1"],["16/9","16 : 9"]];
 const FXN=["Clean","Shadow","Outline","Glow","Neon","Dark box","Light box","3D","Marker","Glass"],BDN=["No border","Solid","Dashed","Double","Dotted","Glow","Thick"];
@@ -1181,7 +1190,7 @@ function enterApp(pv,first){try{localStorage.setItem("mv_auth",pv)}catch(e){wind
  const l=$("login");l&&l.remove();try{if(localStorage.getItem("mv_terms")){const m=$("terms");m&&m.remove()}}catch(e){}listen();PG="feed";rFeed();show("feed");applyLang();
  if(first){chime();burst(12);toast("স্বাগতম! আপনি নতুন সদস্য 🆕")}else chime()}
 function finishLogin(pv,name,email){let u=DB.me?U("me"):null;
- if(!u){DB.users.me=u={n:name||"",id:genId(),a:"😊",b:"",on:1,j:Date.now(),fg:[],act:0,todo:1}}
+ if(!u){DB.users.me=u={n:name||"",id:genId(name),a:"😊",b:"",on:1,j:Date.now(),fg:[],act:0,todo:1}}
  u.prov=pv;if(pv!="guest"&&email)u.email=email;DB.me=1;
  if(u.todo||(u.n=="Guest"&&!u.done)){if(name&&(!u.n||u.n=="Guest"))u.n=name;u.todo=1;save();return lgSetup()}
  save();enterApp(pv)}
@@ -1345,8 +1354,12 @@ try{const _rs=rSet;rSet=function(){_rs();try{const box=$("setBox"),pm=("Notifica
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import{getAuth,GoogleAuthProvider,FacebookAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,signOut,updatePassword,deleteUser,linkWithCredential,onAuthStateChanged,reauthenticateWithCredential,reauthenticateWithPopup,EmailAuthProvider,signInAnonymously,signInWithPhoneNumber,RecaptchaVerifier}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import{getFirestore,doc,setDoc,deleteDoc,serverTimestamp,getDoc,onSnapshot,collection,deleteField}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-const app=initializeApp({apiKey:"AIzaSyBKl4EEQiip0kwCXLn6ZgIqQQyWnpdLLoA",authDomain:"mrivo-96891.firebaseapp.com",projectId:"mrivo-96891",storageBucket:"mrivo-96891.firebasestorage.app",messagingSenderId:"528277741104",appId:"1:528277741104:web:a94ccb75af56c1cc5f57f5"});
+const app=initializeApp({apiKey:"AIzaSyBKl4EEQiip0kwCXLn6ZgIqQQyWnpdLLoA",authDomain:"mrivo-96891.firebaseapp.com",projectId:"mrivo-96891",storageBucket:"mrivo-96891.firebasestorage.app",messagingSenderId:"528277741104",appId:"1:528277741104:web:a94ccb75af56c1cc5f57f5"}); try{const __K=window.MV_APPCHECK_KEY;if(__K){const __m=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js");__m.initializeAppCheck(app,{provider:new __m.ReCaptchaV3Provider(__K),isTokenAutoRefreshEnabled:true})}}catch(e){}
 const auth=getAuth(app),db=getFirestore(app);auth.useDeviceLanguage();
+ /* নিঃশব্দ সিস্টেম লগ: ইউজার কিছু দেখে না, শুধু অ্যাডমিন প্যানেলের "সিস্টেম এরর" পেজে আসে */
+ window.__idt=()=>auth.currentUser?auth.currentUser.getIdToken():Promise.reject(new Error("no-user"));
+ window.__elog=(()=>{const seen={};let n=0;return(code,msg,kind)=>{try{const u=auth.currentUser;if(!u||n>=25)return;const key=String(code)+String(kind||"");if(seen[key])return;seen[key]=1;n++;
+  setDoc(doc(collection(db,"errlog")),{u:u.uid,c:String(code||"").slice(0,100),m:String(msg||"").slice(0,280),k:String(kind||"sys").slice(0,20),ts:Date.now(),v:"115",ua:(navigator.userAgent||"").slice(0,120)}).catch(()=>{})}catch(e){}}})();
 const ERR={"auth/invalid-email":"সঠিক ইমেইল দিন","auth/missing-password":"পাসওয়ার্ড লিখুন","auth/weak-password":"পাসওয়ার্ড কমপক্ষে ৬ অক্ষর দিন","auth/email-already-in-use":"এই ইমেইলে আগেই অ্যাকাউন্ট আছে, লগইন করুন","auth/invalid-credential":"ইমেইল বা পাসওয়ার্ড ভুল","auth/user-not-found":"এই ইমেইলে অ্যাকাউন্ট নেই","auth/wrong-password":"পাসওয়ার্ড ভুল","auth/too-many-requests":"অনেকবার চেষ্টা হয়েছে, একটু পরে আবার করুন","auth/network-request-failed":"ইন্টারনেট চেক করুন","auth/unauthorized-domain":"এই ডোমেইন Firebase-এ Authorized domains-এ যোগ করা নেই","auth/operation-not-allowed":"Firebase-এ এই লগইন পদ্ধতি চালু করা নেই","auth/account-exists-with-different-credential":"এই ইমেইলে অন্য পদ্ধতিতে অ্যাকাউন্ট আছে","auth/invalid-phone-number":"সঠিক নাম্বার দিন (যেমন +8801XXXXXXXXX)","auth/missing-phone-number":"ফোন নাম্বার লিখুন","auth/invalid-verification-code":"কোড ভুল","auth/code-expired":"কোডের সময় শেষ, আবার পাঠান","auth/quota-exceeded":"আজকের SMS সীমা শেষ","auth/captcha-check-failed":"রিক্যাপচা ব্যর্থ, আবার চেষ্টা করুন","auth/admin-restricted-operation":"Firebase-এ Anonymous চালু করুন"};
 const SYN="@id.mirvo.app",real=e=>e&&!e.endsWith(SYN)?e:"",pwProv=u=>(u&&u.providerData||[]).find(p=>p.providerId==="password");
 const em=e=>e&&e.code==="auth/multi-factor-auth-required"&&window.__mfa?window.__mfa(e,u=>done(u,"password")):toast(ERR[e&&e.code]||("লগইন ব্যর্থ: "+((e&&e.code)||"")));
@@ -1356,11 +1369,11 @@ const acctSwitch=uid=>{try{const D=window.DB;let last="";try{last=localStorage.g
  if(D&&D.me&&last&&last!==uid){try{localStorage.setItem("mv_acct_"+last,JSON.stringify(D))}catch(e){}Object.keys(D).forEach(k=>delete D[k]);Object.assign(D,BLANK())}
  if(D&&!D.me){let o=null;try{o=JSON.parse(localStorage.getItem("mv_acct_"+uid)||"null")}catch(e){}if(o&&o.me){Object.keys(D).forEach(k=>delete D[k]);Object.assign(D,o);try{localStorage.removeItem("mv_acct_"+uid)}catch(e){}}}
  try{localStorage.setItem("mv_uid",uid)}catch(e){}}catch(e){}};
-const done=async(u,pv)=>{window.__PRE={ph:u.photoURL||""};
+const done=async(u,pv)=>{window.__PRE={ph:u.photoURL||""}; try{const rf=localStorage.getItem("mv_ref");if(rf&&rf!==u.uid){setDoc(doc(db,"refs",u.uid),{by:rf,ts:Date.now()}).then(()=>localStorage.removeItem("mv_ref")).catch(()=>localStorage.removeItem("mv_ref"))}else if(rf)localStorage.removeItem("mv_ref")}catch(e){}
  try{acctSwitch(u.uid)}catch(e){}
  try{const sy=u.email&&u.email.endsWith(SYN);
-  setDoc(doc(db,"users",u.uid),sy?{last:serverTimestamp()}:{name:u.displayName||"",photo:u.photoURL||"",provider:pv,last:serverTimestamp(),email:deleteField(),phone:deleteField()},{merge:true}).catch(()=>{});
-  if(!sy)setDoc(doc(db,"users",u.uid,"private","info"),{email:u.email||"",phone:u.phoneNumber||"",at:serverTimestamp()},{merge:true}).catch(()=>{})}catch(e){}
+  setDoc(doc(db,"users",u.uid),sy?{last:serverTimestamp()}:{name:deleteField(),photo:deleteField(),provider:pv,last:serverTimestamp(),email:deleteField(),phone:deleteField()},{merge:true}).catch(()=>{});
+  if(!sy)setDoc(doc(db,"users",u.uid,"private","info"),{email:u.email||"",phone:u.phoneNumber||"",dn:u.displayName||"",at:serverTimestamp()},{merge:true}).catch(()=>{})}catch(e){}
  /* আগের অ্যাকাউন্ট থাকলে ক্লাউড থেকে প্রোফাইল আগে নামিয়ে আনি, তাই নতুন করে "অ্যাকাউন্ট সম্পন্ন করুন" আসে না */
  try{const sn=await getDoc(doc(db,"users",u.uid)),pr=sn.exists()&&sn.data().prof;
   if(pr&&pr.id&&pr.n&&window.DB){const D=window.DB,m={...pr};delete m.fol;delete m.blk;delete m.note;delete m.todo;m.done=1;D.users.me=m;D.fol=pr.fol||[];D.blk=pr.blk||[];if(pr.note)D.mynote=pr.note;D.me=1;try{localStorage.setItem("mv_terms","1")}catch(e){}try{save()}catch(e){}}}catch(e){}
@@ -1609,7 +1622,7 @@ const _rS=rSet;rSet=function(){_rS();try{const box=$("setBox"),d=document.create
  e.innerHTML=`<h3>🔒 ${T("প্রাইভেসি ও অ্যাকাউন্ট","Privacy & account")}</h3><button class="btn alt" onclick="privM()">🔒 ${T("প্রাইভেসি সেটিংস","Privacy settings")}</button><button class="btn alt" onclick="ensureMe(()=>editP())">✏️ ${T("প্রোফাইল এডিট","Edit profile")}</button><button class="btn alt" onclick="testMedia()">🎥 ${T("ক্যামেরা ও মাইক টেস্ট","Test camera & microphone")}</button><button class="btn alt" onclick="termsV()">📄 ${T("শর্তাবলি ও নিরাপত্তা","Terms & safety")}</button>`;
  const lg=[...box.querySelectorAll(".card")].find(c=>c.querySelector('[onclick^="logout"]'));lg?(box.insertBefore(d,lg),box.insertBefore(e,lg)):(box.appendChild(d),box.appendChild(e))}catch(x){}};
 window.testMedia=async function(){try{const s=await navigator.mediaDevices.getUserMedia({video:true,audio:true});s.getTracks().forEach(t=>t.stop());toast("✅ "+T("ক্যামেরা ও মাইক ঠিক আছে","Camera & mic are working"))}catch(e){toast("⚠️ "+T("ক্যামেরা/মাইকের অনুমতি দিন","Allow camera/microphone access"))}};
-window.termsV=function(){sheet("<h3>"+T("শর্তাবলি","Terms & safety")+"</h3><small style='display:block;margin:6px 0'>"+T("১. শুধু ১৮+ বয়সীদের জন্য।","1. For 18+ only.")+"</small><small style='display:block;margin:6px 0'>"+T("২. অপরিচিতের সাথে ব্যক্তিগত তথ্য শেয়ার করবেন না।","2. Never share personal information with strangers.")+"</small><small style='display:block;margin:6px 0'>"+T("৩. আপত্তিকর কিছু দেখলে রিপোর্ট বা ব্লক করুন।","3. Report or block anything offensive.")+"</small><button class='btn' onclick='closeSheet()'>OK</button>")};
+window.termsV=function(){sheet("<h3>"+T("শর্তাবলি","Terms & safety")+"</h3><small style='display:block;margin:6px 0'>"+T("১. শুধু ১৮+ বয়সীদের জন্য।","1. For 18+ only.")+"</small><small style='display:block;margin:6px 0'>"+T("২. অপরিচিতের সাথে ব্যক্তিগত তথ্য শেয়ার করবেন না।","2. Never share personal information with strangers.")+"</small><small style='display:block;margin:6px 0'>"+T("৩. আপত্তিকর কিছু দেখলে রিপোর্ট বা ব্লক করুন।","3. Report or block anything offensive.")+"</small><small style='display:block;margin:6px 0'>"+T("৪. আমরা আপনার ইমেইল/ফোন, প্রোফাইল, পোস্ট, মেসেজ এবং নিরাপত্তার জন্য ডিভাইস ও শেষ অনলাইন তথ্য রাখি। বিশ্বস্ত তৃতীয় পক্ষ সেবাদাতারা ডেটা প্রক্রিয়া করতে পারে।","4. We store your email/phone, profile, posts, messages, and device/last-active data for security. Trusted third-party service providers may process data.")+"</small><small style='display:block;margin:6px 0'>"+T("৫. সেটিংস থেকে যেকোনো সময় অ্যাকাউন্ট ও ডেটা মুছে ফেলতে পারবেন।","5. You can delete your account and data anytime from Settings.")+"</small><button class='btn' onclick='closeSheet()'>OK</button>")};
 /* ---------- call screen live background ---------- */
 const hl=$("hlive");if(hl&&!hl.querySelector(".rg"))for(let i=0;i<3;i++){const r=document.createElement("b");r.className="rg";hl.appendChild(r)}
 const cs=$("callScr");if(cs&&!$("clive")){const c=document.createElement("div");c.id="clive";c.innerHTML='<i class="bl"></i><i class="bl"></i><b class="rg"></b><b class="rg"></b><b class="rg"></b><div class="ceq"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>';cs.prepend(c)}
@@ -2042,7 +2055,7 @@ function step(d){const k=SV.k+d;if(k<0)return window.mvUser?window.mvUser(-1):dr
 function fly(v,e){for(let i=0;i<12;i++){const f=document.createElement("span");f.className="fly";f.textContent=e;f.style.left=(10+Math.random()*80)+"%";f.style.animationDelay=(i*60)+"ms";v.appendChild(f);setTimeout(()=>f.remove(),2200)}const b=document.createElement("div");b.className="bigh";b.textContent=e;v.appendChild(b);setTimeout(()=>b.remove(),900)}
 function drawSt(){clearTimeout(SV.t);const i=SV.list[SV.k],s=DB.stories[i];if(!s)return closeSt();s.l=s.l||[];s.c=s.c||[];let v=$("sv8");if(!v){v=document.createElement("div");v.id="sv8";document.body.appendChild(v)}
  const u=U(s.u),liked=s.l.includes("me");
- v.innerHTML=`<div class="svbg" style="${s.img?`background:#000 url('${s.img}') center/cover;filter:blur(26px) brightness(.55)`:`background:linear-gradient(135deg,${s.bg})`}"></div>${s.img?`<img class="svim" src="${s.img}">`:""}
+ v.innerHTML=`<div class="svbg" style="${s.img?`background:#000 url('${s.img}') center/cover;filter:blur(26px) brightness(.55)`:`background:linear-gradient(135deg,${s.bg})`}"></div>${s.img?`<img class="svim" src="${safeUrl(s.img)}">`:""}
  <div class="svp">${SV.list.map((_,n)=>`<i class="${n<SV.k?"d":n==SV.k?"n":""}"><b></b></i>`).join("")}</div>
  <div class="svh">${avH(s.u)}<div><b>${esc(u.n)}</b><br><small>${Math.max(1,Math.round((Date.now()-s.ts)/6e4))} min ago</small></div><span class="x" id="svx">✕</span></div>
  <div class="svc" id="svc">${s.img?"":esc(s.t)}</div>${s.img&&s.t?`<div class="svcap">${esc(s.t)}</div>`:""}
@@ -2122,7 +2135,7 @@ const _cs9=closeSheet;closeSheet=function(){document.querySelectorAll(".inl").fo
 /* saved / hidden posts: visible list with picture */
 const P=id=>DB.posts.find(x=>x.id==id),SV=()=>DB.savp=DB.savp||[],HP=()=>DB.hidp=DB.hidp||[];
 const plist=(t,ids,lbl,fn)=>sheet(`<h3>${t} (${ids.length})</h3>`+(ids.map(id=>{const p=P(id);if(!p)return`<div class="li"><div><small>Post no longer available</small></div><button class="btn sm alt" onclick="${fn}(${id})">Remove</button></div>`;
- const m=typeof p.m=="string"&&p.m?(p.v?`<video src="${p.m}" muted playsinline></video>`:`<img src="${p.m}">`):"";
+ const m=typeof p.m=="string"&&p.m?(p.v?`<video src="${safeUrl(p.m)}" muted playsinline></video>`:`<img src="${safeUrl(p.m)}">`):"";
  return`<div class="li">${m}<div><b>${esc(U(p.u).n)}</b><small>${esc((p.t||"Photo / video").slice(0,80))}</small></div><button class="btn sm alt" onclick="${fn}(${p.id})">${lbl}</button></div>`}).join("")||"<small>Nothing here yet</small>"));
 window.savL=()=>plist("🔖 Saved posts",SV(),"Remove","pSv2");window.hidL=()=>plist("🙈 Hidden posts",HP(),"Unhide","pUh2");
 /* ---- 2. Soft "done" sound for every completed post / status ---- */
@@ -2428,7 +2441,7 @@ window.stDel=ts=>{if(!confirm("স্টোরিটি মুছবেন?"))re
 window.stHide=u=>{arr("hst").includes(u)||DB.hst.push(u);save();endSt();refresh();toast("এই ব্যক্তির স্টোরি লুকানো হলো (সেটিংস থেকে ফেরাতে পারবেন)")};
 window.hidStories=()=>sheet("<h3>লুকানো স্টোরি</h3>"+(arr("hst").filter(u=>U(u)).map(u=>`<div class="li">${avH(u)}<b style="flex:1">${esc(U(u).n)}</b><button class="btn sm alt" onclick="unStory('${u}')">দেখান</button></div>`).join("")||"<small>কেউ নেই</small>"));
 window.unStory=u=>{DB.hst=arr("hst").filter(x=>x!=u);save();hidStories()};
-function oneStory(ts){const s=DB.stories.find(s=>s.u=="me"&&s.ts==ts);if(!s)return;const d=overlay("v11one",`<div class="v11st" style="${s.img?"background:#000":`background:linear-gradient(135deg,${s.bg})`}">${s.img?`<img src="${s.img}">`:""}<p>${esc(s.t||"")}</p></div><small>${when(s.ts)} · লাইক ${(s.l||[]).length} · কমেন্ট ${(s.c||[]).length}</small>${btn("⭐",arr("hl").includes(ts)?"হাইলাইট থেকে সরান":"হাইলাইটে যোগ করুন",`archHl(${ts})`)}${btn("✕","বন্ধ","document.getElementById('v11one').close()")}`)}
+function oneStory(ts){const s=DB.stories.find(s=>s.u=="me"&&s.ts==ts);if(!s)return;const d=overlay("v11one",`<div class="v11st" style="${s.img?"background:#000":`background:linear-gradient(135deg,${s.bg})`}">${s.img?`<img src="${safeUrl(s.img)}">`:""}<p>${esc(s.t||"")}</p></div><small>${when(s.ts)} · লাইক ${(s.l||[]).length} · কমেন্ট ${(s.c||[]).length}</small>${btn("⭐",arr("hl").includes(ts)?"হাইলাইট থেকে সরান":"হাইলাইটে যোগ করুন",`archHl(${ts})`)}${btn("✕","বন্ধ","document.getElementById('v11one').close()")}`)}
 window.oneStory=oneStory;
 window.archHl=ts=>{const a=arr("hl"),i=a.indexOf(ts);i<0?a.push(ts):a.splice(i,1);save();oneStory(ts);if(PG=="prof")rProfile(PID)};
 const thumb=s=>{const m=(DB.hlm||{})[s.ts]||{},im=m.c||s.img||s.med||"",bg=im?`url('${im}') center/cover`:`linear-gradient(135deg,${s.bg})`;return `<div class="v11th" onclick="oneStory(${s.ts})" style="background:${bg}">${im?"":esc((s.t||"").slice(0,24))}${m.t?`<span class="v11ht">${esc(m.t)}</span>`:""}</div>`};
@@ -3606,7 +3619,7 @@ const rd=()=>DB.nrd=DB.nrd||{};
 const unread=()=>items().filter(n=>!rd()[n.k]).length;
 let lastN=-1;
 function updBadge(){const n=unread(),b=$("bn");if(b){b.textContent=n||"";b.style.display=n?"block":"none"}if(lastN>=0&&n>lastN){snd("notif");try{toast(TT(`${n-lastN}টি নতুন নোটিফিকেশন`,`${n-lastN} new notification(s)`))}catch(e){}}lastN=n}
-window.v16nrd=function(i,k){const n=items()[i];if(!n)return;rd()[n.k]=1;save();updBadge();(new Function(n.a))()};
+window.v16nrd=function(i,k){const n=items()[i];if(!n)return;rd()[n.k]=1;save();updBadge();(function(a){const m=/^closeSheet\(\);(cmt|pf)\((.*)\)$/.exec(a);closeSheet();if(m){let v=m[2].trim();if(/^'.*'$/.test(v))v=v.slice(1,-1);else if(/^-?\d+(\.\d+)?$/.test(v))v=Number(v);if(m[1]=="cmt")cmt(v);else pf(v)}})(n.a)};
 window.v16nall=function(){items().forEach(n=>rd()[n.k]=1);save();updBadge();window.v16notif()};
 window.v16nref=function(btn){if(btn)btn.classList.add("spin");setTimeout(()=>{snd("refresh");window.v16notif()},600)};
 window.v16notif=function(){const L=items(),n=L.filter(x=>!rd()[x.k]).length;
@@ -3919,7 +3932,7 @@ function allowed(s){if(s.u==="me")return true;const a=s.aud;if(!a||a.m==="pub")r
 async function vview(){const v=$("sv8");if(!v)return;const old=$("v16lay");old&&old.remove();try{window.v17a&&window.v17a.pause();window.v17a=null}catch(e){}v.removeAttribute("data-v16");let s;try{s=DB.stories[SV.list[SV.k]]}catch(e){return}if(!s)return;
  if(!allowed(s)){const l=document.createElement("div");l.id="v16lay";l.setAttribute("data-keep","1");l.innerHTML=`<div class="priv"><b>${TT("এই স্টোরি প্রাইভেট","This story is private")}</b></div>`;const b=v.querySelector(".svbg");b?b.after(l):v.prepend(l);return}
  if(!s.ed)return;v.setAttribute("data-v16","1");const l=document.createElement("div");l.id="v16lay";l.setAttribute("data-keep","1");const W=v.clientWidth||innerWidth,H=v.clientHeight||innerHeight,k=W/(s.W||W),kh=H/(s.H||H);
- let md="";if(s.med)md=`<img src="${s.med}">`;l.innerHTML=`<div class="e-md" style="transform:translate(${s.tf.x*k}px,${s.tf.y*kh}px) rotate(${s.tf.r}deg) scale(${s.tf.s})">${md}</div><div class="v17ov">${ovHTML(s.vov)}</div>`+s.ov.map(it=>{const sc=it.s*k;return `<div class="it" style="transform:translate(${W/2+it.x*k}px,${H/2+it.y*kh}px) translate(-50%,-50%) rotate(${it.r}deg) scale(${sc})">${itemHTML(it)}</div>`}).join("");
+ let md="";if(s.med)md=`<img src="${safeUrl(s.med)}">`;l.innerHTML=`<div class="e-md" style="transform:translate(${s.tf.x*k}px,${s.tf.y*kh}px) rotate(${s.tf.r}deg) scale(${s.tf.s})">${md}</div><div class="v17ov">${ovHTML(s.vov)}</div>`+s.ov.map(it=>{const sc=it.s*k;return `<div class="it" style="transform:translate(${W/2+it.x*k}px,${H/2+it.y*kh}px) translate(-50%,-50%) rotate(${it.r}deg) scale(${sc})">${itemHTML(it)}</div>`}).join("");
  const b=v.querySelector(".svbg");b?b.after(l):v.prepend(l);v17apply(l,s);v17fx(l);
  if(s.au){(/^https?:/.test(s.au)?Promise.resolve(s.au):idbGet(s.au).then(b=>b&&URL.createObjectURL(b))).then(src=>{if(src&&$("v16lay")===l){const a=new Audio(src);a.loop=true;window.v17a=a;a.play().catch(()=>{})}}).catch(()=>{})}
  if(s.vid){try{const src=/^https?:/.test(s.vid)?s.vid:await idbGet(s.vid).then(b=>b&&URL.createObjectURL(b));if(src&&$("v16lay")===l){const vd=document.createElement("video");vd.src=src;vd.autoplay=true;vd.loop=true;vd.playsInline=true;l.querySelector(".e-md").appendChild(vd);v17apply(l,s);vd.play().catch(()=>{vd.muted=true;vd.play().catch(()=>{})})}}catch(e){}}}
@@ -5603,7 +5616,7 @@ function ovEmoAdd(i){const c=ovEmoCv(i);
  const m={kind:"i",el:c,url:"",w:256,h:256};m.th=mkThumb(m);const tot=totD();let st=clamp(curT(),0,tot);if(st>tot-.3)st=Math.max(0,tot-.3);if(st<.08)st=0;
  snap();(E.omd||(E.omd=[])).push(m);E.items.push({k:"v",mi:E.omd.length-1,x:.5,y:.5,s:.6,r:0,st,en:Math.min(tot,st+Math.max(.3,Math.min(tot-st,4))),anim:"none",sk:1,mv:MVS[1+i%12][0]});E.sel=E.items.length-1;E.osub="";E.opv=null;tl();panel()}
 function ovTlHtml(tot){const rows=E.items.map((x,i)=>x.k==="v"?i:-1).filter(i=>i>=0);
- return `<div id="ovTl">${rows.map(i=>{const x=E.items[i],st=x.st||0,en=x.en!=null?x.en:tot,m=ovM(x);return `<div class="ovR"><div class="ovB ${i===E.sel?"on":""}" data-a="ovSel" data-v="${i}" data-i="${i}" style="left:${(st/tot*100).toFixed(2)}%;width:${Math.max(4,(en-st)/tot*100).toFixed(2)}%"><u class="l"></u>${m&&m.th?`<img src="${m.th}">`:""}<span>${(en-st).toFixed(1)}s</span><u class="r"></u></div></div>`}).join("")}</div>`}
+ return `<div id="ovTl">${rows.map(i=>{const x=E.items[i],st=x.st||0,en=x.en!=null?x.en:tot,m=ovM(x);return `<div class="ovR"><div class="ovB ${i===E.sel?"on":""}" data-a="ovSel" data-v="${i}" data-i="${i}" style="left:${(st/tot*100).toFixed(2)}%;width:${Math.max(4,(en-st)/tot*100).toFixed(2)}%"><u class="l"></u>${m&&m.th?`<img src="${safeUrl(m.th)}">`:""}<span>${(en-st).toFixed(1)}s</span><u class="r"></u></div></div>`}).join("")}</div>`}
 function ovTlDrag(e){const u=e.target.closest&&e.target.closest("#ovTl .ovB");if(!u||!E)return;const i=+u.dataset.i,it=E.items[i];if(!it||it.k!=="v")return;
  const hd=e.target.closest("u"),mode=hd?(hd.classList.contains("l")?"l":"r"):"m",wd=u.parentNode.getBoundingClientRect().width,tot=totD(),x0=e.clientX,st0=it.st||0,en0=it.en!=null?it.en:tot;let moved=0;try{u.setPointerCapture(e.pointerId)}catch(_){}
  const mv=ev=>{const dt=(ev.clientX-x0)/wd*tot;if(Math.abs(ev.clientX-x0)>3&&!moved){moved=1;snap()}if(!moved)return;
@@ -5621,7 +5634,7 @@ function ovPanel(){const it=E.items[E.sel],ov=it&&it.k==="v"?it:null,sub=E.osub|
   grid=x=>`<div class="ovOG">${x}</div>`,lab=t=>`<div class="ovT">${t}</div>`,
   back=(emo,title)=>`<div class="ovBk"><div class="ovBb" data-a="ovSub" data-v="">${ic("arrow")}</div><span>${emo?ic(emo):""} ${title}</span>${ov&&sub!=="stk"?`<div class="ovBd" data-a="ovDel">${ic("trash")}</div>`:""}</div>`;
  if(!sub){const lays=E.items.map((x,i)=>x.k==="v"?i:-1).filter(i=>i>=0),hint=ov?"":`<div class="ovT" style="text-align:center;opacity:.85;margin:6px 2px 2px">${lays.length?T("একটা লেয়ার বাছুন — তারপর অপশন আসবে","Pick a layer - its options appear here"):T("+ চেপে ছবি/ভিডিও দিন — তারপর অপশন আসবে","Tap + to add a photo/video - options appear after")}</div>`;
-  return `<div class="ovTop"><div class="ovPlus" data-a="ovSrc" data-v="media" aria-label="add">${ic("plus")}</div><div class="ovLs">${lays.map(i=>{const m=ovM(E.items[i]);return `<div class="ovL ${i===E.sel?"on":""}" data-a="ovSel" data-v="${i}">${m&&m.th?`<img src="${m.th}">`:ic("img")}</div>`}).join("")}</div></div>`+
+  return `<div class="ovTop"><div class="ovPlus" data-a="ovSrc" data-v="media" aria-label="add">${ic("plus")}</div><div class="ovLs">${lays.map(i=>{const m=ovM(E.items[i]);return `<div class="ovL ${i===E.sel?"on":""}" data-a="ovSel" data-v="${i}">${m&&m.th?`<img src="${safeUrl(m.th)}">`:ic("img")}</div>`}).join("")}</div></div>`+
    `<div class="ovHs">${OVHD.filter(x=>ov||x[0]==="stk"||x[0]==="png").map(x=>`<div class="ovHd" data-a="ovSub" data-v="${x[0]}"><b>${ic(x[1])}</b><span>${T(x[2],x[3])}</span></div>`).join("")}</div>`+hint}
  if(sub==="stk")return back("smile",T("মুভিং স্টিকার","Moving stickers"))+`<div class="ovT" style="margin:0 2px 4px">${T("স্টিকার বাছুন — ছবিতে প্রিভিউ দেখাবে, ✓ চাপলে যোগ হবে","Pick a sticker to preview it - tap ✓ to add")}</div><div class="ovEmG">${STK.map((e,i)=>`<div class="ovEm m-${MVS[1+i%12][0]}${E.opv===i?" on":""}" data-a="ovEmo" data-v="${i}">${ic(e)}</div>`).join("")}</div>`;
  if(!ov)return back("",T("লেয়ার নেই","No layer"));
@@ -5781,8 +5794,10 @@ window.__cldUp=async(b,onp)=>{
  const url="https://api.cloudinary.com/v1_1/"+NAME+"/"+kind+"/upload",size=b.size,
   uidc=Date.now().toString(36)+Math.random().toString(36).slice(2,10),step=size>CHUNK?CHUNK:Math.max(1,size);
  let j={};
+ /* সাইন করা আপলোড: সার্ভার (Worker) লগইন যাচাই করে সিগনেচার দেয়, তাই বাইরের কেউ আপনার Cloudinary-তে আপলোড করতে পারে না */
+ let sg=null;try{const tk=await window.__idt();const r=await fetch("https://mirvo-api.shatok999.workers.dev/cldsign",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tk},body:"{}"});if(r.ok){sg=await r.json();if(!sg||!sg.signature)sg=null}}catch(e){sg=null}
  for(let a=0;a<size;a+=step){const end=Math.min(size,a+step);
-  for(let n=1;;n++){const fd=new FormData();fd.append("file",size>CHUNK?b.slice(a,end,t):b,"mirvo");fd.append("upload_preset",PRESET);
+  for(let n=1;;n++){const fd=new FormData();fd.append("file",size>CHUNK?b.slice(a,end,t):b,"mirvo");if(sg){fd.append("api_key",sg.api_key);fd.append("timestamp",sg.timestamp);fd.append("signature",sg.signature);fd.append("folder",sg.folder)}else fd.append("upload_preset",PRESET);
    try{j=await post(url,fd,size>CHUNK?{"X-Unique-Upload-Id":uidc,"Content-Range":"bytes "+a+"-"+(end-1)+"/"+size}:{},f=>onp((a+(end-a)*f)/size));break}
    catch(e){if(e.permanent||n>=3)throw e;await new Promise(r=>setTimeout(r,2000*n))}}}
  if(!j.secure_url)throw new Error("cloudinary: লিংক পাওয়া যায়নি");
@@ -5804,9 +5819,9 @@ document.addEventListener("error",e=>{const v=e.target;
 try{Object.defineProperty(window,"DB",{configurable:true,get:()=>DB,set:v=>{DB=v}})}catch(e){console.warn(e)}
 const B="https://www.gstatic.com/firebasejs/10.14.1/";
 const{getApp}=await import(B+"firebase-app.js"),{getAuth,onAuthStateChanged}=await import(B+"firebase-auth.js");
-const{getFirestore,doc,getDoc,setDoc,updateDoc,deleteDoc,collection,onSnapshot,arrayUnion,arrayRemove,deleteField,query,where}=await import(B+"firebase-firestore.js");
+const{getFirestore,doc,getDoc,setDoc,updateDoc,deleteDoc,collection,onSnapshot,arrayUnion,arrayRemove,deleteField,query,where,writeBatch}=await import(B+"firebase-firestore.js");
 const app=getApp(),auth=getAuth(app),db=getFirestore(app),MAXB=700000;
-let uid=null,unsubs=[],pulling=0,timer=null,sent={},mine={},lastProf="",warned=0;
+let uid=null,unsubs=[],pulling=0,timer=null,sent={},mine={},lastProf="",warned=0,claimedId=null,cloudId="";
 /* ---- v23: auto-fit big photo/video so it fits Firestore (no Storage needed) ---- */
 const FIT=650000,fitting={},failedFit={},cldFail={};
 const loadImg=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
@@ -5847,7 +5862,7 @@ window.__cld=async u=>{
 
 const key=u=>u===uid?"me":u,toU=u=>u==="me"?uid:u,big=v=>typeof v==="string"&&v.length>MAXB;
 const sig=c=>(c.t||"")+"|"+(c.s||0)+"|"+(c.ts||0),clean=o=>JSON.parse(JSON.stringify(o));
-let okShown=0,errShown={};const warn=e=>{console.warn("[sync]",e);const c=(e&&e.code)||String(e);window.__lastErr=c+" @ "+new Date().toLocaleTimeString();if(!errShown[c]){errShown[c]=1;setTimeout(()=>{delete errShown[c]},8000);try{toast("☁️ সিঙ্ক সমস্যা: "+c)}catch(x){}}};
+let okShown=0,errShown={};const warn=e=>{console.warn("[sync]",e);const c=(e&&e.code)||String(e);window.__lastErr=c+" @ "+new Date().toLocaleTimeString();if(!errShown[c]){errShown[c]=1;setTimeout(()=>{delete errShown[c]},8000);try{window.__elog&&window.__elog(c,String(e&&e.message||c),"sync")}catch(x){}}};
 const redraw=()=>{try{typeof refresh==="function"?refresh():rFeed()}catch(e){}try{if(PG==="inbox"&&typeof fillI==="function")fillI()}catch(e){}};
 const quiet=f=>{pulling=1;try{f()}finally{pulling=0}};window.__redraw=redraw;
 let lastPosts=null;const rawC={},seenC={},ck=c=>c.u+"|"+sig(c);
@@ -5910,16 +5925,38 @@ function pushChats(){
   const have=new Set(a.map(m=>m.cid).filter(Boolean));
   (chatCids[k]||new Set()).forEach(cid=>{if(!have.has(cid)){chatCids[k].delete(cid);const s=msent[cid]||(msent[cid]={x:0,h:0,vw:0});
    if(!s.h){s.h=1;updateDoc(doc(db,"messages",cid),{hid:arrayUnion(uid)}).catch(warn)}}})}}
+/* ---- v114: ইউজার আইডি সার্ভারে ইউনিক (uids/{id}) ---- */
+const IDRX=/^[a-z0-9_]{4,20}$/;
+window.__idTaken=async id=>{if(!uid)throw 0;const c=await getDoc(doc(db,"uids",id));return c.exists()&&c.data().u!==uid};
+async function saveProfile(me,prof){
+ let id=String(me.id||"").toLowerCase(),changed=false;
+ for(let t=0;t<6;t++){
+  if(!IDRX.test(id)){id=await window.__idSuggest(me.n||"");changed=true}
+  const c=await getDoc(doc(db,"uids",id)),owner=c.exists()?String(c.data().u||""):"";
+  if(owner&&owner!==uid){id=await window.__idSuggest(me.n||"",id);changed=true;continue}
+  if(claimedId===null&&cloudId&&cloudId!==id){try{const o=await getDoc(doc(db,"uids",cloudId));claimedId=o.exists()&&o.data().u===uid?cloudId:""}catch(e){claimedId=""}}
+  if(owner===uid)claimedId=id;
+  prof.id=id;const b=writeBatch(db);
+  if(owner!==uid)b.set(doc(db,"uids",id),{u:uid,ts:Date.now()});
+  if(claimedId&&claimedId!==id)b.delete(doc(db,"uids",claimedId));
+  b.set(doc(db,"users",uid),{prof},{merge:true});
+  try{await b.commit()}catch(e){if(e&&e.code==="permission-denied"&&owner===""){id=await window.__idSuggest(me.n||"",id);changed=true;continue}throw e}
+  claimedId=id;cloudId=id;
+  if(me.id!==id){quiet(()=>{me.id=id;save()})}
+  if(changed){try{toast(T0("এই আইডি অন্য কেউ নিয়ে নিয়েছে। আপনার নতুন আইডি: @","That ID was taken. Your new ID: @")+id)}catch(e){}}
+  lastProf=JSON.stringify(prof);return}
+ throw {code:"id-unavailable"}}
+const T0=(b,e)=>{try{return S.lang==="bn"?b:e}catch(x){return b}};
 async function push(){
  if(!uid||pulling||!window.DB)return;
  const me=DB.users&&DB.users.me;
- if(me){try{if(!me.id)me.id=genId()}catch(e){}
+ if(me){try{if(!me.id)me.id=genId(me.n)}catch(e){}
   let pend=false;for(const f of["ph","cv"]){if(typeof me[f]==="string"&&me[f].startsWith("data:image")&&!cldFail["P"+f]){pend=true;if(!fitting["P"+f]){fitting["P"+f]=1;(async()=>{try{const r=await window.__cld(me[f]);quiet(()=>{me[f]=r;save()})}catch(e){cldFail["P"+f]=1;warn(e)}finally{delete fitting["P"+f];window.__sync()}})()}}}let prof=clean({...me,fol:DB.fol||[],blk:DB.blk||[],note:DB.mynote||""}),s=JSON.stringify(prof);
   if(s.length>=MAXB){const sh=(u,m,q)=>new Promise(r=>{const i=new Image();i.onload=()=>{const k=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));c.getContext("2d").drawImage(i,0,0,c.width,c.height);r(c.toDataURL("image/jpeg",q))};i.onerror=()=>r(null);i.src=u});
    for(const f of ["ph","cv"]){if(s.length>=MAXB&&typeof prof[f]==="string"&&prof[f].startsWith("data:image")){const r=await sh(prof[f],f==="ph"?256:640,.6);if(r){prof[f]=r;s=JSON.stringify(prof)}}}
    if(s.length>=MAXB&&prof.cv){delete prof.cv;s=JSON.stringify(prof)}
    if(s.length>=MAXB){try{toast("প্রোফাইল ডাটা খুব বড়, ছোট ছবি দিন")}catch(x){}}}
-  if(s!==lastProf&&s.length<MAXB&&!pend){lastProf=s;setDoc(doc(db,"users",uid),{prof},{merge:true}).then(()=>{if(!okShown){okShown=1;try{toast("☁️ প্রোফাইল ক্লাউডে সেভ হয়েছে")}catch(x){}}}).catch(e=>{lastProf="";warn(e)})}}
+  if(s!==lastProf&&s.length<MAXB&&!pend){lastProf=s;saveProfile(me,prof).then(()=>{if(!okShown){okShown=1;try{toast("☁️ প্রোফাইল ক্লাউডে সেভ হয়েছে")}catch(x){}}}).catch(e=>{lastProf="";warn(e)})}}
  const cur={};
  for(const p of DB.posts){
   const own=p.u==="me";if(own&&!p.pk)p.pk=uid+"_"+p.id;
@@ -5950,8 +5987,8 @@ const marked=new Set();setInterval(()=>{try{if(!uid)return;for(const k of cuids)
 async function pushAll(){try{await push()}catch(e){warn(e)}try{pushChats()}catch(e){warn(e)}}
 window.__sync=()=>{if(pulling)return;clearTimeout(timer);timer=setTimeout(pushAll,700)};
 onAuthStateChanged(auth,async u=>{
- unsubs.forEach(f=>f());unsubs=[];sent={};mine={};lastProf="";cuids.clear();msgDocs={};Object.keys(chatCids).forEach(k=>delete chatCids[k]);uid=u?u.uid:null;if(!u)return;
- try{const s=await getDoc(doc(db,"users",uid)),pr=s.exists()&&s.data().prof;
+ unsubs.forEach(f=>f());unsubs=[];sent={};mine={};lastProf="";claimedId=null;cloudId="";cuids.clear();msgDocs={};Object.keys(chatCids).forEach(k=>delete chatCids[k]);uid=u?u.uid:null;if(!u)return;
+ try{const s=await getDoc(doc(db,"users",uid)),pr=s.exists()&&s.data().prof;cloudId=String((pr&&pr.id)||"").toLowerCase();
   if(pr&&window.DB){quiet(()=>{DB.users.me={...(DB.users.me||{}),...pr};delete DB.users.me.fol;DB.fol=pr.fol||DB.fol||[];DB.blk=pr.blk||DB.blk||[];if(pr.note)DB.mynote=pr.note;delete DB.users.me.blk;delete DB.users.me.note;DB.me=1;save()});lastProf=JSON.stringify(clean({...DB.users.me,fol:DB.fol||[],blk:DB.blk||[],note:DB.mynote||""}));redraw()}}catch(e){warn(e)}
  unsubs.push(onSnapshot(collection(db,"users"),s=>{
   quiet(()=>{s.forEach(d=>{if(d.id===uid)return;cuids.add(d.id);const x=d.data(),pr=x.prof||{};
@@ -5978,7 +6015,7 @@ const{getAuth,onAuthStateChanged}=A,{getFirestore,doc,setDoc,updateDoc,deleteDoc
 const app=getApp(),auth=getAuth(app),db=getFirestore(app);
 const rtdb=R.getDatabase(app,"https://mrivo-96891-default-rtdb.asia-southeast1.firebasedatabase.app");
 const T=(a,b)=>{try{return S.lang==="bn"?a:b}catch(e){return a}},$$=id=>document.getElementById(id);
-const MAXB=700000;let _we={};const warn=e=>{console.warn("[v22]",e);const c=(e&&e.code)||String(e);window.__lastErr=c+" @ "+new Date().toLocaleTimeString();if(!_we[c]){_we[c]=1;setTimeout(()=>{delete _we[c]},8000);try{toast("☁️ সমস্যা: "+c)}catch(x){}}};
+const MAXB=700000;let _we={};const warn=e=>{console.warn("[v22]",e);const c=(e&&e.code)||String(e);window.__lastErr=c+" @ "+new Date().toLocaleTimeString();if(!_we[c]){_we[c]=1;setTimeout(()=>{delete _we[c]},8000);try{window.__elog&&window.__elog(c,String(e&&e.message||c),"sync")}catch(x){}}};
 let uid=null,stops=[],sig0="",typAt={},typV={},inReq=[],sentS=new Set(),repN=0,tt=0,tlast=0;
 window.__on={};window.__ls={};
 const MQ={g:{w:1280,q:.8},m:{w:800,q:.7},s:{w:600,q:.55}};
@@ -6147,13 +6184,25 @@ window.rSet=function(){const r=_rs.apply(this,arguments);try{const b=$$("setBox"
   +sw(p.online,"mvT('online')",T("অনলাইন স্ট্যাটাস দেখান","Show online status"))+prow()
   +`<div class="srow"><div><b>${T("ছবি/ভিডিও সাইজ","Photo/video size")}</b><small class="v16note">${T("ভিডিও: ভালো = আসল, মাঝারি = 1280px, ছোট = 640px (নতুন আপলোডে, ৪০MB পর্যন্ত)। সর্বোচ্চ ভিডিও ১০০MB","Video: High = original, Medium = 1280px, Small = 640px (new uploads up to 40MB). Max video 100MB")}</small></div></div>
   <div style="display:flex;gap:6px;margin:4px 0 8px">${[["g",T("ভালো","High")],["m",T("মাঝারি","Medium")],["s",T("ছোট","Small")]].map(x=>`<button class="btn ${k===x[0]?"":"alt"} sm" onclick="mvMq('${x[0]}')">${x[1]}</button>`).join("")}</div>`
-  +`<div class="srow" onclick="mvDiag()"><div><b>🩺 ${T("সিঙ্ক পরীক্ষা","Sync check")}</b></div><span>›</span></div>`+`<div class="srow" onclick="mvMfa()"><div><b>🔐 ${T("২-ধাপ যাচাই (2FA)","2-step verification (2FA)")}</b></div><span>›</span></div>`
+  +`<div class="srow" onclick="mvMfa()"><div><b>🔐 ${T("২-ধাপ যাচাই (2FA)","2-step verification (2FA)")}</b></div><span>›</span></div>`
+  +(window.__mvOffer&&window.__mvOffer.on?`<div class="srow" onclick="mvInv()"><div><b>🎁 ${T("বন্ধুদের আমন্ত্রণ করুন","Invite friends")}</b></div><span>›</span></div>`:"")
   +(u&&u.isAnonymous?`<div class="srow" onclick="mvUpM()"><div><b>👤 ${T("গেস্ট থেকে আসল অ্যাকাউন্ট","Upgrade guest account")}</b></div><span>›</span></div>`:"");
  b.appendChild(d)}catch(e){warn(e)}return r};
 
 
+/* ---------- বন্ধু আমন্ত্রণ ---------- */
+window.mvInv=async()=>{try{const o=window.__mvOffer||{},u=auth.currentUser;if(!u)return;
+ if(!o.on||!(+o.friends>0)){sheet("<h3>🎁 "+T("বন্ধুদের আমন্ত্রণ","Invite friends")+"</h3><small>"+T("এখন কোনো অফার চলছে না।","No offer is running right now.")+"</small>");return}
+ let st={ok:0,pend:0};try{const s=await F.getDoc(doc(db,"refstat",u.uid));if(s.exists())st=s.data()}catch(e){}
+ const link=location.origin+location.pathname+"?ref="+u.uid,need=+o.friends,ok=+st.ok||0;
+ window.__invLink=link;
+ sheet("<h3>🎁 "+T("বন্ধুদের আমন্ত্রণ করুন","Invite friends")+"</h3>"
+  +"<small style='display:block;margin:6px 0'>"+T("আপনার লিংক দিয়ে "+need+" জন বন্ধু যোগ দিয়ে সক্রিয় থাকলে বিশেষ ব্যাজ পাবেন।","Get a special badge when "+need+" friends join with your link and stay active.")+"</small>"
+  +"<div style='margin:10px 0;font-weight:700'>"+T("সক্রিয় বন্ধু: ","Active friends: ")+Math.min(ok,need)+" / "+need+"</div>"
+  +"<input readonly value='"+esc(link)+"' style='width:100%;margin-bottom:8px' onclick='this.select()'>"
+  +"<button class='btn' onclick=\"(navigator.share?navigator.share({url:window.__invLink,text:'Mirvo'}):navigator.clipboard.writeText(window.__invLink).then(function(){toast('Copied ✓')}))\">"+T("লিংক শেয়ার/কপি","Share / copy link")+"</button>")}catch(e){try{window.__elog&&window.__elog("inv",String(e&&e.message),"sys")}catch(_){}}};
 /* ---------- diagnostics ---------- */
-window.mvDiag=async()=>{const o=[];const ok=(b,t)=>o.push((b?"✅ ":"❌ ")+t);
+window.mvDiag=async()=>{if(1)return;const o=[];const ok=(b,t)=>o.push((b?"✅ ":"❌ ")+t);
  try{const u=auth.currentUser;ok(!!u,"লগইন: "+(u?u.uid.slice(0,6)+"… "+(u.isAnonymous?"গেস্ট":"আসল"):"নেই"));if(!u)throw 0;
   const me=await F.getDoc(doc(db,"users",uid));const pr=me.exists()&&me.data().prof;ok(!!pr,"আমার প্রোফাইল ক্লাউডে "+(pr?("আছে ("+Math.round(JSON.stringify(pr).length/1024)+"KB, ছবি: "+(pr.ph?"আছে":"নেই")+")"):"নেই"));
   const all=await F.getDocs(collection(db,"users"));ok(all.size>1,"ক্লাউডে মোট ইউজার: "+all.size);
@@ -6565,7 +6614,7 @@ const hm=t=>new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})
 const busyRand=()=>["search","callScr"].some(i=>g(i)&&g(i).classList.contains("on"));
 const nm=k=>(U(k)||{}).n||"";
 function setS(t){g("ccS").textContent=t;g("ccbT").textContent="📞 "+nm(CC?CC.k:"")+" · "+t}
-function ui(k,v,t){cc.className="on"+(v?" vid":"");bar.classList.remove("on");const u=U(k)||{};g("ccAv").innerHTML=u.ph?`<img src="${u.ph}">`:(u.a||"🙂");g("ccN").textContent=u.n||"";setS(t);try{MVK.reset(cc);g("ccr").muted=false;MVK.noMirror(g("ccr"))}catch(e){}}
+function ui(k,v,t){cc.className="on"+(v?" vid":"");bar.classList.remove("on");const u=U(k)||{};g("ccAv").innerHTML=u.ph?`<img src="${safeUrl(u.ph)}">`:(u.a||"🙂");g("ccN").textContent=u.n||"";setS(t);try{MVK.reset(cc);g("ccr").muted=false;MVK.noMirror(g("ccr"))}catch(e){}}
 function mini(){if(!CC)return;CC.min=1;cc.classList.remove("on");bar.classList.add("on")}
 function maxi(){if(!CC)return;CC.min=0;cc.classList.add("on");bar.classList.remove("on")}
 g("ccMin").onclick=mini;bar.onclick=e=>{if(e.target.id!="ccbE")maxi()};g("ccbE").onclick=e=>{e.stopPropagation();hang()};
@@ -6606,7 +6655,7 @@ function btns(inc){const B=g("ccBt");
 /* অপর পক্ষের মাইক/ক্যামেরা স্ট্যাটাস */
 function stSend(){const c=CC;if(!c||!c.dc||!c.dc.open)return;try{c.dc.send({t:"st",m:c.mic===0?0:1,c:c.v?(c.cam===0?0:1):1})}catch(e){}}
 function hookDc(d){d.on("data",onSig);if(d.open)stSend();else d.on("open",stSend)}
-function paintR(){const c=CC;if(!c)return;const u=U(c.k)||{},av=u.ph?`<img src="${u.ph}">`:(u.a||"🙂"),co=!!(c.v&&c.rc===0);
+function paintR(){const c=CC;if(!c)return;const u=U(c.k)||{},av=u.ph?`<img src="${safeUrl(u.ph)}">`:(u.a||"🙂"),co=!!(c.v&&c.rc===0);
  MVK.rstat(cc.querySelector(".inf"),{mic:c.rm===0,cam:false});MVK.camOff(cc,co,av)}
 function rst(m){const c=CC;if(!c)return;const a=m.m===0?0:1,b=m.c===0?0:1;if(c.rm===a&&c.rc===b)return;c.rm=a;c.rc=b;paintR()}
 function remote(rs){const c=CC;if(!c||c.t0)return;ring(0);clearTimeout(c.to);c.t0=Date.now();const r=g("ccr");r.srcObject=rs;MVK.noMirror(r);r.muted=c.spk===0;c.st=setInterval(stSend,4000);stSend();
@@ -6727,7 +6776,7 @@ window.mvPosts=function(id,tab){const P=(DB.posts||[]).filter(p=>p.u==id&&(typeo
  panel(X("পোস্ট","Posts"),[X("সব পোস্ট","All posts"),X("ছবি","Photos"),X("ভিডিও","Videos")],tab||0,i=>{if(locked(id))return lockH();
   if(i==0)return P.length?P.map(postH).join(""):empty(X("কোনো পোস্ট নেই","No posts"));
   const L=P.filter(p=>p.m&&(i==2?p.v:!p.v));if(!L.length)return empty(i==1?X("কোনো ছবি নেই","No photos"):X("কোনো ভিডিও নেই","No videos"));
-  return `<div class="mvgd">${L.map(p=>p.v?`<video src="${p.m}" controls playsinline preload="metadata"></video>`:`<img src="${p.m}" loading="lazy" onclick="mvBig(this.src)">`).join("")}</div>`})};
+  return `<div class="mvgd">${L.map(p=>p.v?`<video src="${safeUrl(p.m)}" controls playsinline preload="metadata"></video>`:`<img src="${safeUrl(p.m)}" loading="lazy" onclick="mvBig(this.src)">`).join("")}</div>`})};
 window.mvBig=src=>{pn.querySelector(".bd").innerHTML=`<img src="${src}" style="width:100%;border-radius:12px"><button class="mvab" onclick="mvPosts('${PID||"me"}',1)">‹ ${X("ফিরে যান","Back")}</button>`};
 
 /* ---------- ৩. ফলোয়ার প্যানেল: ফলোইং / ফলোয়ার্স / দুজনেই ---------- */
@@ -6770,8 +6819,8 @@ const _pm=window.privM;window.privM=function(){const r=_pm.apply(this,arguments)
 
 /* ---------- ৭. View as others (লাইভ) ---------- */
 window.mvPrev=function(){const u=M(),p16=u.p16||{},pv=(typeof priv=="function"?priv():{}),P=(DB.posts||[]).filter(p=>p.u==="me"&&(p.vis||"all")==="all");
- panel(X("অন্যরা এভাবে দেখে","How others see you"),[],0,()=>`<div style="text-align:center">${u.cv?`<img src="${u.cv}" style="width:100%;height:120px;object-fit:cover;border-radius:14px">`:""}
- <div style="width:96px;height:96px;margin:${u.cv?"-48px":"8px"} auto 6px;border-radius:50%;overflow:hidden;border:3px solid #fff;display:grid;place-items:center;font-size:48px;background:#8882">${u.ph?`<img src="${u.ph}" style="width:100%;height:100%;object-fit:cover">`:esc(u.a||"🙂")}</div>
+ panel(X("অন্যরা এভাবে দেখে","How others see you"),[],0,()=>`<div style="text-align:center">${u.cv?`<img src="${safeUrl(u.cv)}" style="width:100%;height:120px;object-fit:cover;border-radius:14px">`:""}
+ <div style="width:96px;height:96px;margin:${u.cv?"-48px":"8px"} auto 6px;border-radius:50%;overflow:hidden;border:3px solid #fff;display:grid;place-items:center;font-size:48px;background:#8882">${u.ph?`<img src="${safeUrl(u.ph)}" style="width:100%;height:100%;object-fit:cover">`:esc(u.a||"🙂")}</div>
  <b style="font-size:20px">${esc(u.n)}</b>${sn("me")?` <small style="opacity:.7">(${esc(sn("me"))})</small>`:""}<div class="uid">@${esc(u.id)} ${pv.online!==0?`<small class="onl">● Online</small>`:""}</div><p style="margin:6px 0">${esc(u.b||"")}</p>
  <div class="pill stats" style="display:flex;justify-content:space-around;padding:10px;opacity:${p16.lock?.5:1}"><div><b>${P.filter(p=>p.m&&!p.v).length}</b><small style="display:block">Photos</small></div><div><b>${fol("me").length}</b><small style="display:block">Followers</small></div><div><b>${(DB.fol||[]).length}</b><small style="display:block">Following</small></div></div>
  <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" style="flex:1">${X("ফলো","Follow")}</button>${p16.msg===0?"":`<button class="btn alt" style="flex:1">${X("মেসেজ","Message")}</button>`}</div></div>
@@ -9376,7 +9425,7 @@ try{
  BI.owner="data:image/png;base64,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";
  BDG.push({k:"owner",d:"👑 গোল্ডেন ব্যাজ: শুধু Mirvo অ্যাপের নির্মাতারা পান",min:1e9});
  const _b=bdgs;
- bdgs=function(id){try{const u=id=="me"?window.__mvUid:id,b=window.__mvB[u];if(b){if(b.owner)return["owner"];if(b.tier&&BDG.some(x=>x.k==b.tier))return[b.tier]}}catch(e){}return _b(id)};
+ bdgs=function(id){try{const u=id=="me"?window.__mvUid:id,b=window.__mvB[u];if(b){if(b.owner)return["owner"];if(b.tier&&BDG.some(x=>x.k==b.tier))return[b.tier]}}catch(e){}return[]};
 }catch(e){console.warn("[mvpatch badge]",e)}
 /* ---- গোল্ডেন ব্যানার: প্রোফাইলে নামের নিচে "Founder & CEO" ---- */
 try{
@@ -9488,7 +9537,7 @@ onAuthStateChanged(auth,async u=>{
  try{unsubs.push(onSnapshot(doc(db,"config","app"),s=>{cfg=s.exists()?s.data():{};window.__mvCfg=cfg;paintLock();redr()},()=>{}))}catch(e){}
  try{unsubs.push(onSnapshot(collection(db,"announcements"),s=>{anns=s.docs.map(d=>({id:d.id,...d.data()}));showAnn()},()=>{}))}catch(e){}
  try{unsubs.push(onSnapshot(collection(db,"badges"),s=>{const m={};s.docs.forEach(d=>m[d.id]=d.data());window.__mvB=m;redr()},()=>{}))}catch(e){}
- try{unsubs.push(onSnapshot(collection(db,"promos"),s=>{window.__mvPromos=s.docs.map(d=>({id:d.id,...d.data()}));redr()},()=>{}))}catch(e){}
+ try{unsubs.push(onSnapshot(doc(db,"config","offer"),s=>{window.__mvOffer=s.exists()?s.data():null},()=>{}))}catch(e){}  try{unsubs.push(onSnapshot(collection(db,"promos"),s=>{window.__mvPromos=s.docs.map(d=>({id:d.id,...d.data()}));redr()},()=>{}))}catch(e){}
  try{unsubs.push(onSnapshot(collection(db,"pstat"),s=>{const m={};s.docs.forEach(d=>m[d.id]=d.data());window.__mvStat=m},()=>{}))}catch(e){}
  tmr=setInterval(()=>{if(!document.hidden)beat(0)},24e4);
 });
@@ -11350,6 +11399,242 @@ window.pwForgotNew=()=>{if(!needFb())return;T0=Date.now();const id=U("me").id;
 window.pwReset=async()=>{const a=$("pn1").value;if(a.length<8)return toastX("নতুন পাসওয়ার্ড কমপক্ষে ৮ অক্ষর");if(a!=$("pn2").value)return toastX("দুই ঘরে মিলছে না");
  try{await mvAcct.resetPw(a,U("me").id);closeSheet();toastX("✅ নতুন পাসওয়ার্ড সেট হয়েছে। এখন ইউজার আইডি + পাসওয়ার্ড দিয়ে লগইন করা যাবে")}
  catch(e){const c=(e&&e.code)||"";toastX(c=="need-old"?"এই অ্যাকাউন্টে Google/Facebook যুক্ত নেই। লগআউট করে লগইন পাতার 'পাসওয়ার্ড ভুলে গেছেন?' থেকে যাচাই করুন":c=="bad-id"?"ইউজার আইডি ৪-২০ অক্ষর (a-z, 0-9, _) হতে হবে":c=="auth/popup-closed-by-user"?"যাচাই বাতিল হয়েছে":"হয়নি: "+c)}};
+})();
+</script>
+
+<script id="v114id">
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)};
+var bn=function(){try{return S.lang==="bn"}catch(e){return true}};
+var T=function(b,e){return bn()?b:e};
+var IDRX=/^[a-z0-9_]{4,20}$/;
+var BN={"অ":"o","আ":"a","ই":"i","ঈ":"i","উ":"u","ঊ":"u","ঋ":"ri","এ":"e","ঐ":"oi","ও":"o","ঔ":"ou","া":"a","ি":"i","ী":"i","ু":"u","ূ":"u","ৃ":"ri","ে":"e","ৈ":"oi","ো":"o","ৌ":"ou","ক":"k","খ":"kh","গ":"g","ঘ":"gh","ঙ":"ng","চ":"ch","ছ":"chh","জ":"j","ঝ":"jh","ঞ":"n","ট":"t","ঠ":"th","ড":"d","ঢ":"dh","ণ":"n","ত":"t","থ":"th","দ":"d","ধ":"dh","ন":"n","প":"p","ফ":"f","ব":"b","ভ":"bh","ম":"m","য":"j","র":"r","ল":"l","শ":"sh","ষ":"sh","স":"s","হ":"h","ৎ":"t","ং":"ng","ঃ":"h","ঁ":"","্":"","়":""};
+function bnLat(s){
+ s=String(s).normalize("NFD").replace(/\u09A1\u09BC/g,"r").replace(/\u09A2\u09BC/g,"rh").replace(/\u09AF\u09BC/g,"y");
+ var ch=Array.from(s),o="",isC=function(c){return /[\u0995-\u09B9\u09CE]/.test(c||"")};
+ for(var i=0;i<ch.length;i++){var c=ch[i],n=ch[i+1];
+  if(BN[c]!==undefined){o+=BN[c];if(isC(c)&&isC(n)&&!(c==="\u09A8"&&/[\u09AD\u09A4\u09A6\u09A7\u099F\u09A1\u099C\u0997\u0995\u099A]/.test(n)))o+="a"}else o+=c}
+ return o}
+function slug1(w){return bnLat(w).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")}
+function slug(name){var w=String(name||"").trim().split(/\s+/).filter(Boolean);if(!w.length)return"";var b=slug1(w[0]);if(b.length<4&&w[1])b+=slug1(w[1]);return b.slice(0,14)}
+window.__idSlug=slug;
+function taken(id){
+ var local=false;try{local=typeof idFree==="function"&&!idFree(id,"me")}catch(e){}
+ if(local)return Promise.resolve(true);
+ if(window.__idTaken)return window.__idTaken(id).catch(function(){return false});
+ return Promise.resolve(false)}
+window.__idSuggest=async function(name,avoid){
+ var b=slug(name),list=[],i;if(!b)b="user";else if(b.length>=4&&b!==avoid)list.push(b);
+ for(i=1;i<=60;i++){var c=b+i;if(c!==avoid&&IDRX.test(c))list.push(c)}
+ for(i=0;i<list.length;i+=10){var ch=list.slice(i,i+10),r=await Promise.all(ch.map(taken)),k=r.indexOf(false);if(k>=0)return ch[k]}
+ for(i=0;i<20;i++){var d=b+Math.floor(1000+Math.random()*9000);if(!(await taken(d)))return d}
+ return "user"+Date.now().toString().slice(-8)};
+function note(f,st,msg){
+ var n=$("mvidn");if(!n){n=document.createElement("small");n.id="mvidn";n.style.cssText="display:block;margin:4px 2px 6px;font-weight:600";}
+ if(f&&n.previousSibling!==f)f.insertAdjacentElement("afterend",n);
+ n.style.color=st==="ok"?"#16a34a":st==="bad"?"#dc2626":"#888";n.textContent=msg||""}
+var tm={};
+function later(k,fn,ms){clearTimeout(tm[k]);tm[k]=setTimeout(fn,ms)}
+function clean(v){return String(v||"").trim().toLowerCase().replace(/^@/,"")}
+async function chk(f){
+ var v=clean(f.value),cur="";try{cur=U("me").id||""}catch(e){}
+ if(!v){note(f,"","");return}
+ if(!IDRX.test(v)){note(f,"bad",T("আইডি ৪-২০ অক্ষর: a-z, 0-9, _","ID: 4-20 chars, a-z, 0-9, _"));return}
+ if(v===cur){note(f,"ok",T("এটাই আপনার বর্তমান আইডি","This is your current ID"));return}
+ note(f,"","…");
+ var t=await taken(v);if(clean(f.value)!==v)return;
+ note(f,t?"bad":"ok",t?T("এই আইডি আগে থেকেই আছে, অন্য আইডি দিন","This ID is already taken"):T("আইডিটি খালি আছে ✓","ID is available ✓"))}
+var PAIR={nm:"nid",sn:"si"},IDS={nid:1,si:1,eid:1};
+document.addEventListener("input",function(e){
+ var t=e.target;if(!t||!t.id)return;
+ if(PAIR[t.id]){var f=$(PAIR[t.id]);if(f&&!f.dataset.mvd){later("sg",async function(){var v=await window.__idSuggest(t.value),f2=$(PAIR[t.id]);if(f2&&!f2.dataset.mvd){f2.value=v;chk(f2)}},350)}}
+ else if(IDS[t.id]){if(e.isTrusted)t.dataset.mvd="1";later("ck",function(){chk(t)},400)}
+},true);
+function wrap(fn,idf){
+ var o=window[fn];if(typeof o!=="function"||o.__mv114)return;
+ var w=async function(){
+  var f=$(idf);
+  if(f&&!w.busy){var v=clean(f.value),cur="";try{cur=U("me").id||""}catch(e){}
+   if(IDRX.test(v)&&v!==cur){w.busy=1;var t=false;try{t=await taken(v)}catch(e){}w.busy=0;
+    if(t){note(f,"bad",T("এই আইডি আগে থেকেই আছে, অন্য আইডি দিন","This ID is already taken"));try{toast(T("এই আইডি আগে থেকেই আছে, অন্য আইডি দিন","This ID is already taken"))}catch(e){}return}}}
+  return o.apply(this,arguments)};
+ w.__mv114=1;window[fn]=w}
+function wrapAll(){wrap("mkMe","nid");wrap("spDone","si");wrap("saveP","eid")}
+window.addEventListener("load",function(){setTimeout(wrapAll,400);setTimeout(wrapAll,2500)});
+})();
+</script>
+<style id="mv115-css">
+/* v115: gift/wallet hide switch (Admin > App control) */
+html.mvnm #mvgFab,html.mvnm #mvgBd,html.mvnm #mvgSh,html.mvnm #mvgWm,html.mvnm [onclick*="mvOpenWallet"],html.mvnm [onclick*="openWallet"]{display:none!important}
+/* v115: Home page hidden when stranger calls are off */
+body.mvNoStr #nav button[data-p="home"]{display:none!important}
+/* v115: settings look */
+#setBox .card{border-radius:22px!important;margin:12px!important;border:1px solid rgba(127,127,127,.2)!important;box-shadow:0 6px 22px rgba(0,0,0,.07)!important;overflow:hidden;position:relative}
+#setBox .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--ac,#6366f1);z-index:1}
+#setBox .mxh{padding:15px 16px 15px 20px!important;font-size:16.5px!important;font-weight:800!important}
+#setBox .mxic{background:var(--ac,#6366f1)!important;color:#fff!important;border-radius:12px!important;width:36px!important;height:36px!important;display:inline-flex!important;align-items:center;justify-content:center;flex:none}
+#setBox .mxic svg{stroke:#fff!important;color:#fff!important}
+#setBox .srow,#setBox .msw{padding:14px 16px 14px 20px!important;min-height:58px;border-top:1px solid rgba(127,127,127,.16)}
+#setBox .sw{width:50px!important;height:30px!important;border-radius:30px!important}
+html body #setBox .sw.on{background:var(--ac,#22c55e)!important}
+#setBox .btn{border-radius:14px!important;min-height:48px;font-weight:700}
+#setBox .card small{line-height:1.45}
+#mvThRow{cursor:pointer;padding:0!important}
+#mvThRow .tb{display:flex;align-items:center;gap:14px;padding:16px 16px 16px 20px}
+#mvThRow .tb i{width:46px;height:46px;border-radius:14px;flex:none;background:linear-gradient(135deg,#ff9a9e,#fad0c4 30%,#a1c4fd 65%,#7c5cff);box-shadow:0 4px 14px rgba(124,92,255,.35)}
+#mvThRow .tb b{display:block;font-size:17px}#mvThRow .tb small{display:block;opacity:.7;margin-top:2px}
+#mvThRow .tb u{margin-left:auto;text-decoration:none;font-size:22px;opacity:.5}
+/* theme studio (full screen) */
+#mvTs{position:fixed;inset:0;z-index:100003;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 0 40px}
+#mvTs .tbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;backdrop-filter:blur(12px)}
+#mvTs .tbar button{border:0;background:rgba(127,127,127,.18);color:inherit;width:42px;height:42px;border-radius:14px;font-size:20px;font-weight:800}
+#mvTs .tbar b{font-size:21px}
+#mvTs h4{margin:22px 16px 4px;font-size:17px}#mvTs .mvsub{margin:0 16px 12px;font-size:13px;opacity:.65}
+#mvTs .gr{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:0 16px}
+#mvTs .gr.g3{grid-template-columns:repeat(3,1fr)}
+#mvTs .t{position:relative;border:0;border-radius:20px;height:112px;color:#fff;font-weight:800;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:10px;overflow:hidden;text-shadow:0 1px 6px rgba(0,0,0,.45);box-shadow:0 8px 20px rgba(0,0,0,.18);transition:transform .15s}
+#mvTs .t:active{transform:scale(.96)}
+#mvTs .t .e{position:absolute;top:14px;left:0;right:0;font-size:38px;line-height:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
+#mvTs .t.on{outline:3px solid #fff;box-shadow:0 0 0 3px #7c5cff,0 10px 26px rgba(124,92,255,.45)}
+#mvTs .t.on::after{content:"✓";position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:#7c5cff;color:#fff;font-size:15px;display:flex;align-items:center;justify-content:center;text-shadow:none}
+#mvTs .t .f{position:absolute;inset:0;pointer-events:none}
+#mvTs .t .f span{position:absolute;bottom:-20px;font-size:18px;opacity:.9;animation:mvfl 3.2s linear infinite}
+@keyframes mvfl{0%{transform:translateY(0) rotate(0);opacity:0}15%{opacity:.95}100%{transform:translateY(-140px) rotate(40deg);opacity:0}}
+#mvTs .md{height:150px;border-radius:22px}
+#mvTs .md .ph{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:62px;height:70px;border-radius:12px;border:2px solid rgba(127,127,127,.5)}
+#mvTs .ac{margin:14px 16px 0;display:flex;gap:10px}
+#mvTs .ac button{flex:1;border:0;border-radius:14px;padding:14px;font-weight:800;font-size:14px;background:rgba(127,127,127,.18);color:inherit}
+/* v115: forms that were small popups become full screen */
+.mvpw:has(input){align-items:stretch!important;justify-content:stretch!important;padding:0!important;background:var(--mvbg,#fff)!important}
+.mvpw:has(input) .mvpb{max-width:none!important;height:100%;border-radius:0!important;box-shadow:none!important;padding:calc(20px + env(safe-area-inset-top,0px)) 20px 30px!important;overflow:auto;box-sizing:border-box}
+.mvpw:has(input) .mvpb h3{font-size:25px!important;margin:30px 0 8px!important}
+.mvpw:has(input) .mvpb p{font-size:15px!important}
+.mvpw:has(input) .mvpb input{font-size:18px!important;padding:16px 14px!important;margin-top:10px!important}
+.mvpw:has(input) .mvpb .rw2 button{padding:16px!important;font-size:17px!important}
+</style>
+<script id="mv115-js">
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function bn(a,b){try{return S.lang==="en"?b:a}catch(e){return a}}
+/* 1. gift / wallet / withdraw hide (flag comes from Admin: config/app.nomoney) */
+setInterval(function(){document.documentElement.classList.toggle("mvnm",!!(window.__mvCfg&&window.__mvCfg.nomoney))},700);
+var _ow=window.mvOpenWallet;
+if(typeof _ow==="function")window.mvOpenWallet=function(){if(document.documentElement.classList.contains("mvnm"))return;return _ow.apply(this,arguments)};
+/* 2. Home page hidden while stranger calls are off */
+var _go=window.go;
+if(typeof _go==="function"){window.go=function(p){if(p==="home"&&typeof window.mvStrOn==="function"&&!window.mvStrOn())p="feed";return _go.apply(this,arguments)};try{go=window.go}catch(e){}}
+setInterval(function(){try{if(typeof window.mvStrOn==="function"&&!window.mvStrOn()){var h=$("home");if(h&&getComputedStyle(h).display!=="none")go("feed")}}catch(e){}},800);
+/* 3. settings sheets always open as full pages */
+var _sh=window.sheet;
+if(typeof _sh==="function"){window.sheet=function(){var r=_sh.apply(this,arguments);try{var sh=$("sh"),st=$("set");if(sh&&st&&getComputedStyle(st).display!=="none"&&sh.style.display!=="none"){sh.classList.add("fpg");sh.classList.remove("top");var sc=sh.querySelector(".sc");if(sc&&!sc.querySelector(".fpbar"))sc.insertAdjacentHTML("afterbegin",'<div class="fpbar"><button type="button" onclick="closeSheet()">← '+bn("পিছনে","Back")+'</button></div>')}}catch(e){}return r};try{sheet=window.sheet}catch(e){}}
+/* 4. theme studio */
+function dk(){try{return S.theme==="night"||/^dark/.test(S.pal||"")}catch(e){return false}}
+var WP=[["none","None","⬜","linear-gradient(135deg,#e5e7eb,#f8fafc)"],["cloud","Sky","☁️","linear-gradient(160deg,#6dd5fa,#e0f7ff)"],["sakura","Sakura","🌸","linear-gradient(160deg,#ff9ecb,#ffd9e8)"],["forest","Sunrise","🌄","linear-gradient(160deg,#ff9a5a,#ffd27a,#fff1c9)"],["ocean","Ocean","🌅","linear-gradient(160deg,#4facfe,#00c6fb)"],["lake","Lake","🏔","linear-gradient(160deg,#185a9d,#43cea2)"],["bubble","Bubbles","🫧","linear-gradient(160deg,#a1c4fd,#c2e9fb)"],["hearts","Hearts","💗","linear-gradient(160deg,#ff758c,#ff7eb3)"],["lnight","Love night","💞","linear-gradient(160deg,#2b1055,#7597de 60%,#ff6fb5)"],["dream","Dream night","🌙","linear-gradient(160deg,#0f0c29,#302b63,#24243e)"]];
+var AN=[["none","Off","🚫","linear-gradient(135deg,#6b7280,#9ca3af)",""],["hearts","Hearts","💗","linear-gradient(135deg,#ff5f9e,#ff9a9e)","💗"],["flowers","Flowers","🌸","linear-gradient(135deg,#f093fb,#f5576c)","🌸"],["snow","Snow","❄️","linear-gradient(135deg,#4facfe,#a1c4fd)","❄️"],["stars","Stars","⭐","linear-gradient(135deg,#667eea,#764ba2)","⭐"]];
+function fl(ch){if(!ch)return"";var o="";for(var i=0;i<6;i++)o+='<span style="left:'+(8+i*16)+'%;animation-delay:'+(i*.5)+'s">'+ch+'</span>';return'<div class="f">'+o+'</div>'}
+function proxy(txt){var c=$("mvOldTheme");if(!c)return;var e=[].slice.call(c.querySelectorAll("button,label,[onclick]")).find(function(x){return x.textContent.indexOf(txt)>-1});if(e)e.click()}
+window.mvTsPick=function(k,v){pickS(k,v);mvTs(1)};
+window.mvTsMode=function(wantDark){if(dk()!==wantDark)toggleMode();mvTs(1)};
+window.mvTsPhoto=function(){proxy("Use my photo")};window.mvTsNoPhoto=function(){proxy("Remove photo")};
+window.mvTs=function(keep){
+ var d=dk(),bg=d?"#0f1115":"#ffffff",tx=d?"#f3f4f6":"#111827",o=$("mvTs"),sc=0;
+ if(!o){o=document.createElement("div");o.id="mvTs";document.body.appendChild(o)}else sc=o.scrollTop;
+ o.style.background=bg;o.style.color=tx;
+ var h='<div class="tbar" style="background:'+(d?"rgba(15,17,21,.85)":"rgba(255,255,255,.85)")+'"><button onclick="document.getElementById(\'mvTs\').remove()">←</button><b>🎨 '+bn("থিম","Theme")+'</b></div>';
+ h+='<h4>'+bn("মোড","Mode")+'</h4><p class="mvsub">'+bn("পুরো অ্যাপের আলো","Light or dark for the whole app")+'</p><div class="gr">';
+ h+='<button class="t md'+(!d?" on":"")+'" onclick="mvTsMode(false)" style="background:linear-gradient(160deg,#ffffff,#e8edf5);color:#111;text-shadow:none"><span class="ph" style="background:#fff"></span>☀️ '+bn("সাদা","Light")+'</button>';
+ h+='<button class="t md'+(d?" on":"")+'" onclick="mvTsMode(true)" style="background:linear-gradient(160deg,#1b1f2a,#0a0c12)"><span class="ph" style="background:#161a24"></span>🌙 '+bn("কালো","Dark")+'</button></div>';
+ h+='<h4>'+bn("ব্যাকগ্রাউন্ড দৃশ্য","Background scene")+'</h4><p class="mvsub">'+bn("একটা বেছে নিন","Pick one")+'</p><div class="gr g3">';
+ WP.forEach(function(w){h+='<button class="t'+((S.wp||"none")===w[0]?" on":"")+'" onclick="mvTsPick(\'wp\',\''+w[0]+'\')" style="background:'+w[3]+(w[0]==='none'?';color:#374151;text-shadow:none':'')+'"><span class="e">'+w[2]+'</span>'+w[1]+'</button>'});
+ h+='</div><div class="ac"><button onclick="mvTsPhoto()">🖼️ '+bn("নিজের ছবি","My photo")+'</button><button onclick="mvTsNoPhoto()">🗑️ '+bn("ছবি সরান","Remove")+'</button></div>';
+ h+='<h4>'+bn("কল স্ক্রিন অ্যানিমেশন","Call screen animation")+'</h4><p class="mvsub">'+bn("ভাসমান ইফেক্ট","Floating effect")+'</p><div class="gr g3">';
+ AN.forEach(function(w){h+='<button class="t'+((S.anim||"none")===w[0]?" on":"")+'" onclick="mvTsPick(\'anim\',\''+w[0]+'\')" style="background:'+w[3]+'">'+fl(w[4])+'<span class="e">'+w[2]+'</span>'+w[1]+'</button>'});
+ h+='</div>';
+ o.innerHTML=h;if(keep)o.scrollTop=sc};
+/* 5. settings post-processing */
+var COL=["#6366f1","#0ea5e9","#10b981","#f59e0b","#ef4444","#ec4899","#8b5cf6","#14b8a6"];
+function head(c){var x=c.querySelector(".mxh,h3");return((x?x.textContent:c.textContent)||"").trim()}
+function post(){
+ var b=$("setBox");if(!b)return;
+ var cards=[].slice.call(b.querySelectorAll(".card"));
+ /* theme row */
+ var old=$("mvOldTheme")||cards.find(function(x){return x.querySelector(".mxh")&&/Dark mode/.test(x.textContent)});
+ if(old&&!$("mvThRow")){old.id="mvOldTheme";old.style.display="none";
+  var r=document.createElement("div");r.className="card";r.id="mvThRow";r.onclick=function(){mvTs()};
+  r.innerHTML='<div class="tb"><i></i><div><b>🎨 '+bn("থিম","Theme")+'</b><small>'+bn("মোড, ব্যাকগ্রাউন্ড ও অ্যানিমেশন","Mode, background and animation")+'</small></div><u>›</u></div>';
+  old.parentNode.insertBefore(r,old)}
+ /* home-switch text */
+ var sm=b.querySelector("#mvStrRow small");if(sm)sm.textContent=bn("বন্ধ করলে Home পেজটাই লুকিয়ে যাবে, অ্যাপ Feed থেকে খুলবে","Turn off to hide the whole Home page; the app opens on Feed");
+ /* colours */
+ cards=[].slice.call(b.querySelectorAll(".card"));
+ cards.forEach(function(c,i){c.style.setProperty("--ac",COL[i%COL.length])});
+ /* order: account / login / password / delete at the very end */
+ function find(re){return cards.find(function(c){return c.id!=="mvOldTheme"&&re.test(head(c).slice(0,40))})}
+ var about=find(/About/),
+     g1=find(/Privacy & account|প্রাইভেসি ও অ্যাকাউন্ট/),g2=find(/Account & content|অ্যাকাউন্ট ও কনটেন্ট/),
+     g3=cards.find(function(c){return /pwSheet\(\)/.test(c.innerHTML)}),
+     lg=cards.find(function(c){return c.querySelector('[onclick^="logout"]')});
+ var pb=b.querySelector(".card.v10t");if(pb)b.appendChild(pb);
+ [about,g1,g2,g3,lg].forEach(function(c){if(c&&c.parentNode)b.appendChild(c)});
+ var v=$("v11set");if(v&&!v.children.length)v.remove()}
+var _rs=window.rSet;
+if(typeof _rs==="function"){var W=function(){var r=_rs.apply(this,arguments);try{post();setTimeout(post,350)}catch(e){}return r};window.rSet=W;try{rSet=W}catch(e){}}
+})();
+</script>
+
+<script id="mvref">try{var __r=new URLSearchParams(location.search).get("ref");if(__r&&/^[A-Za-z0-9]{10,40}$/.test(__r))localStorage.setItem("mv_ref",__r)}catch(e){}</script>
+<script id="mvconsent">
+/* প্রথমবার: ১৮+ নিশ্চিতকরণ + শর্তাবলি ও প্রাইভেসি সম্মতি (সম্মতি না দিলে অ্যাপ ব্যবহার করা যায় না) */
+(function(){var GRV_EMAIL="";/* এখানে আপনার অভিযোগ/গ্রিভান্স ইমেইল বসান, যেমন support@yourdomain.com */
+try{if(localStorage.getItem("mv_consent"))return}catch(e){}
+function go(){var d=document.createElement("div");d.id="mvCon";d.style.cssText="position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px;font-family:system-ui,sans-serif";
+d.innerHTML='<div style="background:#fff;color:#111;border-radius:18px;max-width:420px;width:100%;max-height:88vh;overflow:auto;padding:20px"><h3 style="margin:0 0 10px">স্বাগতম — শর্তাবলি ও প্রাইভেসি</h3>'
++'<p style="font-size:13px;line-height:1.55;margin:6px 0">• এই অ্যাপ শুধু <b>১৮ বছর বা তার বেশি</b> বয়সীদের জন্য।</p>'
++'<p style="font-size:13px;line-height:1.55;margin:6px 0">• আমরা আপনার ইমেইল/ফোন, প্রোফাইল, পোস্ট, মেসেজ এবং নিরাপত্তা ও অ্যাপ উন্নত করার জন্য ডিভাইসের ধরন ও শেষ অনলাইন সময় সংরক্ষণ করি।</p>'
++'<p style="font-size:13px;line-height:1.55;margin:6px 0">• ডেটা প্রক্রিয়াকরণে বিশ্বস্ত তৃতীয় পক্ষ সেবাদাতা ব্যবহৃত হতে পারে।</p>'
++'<p style="font-size:13px;line-height:1.55;margin:6px 0">• সেটিংস থেকে যেকোনো সময় অ্যাকাউন্ট ও ডেটা মুছে ফেলতে পারবেন। আপত্তিকর কিছু দেখলে রিপোর্ট করুন।</p>'
++'<p style="font-size:13px;line-height:1.55;margin:6px 0">• <a href="legal.html" target="_blank" rel="noopener" style="color:#6d28d9;font-weight:700">পূর্ণ শর্তাবলি ও প্রাইভেসি নীতি পড়ুন</a></p><p id="mvGrv" style="font-size:13px;line-height:1.55;margin:6px 0">'+(GRV_EMAIL?'• অভিযোগ/যোগাযোগ: <b>'+GRV_EMAIL+'</b>':'')+'</p>'
++'<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:12px 0"><input id="mvCk" type="checkbox" style="margin-top:3px"><span>আমি নিশ্চিত করছি আমার বয়স ১৮+ এবং আমি শর্তাবলি ও প্রাইভেসি নীতিতে সম্মত।</span></label>'
++'<button id="mvCb" disabled style="width:100%;padding:13px;border:0;border-radius:12px;font-weight:700;font-size:15px;background:#bbb;color:#fff">চালিয়ে যান</button></div>';
+document.body.appendChild(d);try{fetch("https://firestore.googleapis.com/v1/projects/mrivo-96891/databases/(default)/documents/config/app").then(function(r){return r.json()}).then(function(j){var f=j.fields||{},g=function(k){return f[k]&&f[k].stringValue||""},m=g("lgm"),n=g("lgg"),el=d.querySelector("#mvGrv");if(el&&m){var s=document.createElement("b");s.textContent=m;el.textContent="• অভিযোগ কর্মকর্তা"+(n?" ("+n+")":"")+": ";el.appendChild(s)}}).catch(function(){})}catch(e){}var ck=d.querySelector("#mvCk"),b=d.querySelector("#mvCb");
+ck.onchange=function(){b.disabled=!ck.checked;b.style.background=ck.checked?"linear-gradient(135deg,#ff5fa2,#9b5cff)":"#bbb"};
+b.onclick=function(){if(!ck.checked)return;try{localStorage.setItem("mv_consent",String(Date.now()))}catch(e){}d.remove()}}
+if(document.body)go();else addEventListener("DOMContentLoaded",go)})();
+</script>
+<script id="mvsafe">
+/* হোমে এলে একবার সুরক্ষা বার্তা (প্রতি অ্যাকাউন্টে একবার) */
+(function(){
+ var K="mv_safe1_";
+ function en(){try{return typeof S!=="undefined"&&S&&S.lang==="en"}catch(e){return false}}
+ function T(b,e){return en()?e:b}
+ function css(){if(document.getElementById("mvsafeCss"))return;var s=document.createElement("style");s.id="mvsafeCss";
+  s.textContent="#mvSafe{position:fixed;inset:0;z-index:2147482000;background:rgba(15,10,35,.62);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;animation:mvsIn .35s ease}@keyframes mvsIn{from{opacity:0}to{opacity:1}}@keyframes mvsUp{from{transform:translateY(24px) scale(.97);opacity:0}to{transform:none;opacity:1}}#mvSafe .c{background:#fff;color:#1b1633;border-radius:24px;max-width:410px;width:100%;max-height:90vh;overflow:auto;padding:0 0 18px;box-shadow:0 24px 70px rgba(80,40,160,.45);animation:mvsUp .45s cubic-bezier(.2,.9,.3,1.1)}#mvSafe .h{background:linear-gradient(135deg,#ff5fa2,#9b5cff);color:#fff;text-align:center;padding:24px 18px 20px;border-radius:24px 24px 0 0}#mvSafe .h i{font-style:normal;font-size:44px;display:block;margin-bottom:6px}#mvSafe .h b{font-size:20px;display:block}#mvSafe .h small{opacity:.92;font-size:13px}#mvSafe ul{list-style:none;margin:14px 16px 8px;padding:0}#mvSafe li{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.55;margin:9px 0}#mvSafe li span{flex:0 0 28px;height:28px;border-radius:9px;background:#f3ecff;display:flex;align-items:center;justify-content:center;font-size:15px}#mvSafe .n{margin:10px 16px;padding:12px 14px;border-radius:14px;background:#fff7e6;border:1.5px solid #ffd58a;font-size:13.5px;line-height:1.6;color:#5b3b00}#mvSafe .n b{display:block;margin-bottom:3px;color:#8a4b00}#mvSafe button{display:block;width:calc(100% - 32px);margin:12px 16px 4px;padding:14px;border:0;border-radius:14px;font-weight:800;font-size:15px;color:#fff;background:linear-gradient(135deg,#ff5fa2,#9b5cff);cursor:pointer}#mvSafe a{display:block;text-align:center;font-size:12.5px;color:#6d28d9;margin-top:8px;font-weight:700}body.dark #mvSafe .c,.dark #mvSafe .c{background:#1d1833;color:#eee}";
+  document.head.appendChild(s)}
+ function show(uid){
+  if(document.getElementById("mvSafe"))return;css();
+  var d=document.createElement("div");d.id="mvSafe";
+  d.innerHTML='<div class="c"><div class="h"><i>🛡️</i><b>'+T("আপনার সুরক্ষা, আপনার হাতে","Your safety is in your hands")+'</b><small>'+T("Mirvo-তে স্বাগতম! শুরুর আগে একটু জেনে নিন","Welcome to Mirvo! A quick note before you start")+'</small></div>'
+  +'<ul>'
+  +'<li><span>🔐</span><div>'+T("<b>গোপন কিছু শেয়ার করবেন না।</b> পাসওয়ার্ড, OTP, পিন, ব্যাংক বা কার্ডের তথ্য কাউকে বলবেন না, কোথাও লিখবেন না।","<b>Never share anything private.</b> Do not give anyone your password, OTP, PIN or bank/card details.")+'</div></li>'
+  +'<li><span>📵</span><div>'+T("<b>ব্যক্তিগত তথ্য নিজের কাছে রাখুন।</b> ঠিকানা, ফোন নম্বর ও ব্যক্তিগত ছবি অচেনা কাউকে দেবেন না।","<b>Keep personal details to yourself.</b> Do not send your address, phone number or private photos to strangers.")+'</div></li>'
+  +'<li><span>🎁</span><div>'+T("<b>অচেনা কাউকে টাকা বা গিফট পাঠাবেন না</b> এবং সন্দেহজনক লিংকে ক্লিক করবেন না।","<b>Do not send money or gifts to strangers</b> and do not tap suspicious links.")+'</div></li>'
+  +'<li><span>🚩</span><div>'+T("<b>সন্দেহজনক কিছু দেখলে</b> সঙ্গে সঙ্গে রিপোর্ট বা ব্লক করুন।","<b>If something looks wrong,</b> report or block it right away.")+'</div></li>'
+  +'</ul>'
+  +'<div class="n"><b>📢 '+T("আমরা আপনাকে আগেই জানিয়ে দিলাম","We have clearly informed you in advance")+'</b>'+T("এই সতর্কবার্তা শুধু আপনার সুরক্ষার জন্য। আমাদের নিষেধ করা সত্ত্বেও আপনি নিজে যদি গোপন তথ্য শেয়ার করেন, কাউকে টাকা বা গিফট পাঠান বা কোনো ভুল সিদ্ধান্ত নেন, তাহলে প্রযোজ্য আইন সাপেক্ষে তার দায় অ্যাপ কর্তৃপক্ষের থাকবে না।","This notice is only for your protection. If, despite our warning, you share private information, send money or gifts, or make a wrong decision yourself, then subject to applicable law the app authority will not be responsible for it.")+'</div>'
+  +'<button id="mvSafeOk">'+T("বুঝেছি, এগিয়ে যাই ✨","I understand, let’s go ✨")+'</button>'
+  +'<a href="legal.html" target="_blank" rel="noopener">'+T("শর্তাবলি ও প্রাইভেসি নীতি","Terms & Privacy Policy")+'</a></div>';
+  document.body.appendChild(d);
+  d.querySelector("#mvSafeOk").onclick=function(){try{localStorage.setItem(K+uid,String(Date.now()))}catch(e){}d.remove()}
+ }
+ setInterval(function(){try{
+  var uid=window.__mvUid;if(!uid)return;
+  if(document.getElementById("mvCon")||document.getElementById("mvSafe"))return;
+  if(localStorage.getItem(K+uid))return;
+  var h=document.getElementById("home");if(!h||!h.classList.contains("on"))return;
+  show(uid)}catch(e){}},1500);
+ window.mvSafety=function(){var u=window.__mvUid||"x";try{localStorage.removeItem(K+u)}catch(e){}show(u)};
 })();
 </script>
 </body>
