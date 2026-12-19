@@ -1344,15 +1344,29 @@ try{const _rs=rSet;rSet=function(){_rs();try{const box=$("setBox"),pm=("Notifica
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import{getAuth,GoogleAuthProvider,FacebookAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,signOut,updatePassword,deleteUser,linkWithCredential,onAuthStateChanged,reauthenticateWithCredential,reauthenticateWithPopup,EmailAuthProvider,signInAnonymously,signInWithPhoneNumber,RecaptchaVerifier}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import{getFirestore,doc,setDoc,deleteDoc,serverTimestamp,getDoc,onSnapshot,collection}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{getFirestore,doc,setDoc,deleteDoc,serverTimestamp,getDoc,onSnapshot,collection,deleteField}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyBKl4EEQiip0kwCXLn6ZgIqQQyWnpdLLoA",authDomain:"mrivo-96891.firebaseapp.com",projectId:"mrivo-96891",storageBucket:"mrivo-96891.firebasestorage.app",messagingSenderId:"528277741104",appId:"1:528277741104:web:a94ccb75af56c1cc5f57f5"});
 const auth=getAuth(app),db=getFirestore(app);auth.useDeviceLanguage();
 const ERR={"auth/invalid-email":"সঠিক ইমেইল দিন","auth/missing-password":"পাসওয়ার্ড লিখুন","auth/weak-password":"পাসওয়ার্ড কমপক্ষে ৬ অক্ষর দিন","auth/email-already-in-use":"এই ইমেইলে আগেই অ্যাকাউন্ট আছে, লগইন করুন","auth/invalid-credential":"ইমেইল বা পাসওয়ার্ড ভুল","auth/user-not-found":"এই ইমেইলে অ্যাকাউন্ট নেই","auth/wrong-password":"পাসওয়ার্ড ভুল","auth/too-many-requests":"অনেকবার চেষ্টা হয়েছে, একটু পরে আবার করুন","auth/network-request-failed":"ইন্টারনেট চেক করুন","auth/unauthorized-domain":"এই ডোমেইন Firebase-এ Authorized domains-এ যোগ করা নেই","auth/operation-not-allowed":"Firebase-এ এই লগইন পদ্ধতি চালু করা নেই","auth/account-exists-with-different-credential":"এই ইমেইলে অন্য পদ্ধতিতে অ্যাকাউন্ট আছে","auth/invalid-phone-number":"সঠিক নাম্বার দিন (যেমন +8801XXXXXXXXX)","auth/missing-phone-number":"ফোন নাম্বার লিখুন","auth/invalid-verification-code":"কোড ভুল","auth/code-expired":"কোডের সময় শেষ, আবার পাঠান","auth/quota-exceeded":"আজকের SMS সীমা শেষ","auth/captcha-check-failed":"রিক্যাপচা ব্যর্থ, আবার চেষ্টা করুন","auth/admin-restricted-operation":"Firebase-এ Anonymous চালু করুন"};
 const SYN="@id.mirvo.app",real=e=>e&&!e.endsWith(SYN)?e:"",pwProv=u=>(u&&u.providerData||[]).find(p=>p.providerId==="password");
 const em=e=>e&&e.code==="auth/multi-factor-auth-required"&&window.__mfa?window.__mfa(e,u=>done(u,"password")):toast(ERR[e&&e.code]||("লগইন ব্যর্থ: "+((e&&e.code)||"")));
-const done=(u,pv)=>{window.__PRE={ph:u.photoURL||""};
- try{const sy=u.email&&u.email.endsWith(SYN);setDoc(doc(db,"users",u.uid),sy?{last:serverTimestamp()}:{name:u.displayName||"",email:u.email||"",photo:u.photoURL||"",phone:u.phoneNumber||"",provider:pv,last:serverTimestamp()},{merge:true}).catch(()=>{})}catch(e){}
- finishLogin(pv,u.displayName||(u.email||"").split("@")[0],real(u.email))};
+const BLANK=()=>({me:0,users:{},posts:[],fol:[],blk:[],chats:{},rep:[],stories:[],vis:{me:[]}});
+window.__blank=BLANK;
+const acctSwitch=uid=>{try{const D=window.DB;let last="";try{last=localStorage.getItem("mv_uid")||""}catch(e){}
+ if(D&&D.me&&last&&last!==uid){try{localStorage.setItem("mv_acct_"+last,JSON.stringify(D))}catch(e){}Object.keys(D).forEach(k=>delete D[k]);Object.assign(D,BLANK())}
+ if(D&&!D.me){let o=null;try{o=JSON.parse(localStorage.getItem("mv_acct_"+uid)||"null")}catch(e){}if(o&&o.me){Object.keys(D).forEach(k=>delete D[k]);Object.assign(D,o);try{localStorage.removeItem("mv_acct_"+uid)}catch(e){}}}
+ try{localStorage.setItem("mv_uid",uid)}catch(e){}}catch(e){}};
+const done=async(u,pv)=>{window.__PRE={ph:u.photoURL||""};
+ try{acctSwitch(u.uid)}catch(e){}
+ try{const sy=u.email&&u.email.endsWith(SYN);
+  setDoc(doc(db,"users",u.uid),sy?{last:serverTimestamp()}:{name:u.displayName||"",photo:u.photoURL||"",provider:pv,last:serverTimestamp(),email:deleteField(),phone:deleteField()},{merge:true}).catch(()=>{});
+  if(!sy)setDoc(doc(db,"users",u.uid,"private","info"),{email:u.email||"",phone:u.phoneNumber||"",at:serverTimestamp()},{merge:true}).catch(()=>{})}catch(e){}
+ /* আগের অ্যাকাউন্ট থাকলে ক্লাউড থেকে প্রোফাইল আগে নামিয়ে আনি, তাই নতুন করে "অ্যাকাউন্ট সম্পন্ন করুন" আসে না */
+ try{const sn=await getDoc(doc(db,"users",u.uid)),pr=sn.exists()&&sn.data().prof;
+  if(pr&&pr.id&&pr.n&&window.DB){const D=window.DB,m={...pr};delete m.fol;delete m.blk;delete m.note;delete m.todo;m.done=1;D.users.me=m;D.fol=pr.fol||[];D.blk=pr.blk||[];if(pr.note)D.mynote=pr.note;D.me=1;try{localStorage.setItem("mv_terms","1")}catch(e){}try{save()}catch(e){}}}catch(e){}
+ finishLogin(pv,u.displayName||(u.email||"").split("@")[0],real(u.email));
+ let fg=0;try{fg=+sessionStorage.getItem("mv_fgt")||0;sessionStorage.removeItem("mv_fgt")}catch(e){}
+ if(fg&&Date.now()-fg<180000)setTimeout(()=>{try{window.pwForgotNew()}catch(e){}},900)};
 window.fbIn=async function(pv){const p=pv==="google"?new GoogleAuthProvider():new FacebookAuthProvider();
  if(pv==="google"){p.addScope("profile");p.addScope("email");p.setCustomParameters({prompt:"select_account"})}else{p.addScope("email");p.addScope("public_profile")}
  try{const r=await signInWithPopup(auth,p);done(r.user,pv)}
@@ -1383,6 +1397,16 @@ window.fbGuest=async function(){try{const r=await signInAnonymously(auth);try{se
 const ptype=()=>{const u=auth.currentUser;if(!u)return "";if(u.isAnonymous)return "anonymous";const i=u.providerData.map(p=>p.providerId);return i.includes("password")?"password":i[0]||"other"};
 const reauth=async pw=>{const u=auth.currentUser,t=ptype();if(t==="anonymous"||t==="phone")return;if(t==="password")return reauthenticateWithCredential(u,EmailAuthProvider.credential((pwProv(u)||{}).email||u.email,pw));return reauthenticateWithPopup(u,t==="facebook.com"?new FacebookAuthProvider():new GoogleAuthProvider())};
 window.mvAcct={type:ptype,email:()=>(auth.currentUser&&auth.currentUser.email)||"",lid:()=>{const p=pwProv(auth.currentUser);return p&&p.email&&p.email.endsWith(SYN)?p.email.slice(0,-SYN.length):""},setPw:async(n,id)=>{const u=auth.currentUser;if(!u||u.isAnonymous)throw{code:"guest"};if(pwProv(u))throw{code:"has-pw"};id=String(id||"").toLowerCase();if(!/^[a-z0-9_]{4,20}$/.test(id))throw{code:"bad-id"};const c=EmailAuthProvider.credential(id+SYN,n);try{await linkWithCredential(u,c)}catch(e){if(e&&e.code==="auth/requires-recent-login"){await reauth("");await linkWithCredential(auth.currentUser,c)}else throw e}},change:async(o,n)=>{await reauth(o);await updatePassword(auth.currentUser,n)},remove:async pw=>{await reauth(pw);await setDoc(doc(db,"track",auth.currentUser.uid),{del:Date.now()},{merge:true}).catch(()=>{});await deleteDoc(doc(db,"users",auth.currentUser.uid)).catch(()=>alert("সার্ভারের প্রোফাইল রেকর্ড মোছা যায়নি (Firestore rules দেখুন)। লগইন অ্যাকাউন্ট ডিলিট করা হচ্ছে।"));await deleteUser(auth.currentUser)}};
+const provIds=()=>((auth.currentUser&&auth.currentUser.providerData)||[]).map(p=>p.providerId);
+const reauthSocial=async()=>{const p=provIds(),u=auth.currentUser;if(p.includes("google.com"))return reauthenticateWithPopup(u,new GoogleAuthProvider());if(p.includes("facebook.com"))return reauthenticateWithPopup(u,new FacebookAuthProvider());throw{code:"need-old"}};
+Object.assign(window.mvAcct,{provs:provIds,resetPw:async(n,id)=>{const u=auth.currentUser;if(!u||u.isAnonymous)throw{code:"guest"};
+ if(pwProv(u)){try{await updatePassword(u,n)}catch(e){if(e&&e.code==="auth/requires-recent-login"){await reauthSocial();await updatePassword(auth.currentUser,n)}else throw e}}
+ else await window.mvAcct.setPw(n,id)}});
+window.lgForgot=function(){const b=document.getElementById("lgb");if(!b)return;
+ b.innerHTML=`<h2>পাসওয়ার্ড ভুলে গেছেন?</h2><small>নিচের যেকোনো একটি উপায়ে নিজেকে যাচাই করুন। যাচাই হলে নতুন পাসওয়ার্ড দিতে পারবেন। আপনার আইডি, পোস্ট ও চ্যাট একই থাকবে।</small><small><b>যে Google/Facebook অ্যাকাউন্ট দিয়ে আগে ঢুকেছিলেন, সেটাই বেছে নিন।</b></small><button class="lb" onclick="fbForgotGo('google')"><span class="gl">G</span> Google দিয়ে যাচাই করুন</button><button class="lb" onclick="fbForgotGo('facebook')"><span class="gl" style="color:#1877f2;font-weight:900">f</span> Facebook দিয়ে যাচাই করুন</button><div class="lor">অথবা ইমেইলে রিসেট লিংক</div><input id="fe2" type="email" inputmode="email" placeholder="আপনার ইমেইল" autocapitalize="off" autocomplete="email"><button class="lb gu" onclick="fbForgotMail()">রিসেট লিংক পাঠান</button><button class="lb bk" onclick="lgHome()">ফিরে যান</button>`};
+window.fbForgotGo=pv=>{try{sessionStorage.setItem("mv_fgt",String(Date.now()))}catch(e){}fbIn(pv)};
+window.fbForgotMail=async function(){const e=((document.getElementById("fe2")||{}).value||"").trim();if(!/^\S+@\S+\.\S+$/.test(e)||e.endsWith(SYN))return toast("সঠিক ইমেইল দিন (ইউজার আইডি নয়)");try{await sendPasswordResetEmail(auth,e);toast("রিসেট লিংক ইমেইলে পাঠানো হয়েছে (স্প্যামও দেখুন)")}catch(x){em(x)}};
+window.fbForgot=window.lgForgot;
 window.lgHome=function(){const b=document.getElementById("lgb");if(!b)return;
  b.innerHTML=`<h2>স্বাগতম</h2><small>চালিয়ে যেতে সাইন ইন করুন</small><button class="lb" onclick="fbIn('google')"><span class="gl">G</span> Google দিয়ে চালিয়ে যান</button><button class="lb" onclick="fbIn('facebook')"><span class="gl" style="color:#1877f2;font-weight:900">f</span> Facebook দিয়ে চালিয়ে যান</button><div id="phs"></div><div id="rcp"></div><div class="lor">অথবা ইমেইল দিয়ে</div><input id="fe" type="text" inputmode="email" placeholder="ইমেইল বা ইউজার আইডি" autocapitalize="off" autocomplete="email"><input id="fp" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" autocomplete="current-password"><button class="lb gu" onclick="fbMail(0)">লগইন</button><button class="lb gu" onclick="fbMail(1)">নতুন অ্যাকাউন্ট খুলুন</button><small style="display:block;text-align:center;margin:8px 0;cursor:pointer;text-decoration:underline" onclick="fbForgot()">পাসওয়ার্ড ভুলে গেছেন?</small><div class="lor">অথবা</div><button class="lb gu" onclick="fbGuest()">গেস্ট হিসেবে চালিয়ে যান</button>`};const DID=(()=>{let d="";try{d=localStorage.getItem("mv_did")||""}catch(e){}if(!d){d="d"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);try{localStorage.setItem("mv_did",d)}catch(e){}}return d})();
 const dvName=()=>{const u=navigator.userAgent||"",m=u.match(/Android[^;]*;\s*([^;)]+)/),o=/Android/.test(u)?"Android":/iPhone|iPad|iPod/.test(u)?"iPhone/iPad":/Windows/.test(u)?"Windows":/Mac/.test(u)?"Mac":/Linux/.test(u)?"Linux":"ডিভাইস",b=/Edg\//.test(u)?"Edge":/OPR\//.test(u)?"Opera":/Chrome\//.test(u)?"Chrome":/Firefox\//.test(u)?"Firefox":/Safari\//.test(u)?"Safari":"";return((m&&m[1].trim())||o)+(b?" · "+b:"")};
@@ -1407,7 +1431,7 @@ window.mvDevAll=()=>{SS.filter(x=>x.id!==DID).forEach(x=>window.mvDevOut(x.id))}
 window.__dvRender=()=>{const el=document.getElementById("dvl");if(!el)return;const l=SS.slice().sort((a,b)=>(a.id===DID?-1:b.id===DID?1:0));
  el.innerHTML=(sFull?'<small style="color:#dc2626;display:block;margin-bottom:6px">এই আইডিতে '+MAXD+'টি ডিভাইস লগইন আছে। একটি লগআউট করালে এই ফোন নিজে যুক্ত হবে।</small>':"")+(l.length?l.map(x=>'<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #8883"><div style="flex:1"><b>'+dvEsc(x.name)+'</b>'+(x.id===DID?' <small>(এই ডিভাইস)</small>':"")+'<br><small>লগইন: '+dvTm(x.at)+' · শেষ: '+dvTm(x.last)+'</small></div>'+(x.id===DID?"":'<button class="btn alt" onclick="mvDevOut(\''+x.id+'\')">লগআউট করান</button>')+'</div>').join(""):"<small>কোনো ডিভাইস নেই</small>")+(SS.some(x=>x.id!==DID)&&!sFull?'<button class="btn" style="margin-top:10px;background:#dc2626!important" onclick="mvDevAll()">অন্য সব ডিভাইস লগআউট</button>':"")+(sFull?'<button class="btn alt" style="margin-top:10px" onclick="logout()">এই ফোন লগআউট</button>':"")};
 window.mvDev=function(full){if(!sUid&&!full)return toast("গেস্ট অ্যাকাউন্টে ডিভাইস তালিকা নেই। আগে Google/ইমেইলে লগইন করুন");sheet('<h3>লগইন করা ডিভাইস</h3><small>এই আইডি যে ফোনে খোলা আছে (সর্বোচ্চ '+MAXD+'টি)</small><div id="dvl"></div>');window.__dvRender()};
-const _lo=window.logout;window.logout=function(){const u=auth.currentUser;if(sUn){sUn();sUn=null}let p=Promise.resolve();if(u&&!u.isAnonymous){try{localStorage.removeItem(sKey(u.uid))}catch(e){}p=deleteDoc(sRef(u.uid)).catch(()=>{})}p.finally(()=>signOut(auth).catch(()=>{}).finally(()=>_lo()))};
+const _lo=window.logout;window.logout=function(){const u=auth.currentUser;if(sUn){sUn();sUn=null}let p=Promise.resolve();if(u&&!u.isAnonymous){try{localStorage.removeItem(sKey(u.uid))}catch(e){}p=deleteDoc(sRef(u.uid)).catch(()=>{});try{save.now();localStorage.setItem("mv_acct_"+u.uid,JSON.stringify(window.DB))}catch(e){}try{const D=window.DB;Object.keys(D).forEach(k=>delete D[k]);Object.assign(D,window.__blank());localStorage.setItem("mv_uid",u.uid)}catch(e){}}p.finally(()=>signOut(auth).catch(()=>{}).finally(()=>_lo()))};
 if(document.getElementById("lgb"))lgHome();
 </script><style id="pro3d">
 /* ---- soft 3D home (calm colours, low glow) ---- */
@@ -2543,7 +2567,7 @@ const bn=()=>S.lang=="bn",isF=u=>/^avatars\/g/.test(u||"");
 const MAPF={"🥰":1,"👩":1,"🧕":1,"👧":1};
 const legacy=p=>!p||/^data:image\/svg/.test(p);
 const fill=()=>{let n=0;Object.entries(DB.users).forEach(([k,u],i)=>{if(!u||!legacy(u.ph))return;const f=u.g=="f"||(u.g!="m"&&MAPF[u.a]);u.ph=f?GIRLS[i%GIRLS.length]:BOYS[i%BOYS.length];n++});if(n)save()};
-const grid=(fn,t,cur)=>(t=="g"?GIRLS:BOYS).map(u=>`<span class="cav${u==cur?" on":""}" data-s="${u}" onclick="${fn}('${u}')"><img src="${u}" alt="" loading="lazy" decoding="async"></span>`).join("");
+const grid=(fn,t,cur)=>(t=="g"?GIRLS:BOYS).map(u=>`<span class="cav${u==cur?" on":""}" data-s="${u}" onclick="${fn}('${u}')"><img src="${u}" alt="" decoding="async"></span>`).join("");
 const panel=(id,fn,t,cur)=>`<div class="avp" id="${id}" data-fn="${fn}"><div class="avt"><b data-t="b" class="${t=="b"?"on":""}" onclick="avTab(this,'b')">👦 ${bn()?"ছেলে":"Boys"}</b><b data-t="g" class="${t=="g"?"on":""}" onclick="avTab(this,'g')">👧 ${bn()?"মেয়ে":"Girls"}</b></div><div class="cavg">${grid(fn,t,cur)}</div></div>`;
 const mark=(sel,u)=>document.querySelectorAll(sel+" .cav").forEach(s=>s.classList.toggle("on",s.dataset.s==u));
 window.avTab=(b,t,keep)=>{const p=b.closest?b.closest(".avp"):b;if(!p)return;const fn=p.dataset.fn;p.querySelectorAll(".avt b").forEach(x=>x.classList.toggle("on",x.dataset.t==t));const cur=fn=="cavSet"?U("me").ph:window.__SP;p.querySelector(".cavg").innerHTML=grid(fn,t,cur)};
@@ -11276,5 +11300,55 @@ attempt=function(slot,id){
       else finish(false)})
   })};
 })();</script>
+
+<style id="v113css">
+/* DP গ্রিড: কাটা পড়বে না, সব ছবি দেখাবে */
+html body .avp{width:100%;max-width:100%;box-sizing:border-box;overflow:visible}
+html body .avp .avt{display:flex;gap:8px;width:100%}
+html body .avp .avt b{min-width:0;flex:1 1 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .avp .cavg{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important;max-height:none!important;overflow:visible!important;width:100%;padding:4px 0!important;margin:0!important;box-sizing:border-box;justify-items:stretch!important}
+html body .avp .cav{width:100%!important;height:auto!important;aspect-ratio:1/1;max-width:84px;margin:0 auto;box-sizing:border-box;overflow:hidden;border-radius:50%!important}
+html body .avp .cav img{width:100%!important;height:100%!important;object-fit:cover}
+html body .avp .cav.nof{display:grid!important;place-items:center;font-size:32px}
+html body .avp .cav.nof::after{content:"🙂"}
+#login #lgb{overflow-x:hidden}
+#login .spe{max-width:100%;overflow:visible}
+/* সেটিংসের অপশন: ছোট বোর্ড নয়, আলাদা বড় পেজ */
+html body #sh.fpg .sbk{background:transparent}
+html body #sh.fpg .sc{position:fixed!important;inset:0!important;max-height:none!important;height:100%!important;border-radius:0!important;border:0!important;box-shadow:none!important;padding:calc(12px + env(safe-area-inset-top,0px)) 20px calc(32px + env(safe-area-inset-bottom,0px))!important;overflow-y:auto;font-size:17px;box-sizing:border-box;z-index:30}
+#sh.fpg .sc h3{font-size:24px;margin:8px 0 10px}
+#sh.fpg .sc small{font-size:15px;line-height:1.55;display:block;margin:4px 0 10px}
+#sh.fpg .sc label.fpl{display:block;font-weight:700;font-size:16px;margin:16px 0 0}
+#sh.fpg .sc input,#sh.fpg .sc textarea{font-size:18px!important;padding:16px 14px!important;margin-top:8px!important;min-height:54px;box-sizing:border-box}
+#sh.fpg .sc .btn{font-size:18px;padding:16px;min-height:56px;width:100%;margin-top:14px;box-sizing:border-box}
+#sh.fpg .sc .row,#sh.fpg .sc .srow{padding-top:12px;padding-bottom:12px}
+#sh.fpg .fpbar{display:flex;align-items:center;margin:0 0 6px}
+#sh.fpg .fpbar button{background:none!important;border:0!important;box-shadow:none!important;color:inherit!important;font-size:18px;font-weight:800;padding:12px 4px;cursor:pointer;display:flex;align-items:center;gap:8px}
+</style>
+<script id="v113js">
+(function(){
+document.addEventListener("error",e=>{const i=e.target;if(!i||i.tagName!=="IMG")return;const src=i.getAttribute("src")||"";if(!/(^|\/)avatars\/[a-z]\d+\.jpg$/i.test(src)&&!i.dataset.fb)return;if(!i.dataset.fb){i.dataset.fb=1;i.src=src.replace(/(^|\/)avatars\//,"$1")}else{i.style.display="none";if(i.parentNode&&i.parentNode.classList)i.parentNode.classList.add("nof")}},true);
+const $=id=>document.getElementById(id),toastX=m=>{try{toast(m)}catch(e){alert(m)}};
+let T0=0;
+document.addEventListener("click",e=>{const t=e.target;if(!t||!t.closest)return;if(t.closest("#setBox")||t.closest("#sh.fpg"))T0=Date.now()},true);
+const _s=window.sheet;
+if(_s){const S3=function(){const sh=$("sh");const keep=sh&&sh.classList.contains("fpg")&&sh.style.display!=="none";const r=_s.apply(this,arguments);
+ try{if(keep||Date.now()-T0<2500){sh.classList.add("fpg");sh.classList.remove("top");const sc=sh.querySelector(".sc");if(sc&&!sc.querySelector(".fpbar"))sc.insertAdjacentHTML("afterbegin",'<div class="fpbar"><button type="button" onclick="closeSheet()">← পিছনে</button></div>')}}catch(e){}return r};
+ window.sheet=S3;try{sheet=S3}catch(e){}}
+const _c=window.closeSheet;
+if(_c){const C3=function(){const r=_c.apply(this,arguments);try{$("sh").classList.remove("fpg")}catch(e){}return r};window.closeSheet=C3;try{closeSheet=C3}catch(e){}}
+const needFb=()=>{if(!window.mvAcct){toastX("ইন্টারনেট চালু করে আবার চেষ্টা করুন");return false}return true};
+const L=(t,i,ph)=>`<label class="fpl">${t}</label><input id="${i}" type="password" placeholder="${ph||""}" autocomplete="${i=="po"?"current-password":"new-password"}">`;
+window.pwSheet=()=>{if(!needFb())return;T0=Date.now();const t=mvAcct.type(),id=U("me").id;
+ if(t=="anonymous"||!t)return sheet(`<h3>🔑 পাসওয়ার্ড</h3><small>পাসওয়ার্ড সেট করতে আগে Google, Facebook বা ইমেইল দিয়ে লগইন করুন। গেস্ট অ্যাকাউন্টে পাসওয়ার্ড হয় না।</small>`);
+ if(t!="password")return sheet(`<h3>🔑 পাসওয়ার্ড সেট করুন</h3><small>লগইন আইডি: <b>@${id}</b><br>এই আইডি ও পাসওয়ার্ড দিয়ে Google/Facebook ছাড়াই লগইন করা যাবে। একই অ্যাকাউন্ট, ডাটা একই থাকবে।</small>${L("নতুন পাসওয়ার্ড","pn1","কমপক্ষে ৮ অক্ষর")}${L("নতুন পাসওয়ার্ড আবার","pn2","আবার লিখুন")}<button class="btn" onclick="pwSet()">পাসওয়ার্ড সেট করুন</button>`);
+ sheet(`<h3>🔑 পাসওয়ার্ড বদলান</h3><small>লগইন আইডি: <b>@${mvAcct.lid()||id}</b></small>${L("এখনকার পাসওয়ার্ড","po","এখনকার পাসওয়ার্ড")}${L("নতুন পাসওয়ার্ড","pn1","কমপক্ষে ৮ অক্ষর")}${L("নতুন পাসওয়ার্ড আবার","pn2","আবার লিখুন")}<button class="btn" onclick="pwDo()">পাসওয়ার্ড বদলান</button><button class="btn alt" onclick="pwForgotNew()">এখনকার পাসওয়ার্ড ভুলে গেছি</button>`)};
+window.pwForgotNew=()=>{if(!needFb())return;T0=Date.now();const id=U("me").id;
+ sheet(`<h3>🔑 নতুন পাসওয়ার্ড দিন</h3><small>লগইন আইডি: <b>@${id}</b><br>আপনি যাচাই হয়ে গেছেন। এবার নতুন পাসওয়ার্ড দিন। পুরনোটা লাগবে না।</small>${L("নতুন পাসওয়ার্ড","pn1","কমপক্ষে ৮ অক্ষর")}${L("নতুন পাসওয়ার্ড আবার","pn2","আবার লিখুন")}<button class="btn" onclick="pwReset()">পাসওয়ার্ড সেভ করুন</button>`)};
+window.pwReset=async()=>{const a=$("pn1").value;if(a.length<8)return toastX("নতুন পাসওয়ার্ড কমপক্ষে ৮ অক্ষর");if(a!=$("pn2").value)return toastX("দুই ঘরে মিলছে না");
+ try{await mvAcct.resetPw(a,U("me").id);closeSheet();toastX("✅ নতুন পাসওয়ার্ড সেট হয়েছে। এখন ইউজার আইডি + পাসওয়ার্ড দিয়ে লগইন করা যাবে")}
+ catch(e){const c=(e&&e.code)||"";toastX(c=="need-old"?"এই অ্যাকাউন্টে Google/Facebook যুক্ত নেই। লগআউট করে লগইন পাতার 'পাসওয়ার্ড ভুলে গেছেন?' থেকে যাচাই করুন":c=="bad-id"?"ইউজার আইডি ৪-২০ অক্ষর (a-z, 0-9, _) হতে হবে":c=="auth/popup-closed-by-user"?"যাচাই বাতিল হয়েছে":"হয়নি: "+c)}};
+})();
+</script>
 </body>
 </html>
